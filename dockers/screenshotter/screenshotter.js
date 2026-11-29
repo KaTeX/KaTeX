@@ -355,6 +355,38 @@ async function logVisibility() {
     console.log("Page visibility: " + state);
 }
 
+async function logPageState() {
+    const state = await driver.executeScript(function() {
+        const s = {katex: typeof window.katex, url: location.href};
+        try {
+            window.handle_search_string(location.search);
+            s.render = "ok";
+        } catch (e) {
+            s.render = String(e);
+        }
+        const math = document.getElementById("math");
+        s.mathHTMLLength = math ? math.innerHTML.length : null;
+        const el = document.querySelector(".katex") || math;
+        if (el) {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            s.rect = [r.x, r.y, r.width, r.height].map(Math.round);
+            s.style = {
+                color: cs.color, opacity: cs.opacity,
+                visibility: cs.visibility, display: cs.display,
+                fontFamily: cs.fontFamily,
+            };
+        }
+        s.styleSheets = document.styleSheets.length;
+        s.fontsStatus = document.fonts && document.fonts.status;
+        s.fonts = document.fonts && Array.from(document.fonts)
+            .filter(f => f.status !== "loaded")
+            .map(f => f.family + ":" + f.status);
+        return JSON.stringify(s);
+    });
+    console.log("Page state: " + state);
+}
+
 async function captureScreen() {
     const file = path.join(newDir, "screen-" + opts.browser + ".png");
     try {
@@ -659,6 +691,7 @@ async function takeScreenshot(key) {
     exitStatus = 3;
     if (opts.browser === "safari") {
         await logVisibility();
+        await logPageState();
         await captureScreen();
     }
     if (opts.new || (opts.diff && expected)) {
