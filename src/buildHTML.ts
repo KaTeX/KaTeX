@@ -329,7 +329,8 @@ export default function buildHTML(tree: AnyParseNode[], options: Options): DomSp
     const expression = buildExpression(tree, options, "root");
 
     let eqnNum;
-    if (expression.length === 2 && expression[1].hasClass("katex-tag")) {
+    if (expression.length > 0 &&
+            expression[expression.length - 1].hasClass("katex-tag")) {
         // An environment with automatic equation numbers, e.g. {gather}.
         eqnNum = expression.pop();
     }

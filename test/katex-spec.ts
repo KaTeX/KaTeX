@@ -3324,6 +3324,31 @@ describe("AMS environments", function() {
     it("{array} should fail if body contains more columns than specification.", () => {
         expect`\begin{array}{2}a & b & c\\d & e  f\end{array}`.not.toBuild(displayMode);
     });
+
+    it("should keep the equation number when content precedes the environment",
+        () => {
+            // https://github.com/KaTeX/KaTeX/issues/4281
+            const built = katex.__renderToDomTree(
+                r`x=\begin{align}a&=b\end{align}`, displayMode);
+            const html = built.children[0].children[1];
+            expect(html.children.length).toBeGreaterThan(2);
+            expect(html.children[html.children.length - 1].classes)
+                .toContain("katex-tag");
+        });
+    it("should lift the equation number of a standalone environment", () => {
+        const built = katex.__renderToDomTree(
+            r`\begin{gather}a=b\end{gather}`, displayMode);
+        const html = built.children[0].children[1];
+        expect(html.children).toHaveLength(2);
+        expect(html.children[1].classes).toContain("katex-tag");
+    });
+    it("should not lift an equation number followed by other content", () => {
+        const built = katex.__renderToDomTree(
+            r`\begin{gather}a=b\end{gather}z`, displayMode);
+        const html = built.children[0].children[1];
+        expect(html.children[html.children.length - 1].classes)
+            .not.toContain("katex-tag");
+    });
 });
 
 describe("The CD environment", function() {
