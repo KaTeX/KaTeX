@@ -190,6 +190,23 @@ describe("A MathML builder", function() {
         }
     });
 
+    it("should use symbol characters for named \\genfrac delimiters", () => {
+        const cases = [
+            ["\\genfrac{\\langle}{\\rangle}{0pt}{}{n}{k}", "\u27e8", "\u27e9"],
+            ["\\genfrac\\lfloor\\rfloor{1pt}{}{a}{b}", "\u230a", "\u230b"],
+            ["\\genfrac{\\lbrace}{\\rbrace}{0pt}{}{n}{k}", "{", "}"],
+            ["\\genfrac{\\lvert}{\\rvert}{0pt}{}{a}{b}", "\u2223", "\u2223"],
+            ["\\binom{n}{k}", "(", ")"],
+            ["{n \\brace k}", "{", "}"],
+        ];
+
+        for (const [expression, left, right] of cases) {
+            const mathml = getMathML(expression);
+            expect(mathml).toContain(`<mo fence="true">${left}</mo>`);
+            expect(mathml).toContain(`<mo fence="true">${right}</mo>`);
+        }
+    });
+
     it("should reset math font when switching from text to math", () => {
         for (const expression of ["\\text{\\sf $x$}", "\\textsf{$x$}"]) {
             const mathml = getMathML(expression);
