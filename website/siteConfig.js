@@ -96,6 +96,11 @@ const users = [
         infoLink: 'https://www.intmath.com/',
     },
     {
+        caption: 'Knovum',
+        image: 'https://raw.githubusercontent.com/madebyzan/knovum/main/src-tauri/icons/128x128@2x.png',
+        infoLink: 'https://madebyzan.github.io/knovum/',
+    },
+    {
         caption: 'Liubai',
         image: 'https://raw.githubusercontent.com/echoVic/liubai/main/resources/icon.png',
         infoLink: 'https://liubai.echovic.com/en/',
