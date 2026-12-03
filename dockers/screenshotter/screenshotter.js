@@ -382,13 +382,30 @@ async function logPageState() {
         s.fonts = document.fonts && Array.from(document.fonts)
             .filter(f => f.status !== "loaded")
             .map(f => f.family + ":" + f.status);
+        s.errors = window.__errors;
         return JSON.stringify(s);
     });
     console.log("Page state: " + state);
 }
 
+// Opens Safari's JavaScript Console (Option+Command+C) so that the
+// screen capture shows it. Needs the Develop menu and Accessibility access.
+async function openConsole() {
+    try {
+        await execFile("osascript", [
+            "-e", 'tell application "Safari" to activate',
+            "-e", 'tell application "System Events" to keystroke "c" ' +
+                "using {command down, option down}",
+        ], {timeout: 10000});
+        await new Promise(resolve => setTimeout(resolve, 2000));
+    } catch (e) {
+        console.warn("Failed to open Safari console: " + e.message);
+    }
+}
+
 async function captureScreen() {
     const file = path.join(newDir, "screen-" + opts.browser + ".png");
+    await openConsole();
     try {
         await fs.ensureDir(newDir);
         await execFile("screencapture", ["-x", file], {timeout: 10000});
