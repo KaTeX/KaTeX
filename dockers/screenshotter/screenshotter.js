@@ -429,6 +429,12 @@ async function setupDriver() {
         await logVisibility();
         await activateSafari();
         await logVisibility();
+        // Screenshot a minimal page to show whether Safari paints at all
+        const plainFile = path.join(newDir, "plain-" + opts.browser + ".png");
+        await fs.ensureDir(newDir);
+        await fs.writeFile(plainFile,
+            Buffer.from(await driver.takeScreenshot(), "base64"));
+        console.log("Captured plain page to " + plainFile);
     }
 
     await setSize(targetW, targetH);
