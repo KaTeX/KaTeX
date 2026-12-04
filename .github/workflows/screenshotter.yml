@@ -87,9 +87,17 @@ jobs:
           docker logs ${{ job.services.selenium.id }}
           echo "::$TOKEN::"
 
-      - name: Print SafariDriver logs
+      - name: Print Safari logs
         if: always() && matrix.browser == 'safari'
-        run: log show --predicate 'process == "safaridriver" OR process == "Safari"' --last 10m --style compact
+        # WebKit draws pages in separate WebContent and GPU processes
+        run: log show --predicate 'process == "safaridriver" OR process == "Safari" OR process BEGINSWITH "com.apple.WebKit"' --last 10m --style compact
+
+      - name: Print Safari crash reports
+        if: always() && matrix.browser == 'safari'
+        run: |
+          find ~/Library/Logs/DiagnosticReports /Library/Logs/DiagnosticReports \
+            -type f \( -iname '*safari*' -o -iname '*webkit*' \) -mmin -30 \
+            -print -exec head -n 80 {} \; 2>/dev/null || true
 
       - uses: actions/upload-artifact@v7
         if: failure()
