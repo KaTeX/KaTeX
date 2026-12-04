@@ -523,7 +523,7 @@ defineSymbol(math, main, mathord, "\u03d6", "\\varpi", true);
 defineSymbol(math, main, mathord, "\u03f1", "\\varrho", true);
 defineSymbol(math, main, mathord, "\u03c2", "\\varsigma", true);
 defineSymbol(math, main, mathord, "\u03c6", "\\varphi", true);
-defineSymbol(math, main, mathord, "\u03e0", "\\Sampi", true);
+defineSymbol(math, main, textord, "\u03e0", "\\Sampi", true);
 defineSymbol(math, main, mathord, "\u03e1", "\\sampi", true);
 defineSymbol(math, main, bin, "\u2217", "*", true);
 defineSymbol(math, main, bin, "+", "+");
