@@ -2067,6 +2067,45 @@ describe("An HTML font tree-builder", function() {
         expect(markup).toContain("<span class=\"mord texttt\">R</span>");
     });
 
+    it("should render \\textvisiblespace with its regular typewriter glyph", function() {
+        const expressions = [
+            r`\textvisiblespace`,
+            r`\text{hello\textvisiblespace world}`,
+            r`\texttt{a\textvisiblespace b}`,
+            r`\textbf{a\textvisiblespace b}`,
+            r`\textit{a\textvisiblespace b}`,
+            r`\textsf{\textbf{\textit{\textvisiblespace}}}`,
+            r`\mathbf{\textvisiblespace}`,
+            r`x_{\textvisiblespace}^{\textvisiblespace}`,
+        ];
+        for (const expression of expressions) {
+            for (const output of ["html", "htmlAndMathml"] as const) {
+                const markup = katex.renderToString(expression, {
+                    output,
+                    strict: "error",
+                });
+                expect(markup).toContain("\u2423");
+                expect(markup).toContain("texttt");
+            }
+        }
+    });
+
+    it("should keep text around \\textvisiblespace in its original font", () => {
+        const markup = katex.renderToString(
+            r`\text{hello\textvisiblespace world}`, {output: "html"});
+        expect(markup).toContain('<span class="mord">hello</span>');
+        expect(markup).toContain('<span class="mord">world</span>');
+        expect(markup).toContain("texttt");
+    });
+
+    it("should preserve ordinary spaces and repeated \\textvisiblespace markers", () => {
+        const markup = katex.renderToString(
+            r`\text{a b\textvisiblespace\textvisiblespace c}`,
+            {output: "html", strict: "error"});
+        expect(markup.match(/\u2423/g)).toHaveLength(2);
+        expect(markup).toContain("a\u00a0b");
+    });
+
     it("should render a combination of font and color changes", function() {
         let markup = katex.renderToString(r`\textcolor{blue}{\mathbb R}`);
         let span = "<span class=\"mord mathbb\" style=\"color:blue;\">R</span>";
@@ -2117,6 +2156,29 @@ describe("An HTML font tree-builder", function() {
 
 describe("A MathML font tree-builder", function() {
     const contents = r`Ax2k\omega\Omega\imath+`;
+
+    it("should render \\textvisiblespace as monospace text", function() {
+        const expressions = [
+            r`\textvisiblespace`,
+            r`\text{hello\textvisiblespace world}`,
+            r`\texttt{a\textvisiblespace b}`,
+            r`\textbf{a\textvisiblespace b}`,
+            r`\textit{a\textvisiblespace b}`,
+            r`\textsf{\textbf{\textit{\textvisiblespace}}}`,
+            r`\mathbf{\textvisiblespace}`,
+            r`x_{\textvisiblespace}^{\textvisiblespace}`,
+        ];
+        for (const expression of expressions) {
+            for (const output of ["mathml", "htmlAndMathml"] as const) {
+                const markup = katex.renderToString(expression, {
+                    output,
+                    strict: "error",
+                });
+                expect(markup).toMatch(
+                    /<mtext mathvariant="monospace">[^<]*\u2423[^<]*<\/mtext>/);
+            }
+        }
+    });
 
     it("should render " + contents + " with the correct mathvariants", function() {
         const tree = getParsed(contents);
