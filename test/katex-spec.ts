@@ -31,6 +31,19 @@ const defaultOptions = new Options({
     strict: "warn",
 });
 
+describe("Turnstile rendering", function() {
+    it("renders uppercase and lowercase turnstiles as distinct relations", function() {
+        for (const [command, glyph] of [["\\Dashv", "⫤"], ["\\dashv", "⊣"]]) {
+            const expression = "A " + command + " B";
+            const html = katex.renderToString(expression, {output: "html", strict: "error"});
+            expect(html).toContain('class="mrel">' + glyph + "</span>");
+            expect(html.match(/margin-right:0\.2778em/g)).toHaveLength(2);
+            const mathml = katex.renderToString(expression, {output: "mathml", strict: "error"});
+            expect(mathml).toContain("<mo>" + glyph + "</mo>");
+        }
+    });
+});
+
 describe("A parser", function() {
     it("should not fail on an empty string", function() {
         expect``.toParse(strictSettings);

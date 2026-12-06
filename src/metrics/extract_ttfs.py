@@ -26,6 +26,7 @@ metrics_to_extract = {
         u"\u22ee": None,  # \vdots
         u"\u22ee": None,  # \vdots
         u"\u22a8": None,  # \models
+        u"\u2ae4": None,  # \Dashv
         u"\u22c8": None,  # \bowtie
         u"\u2250": None,  # \doteq
         u"\u23b0": None,  # \lmoustache
@@ -46,6 +47,7 @@ metrics_to_extract = {
     },
     "Main-Bold": {
         u"\u2245": None,  # \cong
+        u"\u2ae4": None,  # \Dashv
     },
     "Size1-Regular": {
         u"\u222c": u"\u222b",  # \iint, based on \int

@@ -6,6 +6,9 @@ import json
 
 from fontTools.ttLib import TTFont, sfnt
 from fontTools.misc.timeTools import timestampNow
+from fontTools.pens.reverseContourPen import ReverseContourPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 sfnt.USE_ZOPFLI = True
 
 if len(sys.argv) < 2:
@@ -17,6 +20,22 @@ font_name = os.path.splitext(os.path.basename(font_file))[0]
 
 
 font = TTFont(font_file, recalcBBoxes=False, recalcTimestamp=False)
+
+# Build the left-facing double turnstile from KaTeX's own \models glyph.
+if font_name in ("KaTeX_Main-Regular", "KaTeX_Main-Bold"):
+    glyphs = font.getGlyphSet()
+    models = glyphs[font.getBestCmap()[0x22A8]]
+    name = "uni2AE4"
+    pen = TTGlyphPen(glyphs)
+    mirror = TransformPen(ReverseContourPen(pen), (-1, 0, 0, 1, models.width, 0))
+    models.draw(mirror)
+    glyph = pen.glyph()
+    font["glyf"][name] = glyph
+    glyph.recalcBounds(font["glyf"])
+    font["hmtx"][name] = (models.width, glyph.xMin)
+    for table in font["cmap"].tables:
+        if table.isUnicode() and table.format != 14:
+            table.cmap[0x2AE4] = name
 
 # fix timestamp to the epoch
 font['head'].created = 0
