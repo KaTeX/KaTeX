@@ -32,6 +32,15 @@ const defaultOptions = new Options({
 });
 
 describe("Turnstile rendering", function() {
+    it("renders Dashv as a bold relation with bold font metrics", function() {
+        const html = katex.renderToString("A \\boldsymbol{\\Dashv} B", {
+            output: "html",
+            strict: "error",
+        });
+        expect(html).toMatch(/<span class="[^"]*\bmathbf\b[^"]*"[^>]*>⫤<\/span>/);
+        expect(html.match(/margin-right:0\.2778em/g)).toHaveLength(2);
+    });
+
     it("renders uppercase and lowercase turnstiles as distinct relations", function() {
         for (const [command, glyph] of [["\\Dashv", "⫤"], ["\\dashv", "⊣"]]) {
             const expression = "A " + command + " B";
