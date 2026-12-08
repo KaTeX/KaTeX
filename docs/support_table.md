@@ -309,6 +309,7 @@ use `\ce` instead|
 |\dashleftarrow|$\dashleftarrow$||
 |\dashrightarrow|$\dashrightarrow$||
 |\dashv|$\dashv$||
+|\Dashv|$\Dashv$||
 |\dbinom|$\dbinom n k$|`\dbinom n k`|
 |\dblcolon|$\dblcolon$||
 |{dcases}|$\begin{dcases}a&\text{if }b\\c&\text{if }d\end{dcases}$|`\begin{dcases}`<br>&nbsp;&nbsp;&nbsp;`a &\text{if } b  \\`<br>&nbsp;&nbsp;&nbsp;`c &\text{if } d`<br>`\end{dcases}`|
