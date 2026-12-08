@@ -2067,6 +2067,20 @@ describe("An HTML font tree-builder", function() {
         expect(markup).toContain("<span class=\"mord texttt\">R</span>");
     });
 
+    it("should fall back to available font metrics for nested font styles", function() {
+        const markup1 = katex.renderToString(r`\texttt{\textit{Ab}}`);
+        expect(markup1).toContain("<span class=\"mord texttt textit\">Ab</span>");
+
+        const markup2 = katex.renderToString(r`\texttt{\textbf{Ab}}`);
+        expect(markup2).toContain("<span class=\"mord texttt textbf\">Ab</span>");
+
+        const markup3 = katex.renderToString(r`\texttt{\textbf{\textit{Ab}}}`);
+        expect(markup3).toContain("<span class=\"mord texttt textbf textit\">Ab</span>");
+
+        const markup4 = katex.renderToString(r`\textsf{\textbf{\textit{Ab}}}`);
+        expect(markup4).toContain("<span class=\"mord textsf textbf textit\">Ab</span>");
+    });
+
     it("should render a combination of font and color changes", function() {
         let markup = katex.renderToString(r`\textcolor{blue}{\mathbb R}`);
         let span = "<span class=\"mord mathbb\" style=\"color:blue;\">R</span>";
