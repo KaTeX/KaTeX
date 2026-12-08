@@ -61,6 +61,11 @@ const users = [
         infoLink: 'https://www.expii.com/',
     },
     {
+        caption: 'Fanout',
+        image: 'https://fanout.sh/apple-touch-icon.png',
+        infoLink: 'https://fanout.sh/math-decoder',
+    },
+    {
         caption: 'GitLab',
         image: 'https://gitlab.com/gitlab-com/gitlab-artwork/raw/master/logo/logo-square.png',
         infoLink: 'https://gitlab.com/',
