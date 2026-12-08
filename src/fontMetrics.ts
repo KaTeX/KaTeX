@@ -238,6 +238,11 @@ export function getCharacterMetrics(
     }
 }
 
+export function hasFontMetrics(font: string): boolean
+{
+    return Object.prototype.hasOwnProperty.call(metricMap, font);
+}
+
 type FontSizeIndex = 0 | 1 | 2;
 const fontMetricsBySizeIndex: Partial<Record<FontSizeIndex, FontMetrics>> = {};
 
