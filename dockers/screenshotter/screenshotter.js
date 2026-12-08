@@ -336,85 +336,6 @@ async function getProxyDriver() {
     return new selenium.WebDriver(session, executor);
 }
 
-// Safari stops painting when its window is occluded or not frontmost,
-// which yields screenshots without page content.
-async function activateSafari() {
-    try {
-        await execFile("osascript",
-            ["-e", 'tell application "Safari" to activate'],
-            {timeout: 10000});
-    } catch (e) {
-        console.warn("Failed to activate Safari: " + e.message);
-    }
-}
-
-async function logVisibility() {
-    const state = await driver.executeScript(
-        "return document.visibilityState + ', hasFocus=' + " +
-        "document.hasFocus();");
-    console.log("Page visibility: " + state);
-}
-
-async function logPageState() {
-    const state = await driver.executeScript(function() {
-        const s = {katex: typeof window.katex, url: location.href};
-        try {
-            window.handle_search_string(location.search);
-            s.render = "ok";
-        } catch (e) {
-            s.render = String(e);
-        }
-        const math = document.getElementById("math");
-        s.mathHTMLLength = math ? math.innerHTML.length : null;
-        const el = document.querySelector(".katex") || math;
-        if (el) {
-            const r = el.getBoundingClientRect();
-            const cs = getComputedStyle(el);
-            s.rect = [r.x, r.y, r.width, r.height].map(Math.round);
-            s.style = {
-                color: cs.color, opacity: cs.opacity,
-                visibility: cs.visibility, display: cs.display,
-                fontFamily: cs.fontFamily,
-            };
-        }
-        s.styleSheets = document.styleSheets.length;
-        s.fontsStatus = document.fonts && document.fonts.status;
-        s.fonts = document.fonts && Array.from(document.fonts)
-            .filter(f => f.status !== "loaded")
-            .map(f => f.family + ":" + f.status);
-        s.errors = window.__errors;
-        return JSON.stringify(s);
-    });
-    console.log("Page state: " + state);
-}
-
-// Opens Safari's JavaScript Console (Option+Command+C) so that the
-// screen capture shows it. Needs the Develop menu and Accessibility access.
-async function openConsole() {
-    try {
-        await execFile("osascript", [
-            "-e", 'tell application "Safari" to activate',
-            "-e", 'tell application "System Events" to keystroke "c" ' +
-                "using {command down, option down}",
-        ], {timeout: 10000});
-        await new Promise(resolve => setTimeout(resolve, 2000));
-    } catch (e) {
-        console.warn("Failed to open Safari console: " + e.message);
-    }
-}
-
-async function captureScreen() {
-    const file = path.join(newDir, "screen-" + opts.browser + ".png");
-    await openConsole();
-    try {
-        await fs.ensureDir(newDir);
-        await execFile("screencapture", ["-x", file], {timeout: 10000});
-        console.log("Captured screen to " + file);
-    } catch (e) {
-        console.warn("Failed to capture screen: " + e.message);
-    }
-}
-
 async function setupDriver() {
     await driver.manage().setTimeouts({script: 5000});
 
@@ -424,18 +345,6 @@ async function setupDriver() {
         '}</style></head><body><p>Test</p></body></html>';
     html = "data:text/html," + encodeURIComponent(html);
     await driver.get(html);
-
-    if (opts.browser === "safari") {
-        await logVisibility();
-        await activateSafari();
-        await logVisibility();
-        // Screenshot a minimal page to show whether Safari paints at all
-        const plainFile = path.join(newDir, "plain-" + opts.browser + ".png");
-        await fs.ensureDir(newDir);
-        await fs.writeFile(plainFile,
-            Buffer.from(await driver.takeScreenshot(), "base64"));
-        console.log("Captured plain page to " + plainFile);
-    }
 
     await setSize(targetW, targetH);
 }
@@ -560,10 +469,6 @@ const listOfFailed = [];
 async function takeScreenshots() {
     for (const key of listOfCases) {
         await takeScreenshot(key);
-        if (opts.browser === "safari" && listOfFailed.length) {
-            console.error("Stopping after first Safari failure");
-            break;
-        }
     }
 
     if (listOfFailed.length) {
@@ -712,11 +617,6 @@ async function takeScreenshot(key) {
     console.error("FAIL! " + key);
     listOfFailed.push(key);
     exitStatus = 3;
-    if (opts.browser === "safari") {
-        await logVisibility();
-        await logPageState();
-        await captureScreen();
-    }
     if (opts.new || (opts.diff && expected)) {
         const filenamePrefix = key + "-" + opts.browser;
         const outputDir = opts.new ? newDir : diffDir;
