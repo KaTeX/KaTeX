@@ -789,6 +789,18 @@ defineMacro("\\imath", "\\html@mathml{\\@imath}{\u0131}");
 defineMacro("\\jmath", "\\html@mathml{\\@jmath}{\u0237}");
 
 //////////////////////////////////////////////////////////////////////
+// MnSymbol double angle brackets. The KaTeX fonts lack these glyphs,
+// so overlap two single brackets in HTML and use Unicode in MathML.
+defineMacro("\\llangle", "\\html@mathml{" +
+    "\\mathopen{\\langle\\!\\langle}}" +
+    "{\\mathopen{\\char`⟪}}");
+defineMacro("\\rrangle", "\\html@mathml{" +
+    "\\mathclose{\\rangle\\!\\rangle}}" +
+    "{\\mathclose{\\char`⟫}}");
+defineMacro("⟪", "\\llangle");
+defineMacro("⟫", "\\rrangle");
+
+//////////////////////////////////////////////////////////////////////
 // stmaryrd and semantic
 
 // The stmaryrd and semantic packages render the next four items by calling a
