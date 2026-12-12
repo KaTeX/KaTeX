@@ -154,6 +154,12 @@ const mathmlBuilder: MathMLBuilder<"op"> = (group, options) => {
             node.setAttribute("largeop", "false");
         }
     } else if (group.body) {
+        // A stacked base is an expression, not an operator token.
+        if (group.isStackedBase) {
+            const base = mml.buildExpressionRow(group.body, options);
+            // A text operator can expand to a fragment of multiple nodes.
+            return base instanceof MathNode ? base : new MathNode("mrow", [base]);
+        }
         // This is an operator with children. Add them.
         node = new MathNode(
             "mo", mml.buildExpression(group.body, options));
