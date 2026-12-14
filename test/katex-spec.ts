@@ -4614,6 +4614,39 @@ describe("The \\mathchoice function", function() {
     });
 });
 
+const hasLimits = (expr: string) => getBuilt(expr)[0]
+    .toMarkup().includes("op-limits");
+
+describe("The \\bigtimes macro", function() {
+    it("should build in every style", () => {
+        expect`\displaystyle\bigtimes_{i=1}^n A_i`.toBuild();
+        expect`\bigtimes_{i=1}^n A_i`.toBuild();
+        expect`x_{\bigtimes_i A_i}`.toBuild();
+        expect`x_{y_{\bigtimes_i A_i}}`.toBuild();
+    });
+
+    it("should place limits like \\prod", () => {
+        expect(hasLimits(r`\displaystyle\bigtimes_{i=1}^n`)).toBe(true);
+        expect(hasLimits(r`\textstyle\bigtimes_{i=1}^n`)).toBe(false);
+        expect(hasLimits(r`\textstyle\bigtimes\limits_{i=1}^n`)).toBe(true);
+    });
+});
+
+describe("The \\displaylimits command", function() {
+    it("should put limits above and below only in display style", () => {
+        expect(hasLimits(r`\displaystyle\int\displaylimits_a^b`)).toBe(true);
+        expect(hasLimits(r`\textstyle\int\displaylimits_a^b`)).toBe(false);
+    });
+
+    it("should undo an earlier \\limits", () => {
+        expect(hasLimits(r`\textstyle\sum\limits\displaylimits_a^b`)).toBe(false);
+    });
+
+    it("should only follow a math operator", () => {
+        expect`x\displaylimits`.not.toParse();
+    });
+});
+
 describe("Newlines via \\\\ and \\newline", function() {
     it("should build \\\\ without the optional argument and \\newline the same", () => {
         expect`hello \\ world`.toBuildLike`hello \newline world`;
