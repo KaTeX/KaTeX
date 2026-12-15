@@ -427,7 +427,8 @@ type RuleNode = BaseNode & {
 
 type SizingNode = BaseNode & {
     type: "sizing";
-    size: number;
+    // 1 to 11, or "script" for the script size that goes with the current size
+    size: number | "script";
     body: AnyParseNode[];
 }
 

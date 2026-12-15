@@ -55,7 +55,9 @@ export const htmlBuilder: HtmlBuilder<"sizing"> = (group, options) => {
 
 defineFunction({
     type: "sizing",
-    names: sizeFuncs,
+    // \@sfsize is internal: it switches to the script size that goes with the
+    // current size, like LaTeX's \fontsize\sf@size.
+    names: [...sizeFuncs, "\\@sfsize"],
     numArgs: 0,
     allowedInText: true,
 
@@ -66,7 +68,9 @@ defineFunction({
             type: "sizing",
             mode: parser.mode,
             // Figure out what size to use based on the list of functions above
-            size: sizeFuncs.indexOf(funcName) + 1,
+            size: funcName === "\\@sfsize"
+                ? "script"
+                : sizeFuncs.indexOf(funcName) + 1,
             body,
         };
     },
