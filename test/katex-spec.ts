@@ -750,6 +750,38 @@ describe("A sizing parser", function() {
     });
 });
 
+describe("A \\textregistered builder", function() {
+    // LaTeX sets the R at \sf@size, the script size that goes with the
+    // current size, so the R scales along with the circle.
+    const sizeClassesOfR = (expr: string) => {
+        const find = (nodes: any[]): any => {
+            for (const node of nodes) {
+                if (node.text === "R") {
+                    return node;
+                }
+                const found = node.children && find(node.children);
+                if (found) {
+                    return found;
+                }
+            }
+        };
+        const node = find(getBuilt(expr));
+        expect(node).toBeDefined();
+        return node.classes.filter((c: string) => /siz/.test(c));
+    };
+
+    it("should set the R in the script size of the current size", function() {
+        expect(sizeClassesOfR(r`\text{\textregistered}`))
+            .toEqual(["katex-sizing", "reset-size6", "size3"]);
+        expect(sizeClassesOfR(r`\text{\Huge\textregistered}`))
+            .toEqual(["katex-sizing", "reset-size11", "size10"]);
+        expect(sizeClassesOfR(r`\text{\tiny\textregistered}`))
+            .toEqual([]);
+        expect(sizeClassesOfR(r`x^{\text{\textregistered}}`))
+            .toEqual(["katex-sizing", "reset-size3", "size1"]);
+    });
+});
+
 describe("A text parser", function() {
     const textExpression = r`\text{a b}`;
     const noBraceTextExpression = r`\text x`;
