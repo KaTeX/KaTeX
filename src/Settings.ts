@@ -5,15 +5,9 @@
  */
 
 import {protocolFromUrl} from "./utils";
-import ParseError from "./ParseError";
-import {Token} from "./Token";
 
-import type {AnyParseNode} from "./parseNode";
+import type {Strict} from "./strict";
 import type {MacroMap} from "./defineMacro";
-
-export type StrictFunction =
-    (errorCode: string, errorMsg: string, token?: Token | AnyParseNode) =>
-    (boolean | string) | null | undefined;
 
 export type TrustContextTypes = {
     "\\href": {
@@ -94,7 +88,6 @@ type SchemaMetadata<K extends keyof SettingsOptions> = {
      * more information. Signature varies per setting (e.g. parseFloat,
      * or (def, defs) => defs.push(def) for macros).
      */
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     cliProcessor?: (...args: any[]) => SettingsValue;
 };
 
@@ -295,13 +288,6 @@ export const SETTINGS_SCHEMA: Schema = {
         type: "boolean",
         cli: false,
     },
-    siunitx: {
-        type: "string",
-        default: "",
-        description: "Default \\sisetup options that are applied at the start " +
-            "of each render.",
-        cli: false,
-    },
 };
 
 function getImplicitDefault(type: "boolean"): boolean;
@@ -334,7 +320,8 @@ function getDefaultValue<K extends keyof SettingsOptions>(
     schema: SchemaEntry<K>,
 ): Settings[K];
 function getDefaultValue(schema: SchemaEntry<keyof SettingsOptions>): DefaultValue {
-    if (schema.default !== undefined) {
+    if (Object.prototype.hasOwnProperty.call(schema, "default") &&
+        schema.default !== undefined) {
         return schema.default;
     }
     const type = Array.isArray(schema.type) ? schema.type[0] : schema.type;
@@ -347,10 +334,13 @@ function applySetting<K extends keyof SettingsOptions>(
     options: SettingsOptions,
     schema: SchemaEntry<K>,
 ) {
-    const optionValue = options[prop];
+    const optionValue = Object.prototype.hasOwnProperty.call(options, prop)
+        ? options[prop] : undefined;
+    const processor = Object.prototype.hasOwnProperty.call(schema, "processor")
+        ? schema.processor : undefined;
     target[prop] = optionValue !== undefined
-        ? (schema.processor
-            ? schema.processor(optionValue)
+        ? (processor
+            ? processor(optionValue)
             : optionValue)
         : getDefaultValue(schema);
 }
@@ -375,12 +365,11 @@ export default class Settings {
     macros!: MacroMap;
     minRuleThickness!: number;
     colorIsTextColor!: boolean;
-    strict!: boolean | "ignore" | "warn" | "error" | StrictFunction;
+    strict!: Strict;
     trust!: boolean | TrustFunction;
     maxSize!: number;
     maxExpand!: number;
     globalGroup!: boolean;
-    siunitx!: string;
 
     constructor(options: SettingsOptions = {}) {
         // allow null options
@@ -391,74 +380,6 @@ export default class Settings {
                 // TODO: validate options
                 applySetting(this, prop, options, schema);
             }
-        }
-    }
-
-    /**
-     * Report nonstrict (non-LaTeX-compatible) input.
-     * Can safely not be called if `this.strict` is false in JavaScript.
-     */
-    reportNonstrict(errorCode: string, errorMsg: string,
-                    token?: Token | AnyParseNode) {
-        let strict: Settings["strict"] | ReturnType<StrictFunction> = this.strict;
-        if (typeof strict === "function") {
-            // Allow return value of strict function to be boolean or string
-            // (or null/undefined, meaning no further processing).
-            strict = strict(errorCode, errorMsg, token);
-        }
-        if (!strict || strict === "ignore") {
-            return;
-        } else if (strict === true || strict === "error") {
-            throw new ParseError(
-                "LaTeX-incompatible input and strict mode is set to 'error': " +
-                `${errorMsg} [${errorCode}]`, token);
-        } else if (strict === "warn") {
-            typeof console !== "undefined" && console.warn(
-                "LaTeX-incompatible input and strict mode is set to 'warn': " +
-                `${errorMsg} [${errorCode}]`);
-        } else {  // won't happen in type-safe code
-            typeof console !== "undefined" && console.warn(
-                "LaTeX-incompatible input and strict mode is set to " +
-                `unrecognized '${strict}': ${errorMsg} [${errorCode}]`);
-        }
-    }
-
-    /**
-     * Check whether to apply strict (LaTeX-adhering) behavior for unusual
-     * input (like `\\`).  Unlike `nonstrict`, will not throw an error;
-     * instead, "error" translates to a return value of `true`, while "ignore"
-     * translates to a return value of `false`.  May still print a warning:
-     * "warn" prints a warning and returns `false`.
-     * This is for the second category of `errorCode`s listed in the README.
-     */
-    useStrictBehavior(errorCode: string, errorMsg: string,
-                      token?: Token | AnyParseNode): boolean {
-        let strict: Settings["strict"] | ReturnType<StrictFunction> = this.strict;
-        if (typeof strict === "function") {
-            // Allow return value of strict function to be boolean or string
-            // (or null/undefined, meaning no further processing).
-            // But catch any exceptions thrown by function, treating them
-            // like "error".
-            try {
-                strict = strict(errorCode, errorMsg, token);
-            } catch (error) {
-                strict = "error";
-            }
-        }
-        if (!strict || strict === "ignore") {
-            return false;
-        } else if (strict === true || strict === "error") {
-            return true;
-        } else if (strict === "warn") {
-            typeof console !== "undefined" && console.warn(
-                "LaTeX-incompatible input and strict mode is set to 'warn': " +
-                `${errorMsg} [${errorCode}]`);
-            return false;
-        } else {  // won't happen in type-safe code
-            typeof console !== "undefined" && console.warn(
-                "LaTeX-incompatible input and strict mode is set to " +
-                `unrecognized '${strict}': ${errorMsg} [${errorCode}]`);
-            return false;
         }
     }
 

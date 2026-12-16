@@ -7,6 +7,7 @@ import {phasePath} from "../svgGeometry";
 import {PathNode, SvgNode} from "../domTree";
 import {calculateSize, makeEm} from "../units";
 import {assertNodeType} from "../parseNode";
+import {handleStrict} from "../strict";
 
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
@@ -22,7 +23,7 @@ const htmlBuilder: HtmlBuilder<"enclose"> = (group, options) => {
     const label = group.label.slice(1);
     let scale = options.sizeMultiplier;
     let img;
-    let imgShift = 0;
+    let imgShift;
 
     // In the LaTeX cancel package, line geometry is slightly different
     // depending on whether the subject is wider than it is tall, or vice versa.
@@ -32,7 +33,7 @@ const htmlBuilder: HtmlBuilder<"enclose"> = (group, options) => {
     const isSingleChar = isCharacterBox(group.body);
 
     if (label === "sout") {
-        img = makeSpan(["stretchy", "sout"]);
+        img = makeSpan(["katex-stretchy", "katex-sout"]);
         img.height = options.fontMetrics().defaultRuleThickness / scale;
         imgShift = -0.5 * options.fontMetrics().xHeight;
 
@@ -76,8 +77,8 @@ const htmlBuilder: HtmlBuilder<"enclose"> = (group, options) => {
         }
 
         // Add vertical padding
-        let topPad = 0;
-        let bottomPad = 0;
+        let topPad;
+        let bottomPad;
         let ruleThickness = 0;
         // ref: cancel package: \advance\totalheight2\p@ % "+2"
         if (/box/.test(label)) {
@@ -165,7 +166,7 @@ const htmlBuilder: HtmlBuilder<"enclose"> = (group, options) => {
 };
 
 const mathmlBuilder: MathMLBuilder<"enclose"> = (group, options) => {
-    let fboxsep = 0;
+    let fboxsep;
     const node = new MathNode(
         group.label.includes("colorbox") ? "mpadded" : "menclose",
         [mml.buildGroup(group.body, options)]
@@ -220,11 +221,10 @@ const mathmlBuilder: MathMLBuilder<"enclose"> = (group, options) => {
 defineFunction({
     type: "enclose",
     names: ["\\colorbox"],
-    props: {
-        numArgs: 2,
-        allowedInText: true,
-        argTypes: ["color", "text"],
-    },
+    numArgs: 2,
+    allowedInText: true,
+    argTypes: ["color", "hbox"],
+
     handler({parser, funcName}, args, optArgs) {
         const color = assertNodeType(args[0], "color-token").color;
         const body = args[1];
@@ -236,6 +236,7 @@ defineFunction({
             body,
         };
     },
+
     htmlBuilder,
     mathmlBuilder,
 });
@@ -243,11 +244,10 @@ defineFunction({
 defineFunction({
     type: "enclose",
     names: ["\\fcolorbox"],
-    props: {
-        numArgs: 3,
-        allowedInText: true,
-        argTypes: ["color", "color", "text"],
-    },
+    numArgs: 3,
+    allowedInText: true,
+    argTypes: ["color", "color", "hbox"],
+
     handler({parser, funcName}, args, optArgs) {
         const borderColor = assertNodeType(args[0], "color-token").color;
         const backgroundColor = assertNodeType(args[1], "color-token").color;
@@ -261,18 +261,15 @@ defineFunction({
             body,
         };
     },
-    htmlBuilder,
-    mathmlBuilder,
 });
 
 defineFunction({
     type: "enclose",
     names: ["\\fbox"],
-    props: {
-        numArgs: 1,
-        argTypes: ["hbox"],
-        allowedInText: true,
-    },
+    numArgs: 1,
+    argTypes: ["hbox"],
+    allowedInText: true,
+
     handler({parser}, args) {
         return {
             type: "enclose",
@@ -286,9 +283,8 @@ defineFunction({
 defineFunction({
     type: "enclose",
     names: ["\\cancel", "\\bcancel", "\\xcancel", "\\phase"],
-    props: {
-        numArgs: 1,
-    },
+    numArgs: 1,
+
     handler({parser, funcName}, args) {
         const body = args[0];
         return {
@@ -298,21 +294,22 @@ defineFunction({
             body,
         };
     },
-    htmlBuilder,
-    mathmlBuilder,
 });
 
 defineFunction({
     type: "enclose",
     names: ["\\sout"],
-    props: {
-        numArgs: 1,
-        allowedInText: true,
-    },
+    numArgs: 1,
+    allowedInText: true,
+
     handler({parser, funcName}, args) {
         if (parser.mode === "math") {
-            parser.settings.reportNonstrict("mathVsSout",
-                `LaTeX's \\sout works only in text mode`);
+            handleStrict({
+                strict: parser.settings.strict,
+                errorCode: "mathVsSout",
+                errorMsg: `LaTeX's \\sout works only in text mode`,
+                report: true,
+            });
         }
         const body = args[0];
         return {
@@ -322,18 +319,15 @@ defineFunction({
             body,
         };
     },
-    htmlBuilder,
-    mathmlBuilder,
 });
 
 defineFunction({
     type: "enclose",
     names: ["\\angl"],
-    props: {
-        numArgs: 1,
-        argTypes: ["hbox"],
-        allowedInText: false,
-    },
+    numArgs: 1,
+    argTypes: ["hbox"],
+    allowedInText: false,
+
     handler({parser}, args) {
         return {
             type: "enclose",

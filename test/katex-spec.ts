@@ -3,12 +3,15 @@
 import buildMathMLOrig from "../src/buildMathML";
 import buildTreeOrig from "../src/buildTree";
 import katexOrig from "../katex";
+import Lexer from "../src/Lexer";
 import parseTreeOrig from "../src/parseTree";
 import Options from "../src/Options";
 import ParseError from "../src/ParseError";
 import Settings from "../src/Settings";
+import {handleStrict} from "../src/strict";
 import Style from "../src/Style";
 import type {MacroMap} from "../src/defineMacro";
+import type {Strict} from "../src/strict";
 import {
     strictSettings, nonstrictSettings, trustSettings, r,
     getBuilt, getParsed, stripPositions,
@@ -25,6 +28,7 @@ const defaultOptions = new Options({
     size: 5,
     maxSize: Infinity,
     minRuleThickness: 0,
+    strict: "warn",
 });
 
 describe("A parser", function() {
@@ -703,6 +707,21 @@ describe("A genfrac builder", function() {
         expect`x_{y_{\dfrac{a}{b}}}`
             .toBuildLike`x_{y_{\displaystyle\frac{a}{b}}}`;
     });
+
+    it("should preserve math font in forced-style fractions", function() {
+        const expressions = [
+            r`\mathsf{\dfrac{ABC123}{xyz456}}`,
+            r`\mathsf{\tfrac{ABC123}{xyz456}}`,
+            r`\mathsf{\cfrac{ABC123}{xyz456}}`,
+            r`\mathsf{\genfrac{}{}{0.8pt}{0}{ABC123}{xyz456}}`,
+        ];
+
+        for (const expression of expressions) {
+            const markup = katex.renderToString(expression);
+            expect(markup).toMatch(/<span class="mord mathsf(?: mtight)?">ABC123<\/span>/);
+            expect(markup).toMatch(/<span class="mord mathsf(?: mtight)?">xyz456<\/span>/);
+        }
+    });
 });
 
 describe("A infix builder", function() {
@@ -1008,20 +1027,34 @@ describe("A delimiter sizing parser", function() {
     const normalDelim = r`\bigl |`;
     const notDelim = r`\bigl x`;
     const bigDelim = r`\Biggr \langle`;
+    const bracedDelim = r`\bigl{|}`;
 
     it("should parse normal delimiters", function() {
         expect(normalDelim).toParse();
         expect(bigDelim).toParse();
     });
 
+    it("should accept a single braced delimiter", function() {
+        expect(bracedDelim).toParse();
+    });
+
     it("should not parse not-delimiters", function() {
         expect(notDelim).not.toParse();
+        expect(r`\bigl{x}`).not.toParse();
     });
 
     it("should produce a delimsizing", function() {
         const parse = getParsed(normalDelim)[0];
 
         expect(parse.type).toEqual("delimsizing");
+    });
+
+    it("should produce the same delim for braced and unbraced forms", function() {
+        const braced = getParsed(bracedDelim)[0];
+        const bare = getParsed(normalDelim)[0];
+
+        expect(braced.delim).toEqual(bare.delim);
+        expect(normalDelim).toParseLike(bracedDelim);
     });
 
     it("should produce the correct direction delimiter", function() {
@@ -1346,6 +1379,13 @@ describe("A begin/end parser", function() {
         expect`\begin{matrix}\hdashline a&b\\ \hdashline c&d\end{matrix}`.toParse();
     });
 
+    it("should build hlines with prefixed classes", function() {
+        const markup = katex.renderToString(
+            r`\begin{matrix}\hline a\\ \hdashline b\end{matrix}`);
+        expect(markup).toContain("class=\"katex-hline\"");
+        expect(markup).toContain("class=\"katex-hdashline\"");
+    });
+
     it("should forbid hlines outside array environment", () => {
         expect`\hline`.not.toParse();
     });
@@ -1648,6 +1688,90 @@ describe("A style change parser", function() {
 
         expect(displayBody).toHaveLength(2);
         expect(displayBody[0].text).toEqual("e");
+    });
+
+    it("should preserve math font across style changes", function() {
+        const styles = [
+            r`\displaystyle`,
+            r`\textstyle`,
+            r`\scriptstyle`,
+            r`\scriptscriptstyle`,
+        ];
+
+        for (const style of styles) {
+            const markup = katex.renderToString(`\\mathsf{x + ${style} y}`);
+            expect(markup).toMatch(/<span class="mord mathsf[^"]*"[^>]*>y<\/span>/);
+        }
+    });
+
+    it("should reset math font when switching from text to math", function() {
+        for (const expression of [r`\text{\sf $x$}`, r`\textsf{$x$}`]) {
+            const markup = katex.renderToString(expression);
+            expect(markup).toMatch(/<span class="mord mathnormal">x<\/span>/);
+            expect(markup).not.toMatch(/<span class="mord mathsf(?: mtight)?">x<\/span>/);
+            expect(markup).not.toContain("textsf\">x</span>");
+        }
+    });
+
+    it("should preserve text font after switching back from math to text", function() {
+        const markup = katex.renderToString(r`\textsf{$\text{x}$}`);
+        expect(markup).toContain("<span class=\"mord textsf\">x</span>");
+        expect(markup).not.toMatch(/<span class="mord mathnormal">x<\/span>/);
+        expect(markup).not.toMatch(/<span class="mord mathsf(?: mtight)?">x<\/span>/);
+    });
+
+    it("should reset math font in array style wrappers", function() {
+        for (const expression of [
+            r`\mathsf{\begin{matrix}x\end{matrix}}`,
+            r`\mathsf{\begin{array}{c}x\end{array}}`,
+        ]) {
+            const markup = katex.renderToString(expression);
+            expect(markup).toMatch(/<span class="mord mathnormal">x<\/span>/);
+            expect(markup).not.toMatch(/<span class="mord mathsf(?: mtight)?">x<\/span>/);
+        }
+    });
+
+    it("should reset math font in CD style wrappers", function() {
+        const cdMarkup = katex.renderToString(
+            r`\mathsf{\begin{CD}A @>x>> B\end{CD}}`,
+            new Settings({displayMode: true}),
+        );
+        expect(cdMarkup).toMatch(/<span class="mord mathnormal">A<\/span>/);
+        expect(cdMarkup).toMatch(/<span class="mord mathnormal"[^>]*>B<\/span>/);
+        expect(cdMarkup).toMatch(/<span class="mord mathnormal mtight">x<\/span>/);
+        expect(cdMarkup).not.toMatch(/<span class="mord mathsf(?: mtight)?">[ABx]<\/span>/);
+    });
+
+    it("should not leak math font into hbox/text contexts", function() {
+        for (const expression of [
+            r`\mathsf{\text{x}}`,
+            r`\mathsf{\raisebox{2pt}{x}}`,
+            r`\mathsf{\fbox{x}}`,
+            r`\mathsf{\colorbox{red}{x}}`,
+            r`\mathsf{\fcolorbox{blue}{red}{x}}`,
+            r`\mathsf{\angl{x}}`,
+            r`\mathsf{\hbox{x}}`,
+        ]) {
+            const markup = katex.renderToString(expression);
+            expect(markup).toMatch(/<span class="mord(?: text)?">x<\/span>/);
+            expect(markup).not.toMatch(/<span class="mord mathsf(?: mtight)?">x<\/span>/);
+        }
+    });
+
+    it("should reset hbox math to textstyle", function() {
+        const scriptMarkup = katex.renderToString(r`\scriptstyle x`);
+        expect(scriptMarkup).toMatch(/<span class="mord mathnormal mtight[^"]*">x<\/span>/);
+
+        for (const expression of [
+            r`\scriptstyle \hbox{$x$}`,
+            r`\scriptstyle \fbox{$x$}`,
+            r`\scriptstyle \colorbox{red}{$x$}`,
+            r`\scriptstyle \fcolorbox{blue}{red}{$x$}`,
+        ]) {
+            const markup = katex.renderToString(expression);
+            expect(markup).toMatch(/<span class="mord mathnormal[^"]*">x<\/span>/);
+            expect(markup).not.toMatch(/<span class="mord mathnormal mtight[^"]*">x<\/span>/);
+        }
     });
 });
 
@@ -2224,6 +2348,19 @@ describe("An HTML extension builder", function() {
         });
     });
 
+    it("should allow % in the attribute value", function() {
+        const built = getBuilt(
+            "\\htmlStyle{background-color:hsl(9, 100%, 64%);}{x^2+1}",
+            trustNonStrictSettings);
+        expect(built[0].attributes.style)
+            .toEqual("background-color:hsl(9, 100%, 64%);");
+    });
+
+    it("should still treat % as a comment around the attribute value", () => {
+        expect("\\htmlStyle %before\n{width:50%;}%after\n{x}")
+            .toParseLike("\\htmlStyle{width:50%;}{x}", trustNonStrictSettings);
+    });
+
     it("should not affect spacing", function() {
         const built = getBuilt("\\htmlId{a}{x+}y", trustNonStrictSettings);
         expect(built).toMatchSnapshot();
@@ -2277,6 +2414,25 @@ describe("The \\htmlData macro", function() {
         const built = getBuilt(
             "\\htmlData{foo= bar }{x}", trustNonStrictSettings);
         expect(built[0].attributes["data-foo"]).toEqual(" bar ");
+    });
+
+    it("should allow commas in value escaped as {,}", () => {
+        const built = getBuilt(
+            "\\htmlData{annotation_text=[a{,}b]}{x}", trustNonStrictSettings);
+        expect(built[0].attributes["data-annotation_text"]).toEqual("[a,b]");
+    });
+
+    it("should split on unescaped commas while preserving escaped ones", () => {
+        const built = getBuilt(
+            "\\htmlData{foo=a{,}b, bar=c}{x}", trustNonStrictSettings);
+        expect(built[0].attributes["data-foo"]).toEqual("a,b");
+        expect(built[0].attributes["data-bar"]).toEqual("c");
+    });
+
+    it("should allow multiple escaped commas in one value", () => {
+        const built = getBuilt(
+            "\\htmlData{list=a{,}b{,}c}{x}", trustNonStrictSettings);
+        expect(built[0].attributes["data-list"]).toEqual("a,b,c");
     });
 
     it("should throw Error if an argument contains no equals signs", () => {
@@ -2338,13 +2494,13 @@ describe("A \\phantom builder and \\smash builder", function() {
 
     it("should use smash class for hphantom", function() {
         const node = getBuilt`x\,\hphantom{\!}x`[2];
-        expect(node.classes).toContain("smash");
+        expect(node.classes).toContain("katex-smash");
         expect(node.children[0].classes).not.toContain("vlist-t");
     });
 
     it("should avoid vlist for symmetric smash", function() {
         const node = getBuilt`x\smash{x}x`[1];
-        expect(node.classes).toContain("smash");
+        expect(node.classes).toContain("katex-smash");
         expect(node.children[0].classes).not.toContain("vlist-t");
     });
 
@@ -2961,14 +3117,6 @@ describe("A parser error", function() {
             expect(e.position).toEqual(5);
         }
     });
-
-    it("should explain siunitx option requires loading contrib extension", function() {
-        expect(() => {
-            parseTree(r`\sqrt{2}`, new Settings({siunitx: "group-separator={,}"}));
-        }).toThrow(
-            "The `siunitx` option requires loading `katex/contrib/siunitx` first.",
-        );
-    });
 });
 
 describe("An optional argument parser", function() {
@@ -3388,6 +3536,22 @@ describe("A parser that does not throw on unsupported commands", function() {
         it("in text boxes", function() {
             expect`\text{\error}`.toBuild(noThrowSettings);
         });
+
+        it("in environment names", function() {
+            expect`\begin{\pmatrix}`.toBuild(noThrowSettings);
+            expect`\begin{\error}`.toBuild(noThrowSettings);
+            expect`\begin{\error}x\end{\error}`.toBuild(noThrowSettings);
+            expect`\begin{matrix}a\end{\pmatrix}`.toBuild(noThrowSettings);
+        });
+
+        it("in a column count", function() {
+            expect`\begin{alignedat}{\error}a&b\end{alignedat}`
+                .toBuild(noThrowSettings);
+        });
+
+        it("in a \\@char argument", function() {
+            expect`\@char{\error}`.toBuild(noThrowSettings);
+        });
     });
 
     it("should produce color nodes with a color value given by errorColor", function() {
@@ -3729,6 +3893,15 @@ describe("A macro expander", function() {
         expect`\char"g`.not.toParse();
     });
 
+    it("\\@char reports a non-character argument", () => {
+        expect`\@char{\text{2}}`.toFailWithParseError(
+               "\\@char has non-numeric argument at position 7:" +
+               " \\@char{̲\\̲t̲e̲x̲t̲{̲2̲}̲}̲");
+        // A space is part of an environment name but not of a code point, and
+        // in text mode it reaches the argument as a spacing node.
+        expect`\text{\@char{6 5}}`.not.toParse();
+    });
+
     it("\\char escapes ~ correctly", () => {
         const parsedBare = getParsed`~`;
         expect(parsedBare[0].type).toEqual("spacing");
@@ -3740,6 +3913,19 @@ describe("A macro expander", function() {
         const parsed = getParsed`\char"1d7d9`;
         expect(parsed[0].type).toEqual("textord");
         expect(parsed[0].text).toEqual("𝟙");
+    });
+
+    it("\\char accepts the first and last code point of every plane", () => {
+        for (let plane = 0; plane <= 0x10; plane++) {
+            for (const code of [plane * 0x10000, plane * 0x10000 + 0xffff]) {
+                const parsed = getParsed(`\\char"${code.toString(16)}`);
+                expect(parsed[0].type).toEqual("textord");
+            }
+        }
+    });
+
+    it("\\char rejects code points outside the Unicode codespace", () => {
+        expect`\char"110000`.toFailWithParseError();
     });
 
     it("should build Unicode private area characters", function() {
@@ -4079,6 +4265,28 @@ describe("\\tag support", function() {
         expect`\begin{align}\tag{1}x\\&+y\tag{2}\end{align}`.toParse(displayMode);
     });
 
+    it("should keep a manual tag on an empty final row", () => {
+        const markup = katex.renderToString(
+            r`\begin{align}\nonumber a\\\tag{1}\end{align}`,
+            {displayMode: true},
+        );
+        expect(markup).toContain("<span class=\"mord\">1</span>");
+    });
+
+    it("should keep a bare final row in align but not aligned", () => {
+        const align = getParsed(
+            r`\begin{align}a&=b\\\end{align}`,
+            displayMode,
+        )[0];
+        expect(align.body).toHaveLength(2);
+
+        const aligned = getParsed(
+            r`\begin{aligned}a&=b\\\end{aligned}`,
+            displayMode,
+        )[0];
+        expect(aligned.body).toHaveLength(1);
+    });
+
     it("should work with \\nonumber/\\notag", () => {
         expect`\begin{align}\tag{1}\nonumber x\\&+y\notag\end{align}`
         .toParseLike(r`\begin{align}\tag{1}x\\&+y\nonumber\end{align}`, displayMode);
@@ -4306,7 +4514,7 @@ describe("Unicode", function() {
         wideCharText += String.fromCharCode(0xD835, 0xDC00);   // bold A
         wideCharText += String.fromCharCode(0xD835, 0xDC68);   // bold italic A
         wideCharText += String.fromCharCode(0xD835, 0xDD04);   // Fraktur A
-        wideCharStr += String.fromCharCode(0xD835, 0xDD6C);    // bold Fraktur A
+        wideCharText += String.fromCharCode(0xD835, 0xDD6C);    // bold Fraktur A
         wideCharText += String.fromCharCode(0xD835, 0xDD38);   // double-struck
         wideCharText += String.fromCharCode(0xD835, 0xDC9C);   // script A
         wideCharText += String.fromCharCode(0xD835, 0xDDA0);   // sans serif A
@@ -4424,7 +4632,7 @@ describe("Newlines via \\\\ and \\newline", function() {
         // Ensure newlines appear outside base spans (because, in this regexp,
         // base span occurs immediately after each newline span).
         expect(markup).toMatch(
-            /(<span class="base">.*?<\/span><span class="mspace newline"><\/span>){3}<span class="base">/);
+            /(<span class="katex-base">.*?<\/span><span class="mspace katex-newline"><\/span>){3}<span class="katex-base">/);
         expect(markup).toMatchSnapshot();
     });
 });
@@ -4434,7 +4642,7 @@ describe("Automatic line breaking", function() {
         const built = katex.__renderToDomTree(r`M\not=N`, new Settings());
         const htmlTree = built.children[1];
         // @ts-ignore
-        const baseChildren = htmlTree.children.filter(node => node.hasClass("base"));
+        const baseChildren = htmlTree.children.filter(node => node.hasClass("katex-base"));
 
         expect(baseChildren).toHaveLength(2);
         expect(baseChildren[0].toMarkup()).toContain("=");
@@ -4444,7 +4652,7 @@ describe("Automatic line breaking", function() {
         const built = katex.__renderToDomTree(r`M\neq N`, new Settings());
         const htmlTree = built.children[1];
         // @ts-ignore
-        const baseChildren = htmlTree.children.filter(node => node.hasClass("base"));
+        const baseChildren = htmlTree.children.filter(node => node.hasClass("katex-base"));
 
         expect(baseChildren).toHaveLength(2);
     });
@@ -4505,6 +4713,107 @@ describe("strict setting", function() {
     it("should warn about top-level \\newline in display mode", () => {
         expect`x\\y`.toWarn(new Settings({displayMode: true}));
         expect`x\\y`.toParse(new Settings({displayMode: false}));
+    });
+
+    describe("handleStrict", function() {
+        const errorCode = "unknownSymbol";
+        const errorMsg = 'Unrecognized Unicode character "\u20ac" (8364)';
+
+        const report = (strict: Strict) =>
+            handleStrict({strict, errorCode, errorMsg, report: true});
+        const query = (strict: Strict) =>
+            handleStrict({strict, errorCode, errorMsg, report: false});
+
+        it("should throw or return true when strict is 'error'", () => {
+            expect(() => report("error")).toThrow(
+                `LaTeX-incompatible input and strict mode is set to 'error': ` +
+                `${errorMsg} [${errorCode}]`
+            );
+            expect(query("error")).toBe(true);
+        });
+
+        it("should warn when strict is 'warn'", () => {
+            const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+            try {
+                expect(report("warn")).toBeUndefined();
+                expect(query("warn")).toBe(false);
+                expect(warn).toHaveBeenCalledTimes(2);
+                expect(warn).toHaveBeenCalledWith(
+                    "LaTeX-incompatible input and strict mode is set to 'warn': " +
+                    `${errorMsg} [${errorCode}]`);
+            } finally {
+                warn.mockRestore();
+            }
+        });
+
+        it("should stay silent when strict is 'ignore'", () => {
+            expect(report("ignore")).toBeUndefined();
+            expect(query("ignore")).toBe(false);
+        });
+
+        it("should apply the behavior returned by a strict function", () => {
+            const strict = jest.fn(() => "error" as const);
+            expect(query(strict)).toBe(true);
+            expect(strict).toHaveBeenCalledWith(errorCode, errorMsg, undefined);
+        });
+
+        it("should propagate an exception thrown by a strict function", () => {
+            const error = new Error("strict function failed");
+            expect(() => report(() => {
+                throw error;
+            })).toThrow(error);
+        });
+    });
+
+    it.each([
+        ["x\u00e9", "Accented Unicode text character"],
+        ["x\u00de", "Latin-1/Unicode text character"],
+        ["x\u20ac", "Unrecognized Unicode character"],
+        ["x\u8a66", "Unicode text character"],
+    ])("should pass the offending token for %s", (input: string, errorMsgStart: string) => {
+        const strict = jest.fn(() => "ignore");
+        getParsed(input, new Settings({strict}));
+
+        expect(strict).toHaveBeenCalledTimes(1);
+        const [, errorMsg, token] = strict.mock.calls[0];
+        expect(errorMsg.startsWith(errorMsgStart)).toBe(true);
+        expect(token).toMatchObject({text: input[1], loc: {start: 1, end: 2}});
+    });
+
+    it("should report symbols missing from the font when building", () => {
+        expect`\origof`.toParse(strictSettings);
+        expect`\origof`.toBuild(new Settings({strict: "ignore"}));
+        expect`\origof`.toWarn(new Settings({strict: "warn"}));
+        expect`\origof`.not.toBuild(new Settings({strict: "error"}));
+    });
+});
+
+describe("Settings prototype pollution", function() {
+    afterEach(() => {
+        delete (Object.prototype as any).trust;
+        delete (Object.prototype as any).default;
+        delete (Object.prototype as any).processor;
+    });
+
+    it("should ignore a polluted Object.prototype.trust", () => {
+        (Object.prototype as any).trust = true;
+        expect(new Settings().trust).toBe(false);
+        expect(katex.renderToString(r`\href{javascript:alert(1)}{x}`))
+            .not.toContain("<a href=");
+    });
+
+    it("should ignore trust inherited from the options prototype", () => {
+        expect(new Settings(Object.create({trust: true})).trust).toBe(false);
+    });
+
+    it("should ignore a polluted Object.prototype.default", () => {
+        (Object.prototype as any).default = true;
+        expect(new Settings().trust).toBe(false);
+    });
+
+    it("should ignore a polluted Object.prototype.processor", () => {
+        (Object.prototype as any).processor = () => true;
+        expect(new Settings({trust: false}).trust).toBe(false);
     });
 });
 
@@ -4607,5 +4916,75 @@ describe("\\emph", () => {
 
     it("should toggle italics within textit", () => {
         expect`\textit{\emph{foo \emph{bar}}}`.toBuildLike`\textit{\textup{foo \textit{bar}}}`;
+    });
+});
+
+describe("A reflectbox builder", function() {
+    it("should build", function() {
+        expect`\reflectbox{abc}`.toBuild();
+        expect`\reflectbox{$x^2$}`.toBuild();
+    });
+
+    it("should use the reflectbox class", function() {
+        expect(getBuilt`\reflectbox{abc}`[0].classes).toContain("reflectbox");
+        expect(getBuilt`\mathreflectbox{abc}`[0].classes).toContain("reflectbox");
+    });
+
+    it("should parse text and math arguments in their respective modes", () => {
+        expect`\reflectbox{x^2}`.not.toParse();
+        expect`\mathreflectbox{x^2}`.toBuild();
+        expect`\text{\reflectbox{abc}}`.toBuild();
+    });
+
+    it.each([r`\reflectbox{b}`, r`\mathreflectbox{b}`])(
+        "should give %s ordinary-atom spacing", (command: string) => {
+            const spacing = (expression: string) => getBuilt(expression).map(
+                (node: {classes: string[]; style: {marginRight?: string}}) =>
+                    [node.classes[0], node.style.marginRight]);
+            expect(spacing(`a+${command}=c`)).toEqual(spacing("a+b=c"));
+        });
+
+    it.each([
+        r`\displaystyle`, r`\textstyle`,
+        r`\scriptstyle`, r`\scriptscriptstyle`,
+    ])("should inherit %s in mathreflectbox", (style: string) => {
+        const reflected = getBuilt(String.raw`${style}\mathreflectbox{\frac{a}{b}}`)[0];
+        const normal = getBuilt(String.raw`${style}\frac{a}{b}`)[0];
+        expect(reflected.height).toBeCloseTo(normal.height);
+        expect(reflected.depth).toBeCloseTo(normal.depth);
+    });
+
+    it("should keep reflectbox math in text style", () => {
+        const reflected = getBuilt`\scriptstyle\reflectbox{$\frac{a}{b}$}`[0];
+        const normal = getBuilt`\textstyle\frac{a}{b}`[0];
+        expect(reflected.height).toBeCloseTo(normal.height);
+        expect(reflected.depth).toBeCloseTo(normal.depth);
+    });
+});
+
+describe("\\mapsfrom", () => {
+    it("should give both inputs relation spacing and preserve unary minus", () => {
+        const spacing = (expression: string) => getBuilt(expression).map(
+            (node: {classes: string[]; style: {marginRight?: string}}) =>
+                [node.classes[0], node.style.marginRight]);
+        for (const command of [r`\mapsfrom`, "↤"]) {
+            expect(spacing(`a ${command} b`)).toEqual(spacing(r`a \mapsto b`));
+            expect(spacing(`${command} -b`)).toEqual(spacing(r`\mapsto -b`));
+        }
+        expect`a ↤ b`.toBuildLike`a \mapsfrom b`;
+    });
+
+    it.each([
+        ["", ""],
+        ["x_{", "}"],
+        ["x_{y_{", "}}"],
+        ["x^{", "}"],
+    ])("should size arrows like mapsto in %s...%s", (prefix: string, suffix: string) => {
+        const reflected = getBuilt(String.raw`${prefix}a \mapsfrom b${suffix}`);
+        const normal = getBuilt(String.raw`${prefix}a \mapsto b${suffix}`);
+        expect(reflected.map((node: {height: number; depth: number}) =>
+            [node.height, node.depth])).toEqual(
+            normal.map((node: {height: number; depth: number}) =>
+                [node.height, node.depth]));
     });
 });

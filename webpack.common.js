@@ -56,7 +56,7 @@ const targets = [
     },
     {
         name: 'contrib/siunitx',
-        entry: './contrib/siunitx/siunitx.ts',
+        entry: './contrib/siunitx/register.ts',
     },
 ];
 

@@ -6,17 +6,22 @@ import defineFunction from "../defineFunction";
 import defineMacro from "../defineMacro";
 import {MathNode} from "../mathMLTree";
 import ParseError from "../ParseError";
-import {assertNodeType, assertSymbolNodeType} from "../parseNode";
-import {checkSymbolNodeType} from "../parseNode";
+import {
+    assertCharacterGroup,
+    assertNodeType,
+    assertSymbolNodeType,
+    checkSymbolNodeType,
+} from "../parseNode";
 import {Token} from "../Token";
 import {calculateSize, makeEm} from "../units";
+import {handleStrict} from "../strict";
 
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
 
 import type Parser from "../Parser";
-import type {ParseNode, AnyParseNode} from "../parseNode";
 import type {StyleStr, Mode} from "../types";
+import type {AnyParseNode, ParseNode} from "../types/nodes";
 import type {HtmlBuilder, MathMLBuilder} from "../defineFunction";
 import type {HtmlDomNode} from "../domTree";
 
@@ -168,7 +173,7 @@ function parseArray(
     // Test for \hline at the top of the array.
     hLinesBeforeRow.push(getHLines(parser));
 
-    while (true) {  // eslint-disable-line no-constant-condition
+    while (true) {
         // Parse each cell in its own group (namespace)
         const cellBody = parser.parseExpression(false, singleRow ? "\\end" : "\\\\");
         parser.gullet.endGroup();
@@ -183,6 +188,7 @@ function parseArray(
                 type: "styling",
                 mode: parser.mode,
                 style,
+                resetFont: true,
                 body: [cell],
             };
         }
@@ -196,8 +202,12 @@ function parseArray(
                                         parser.nextToken);
                 } else {
                     // {array} environment
-                    parser.settings.reportNonstrict("textEnv", "Too few columns " +
-                    "specified in the {array} column argument.");
+                    handleStrict({
+                        strict: parser.settings.strict,
+                        errorCode: "textEnv",
+                        errorMsg: "Too few columns specified in the {array} column argument.",
+                        report: true,
+                    });
                 }
             }
             parser.consume();
@@ -205,12 +215,15 @@ function parseArray(
             endRow();
             // Arrays terminate newlines with `\crcr` which consumes a `\cr` if
             // the last line is empty.  However, AMS environments keep the
-            // empty row if it's the only one.
+            // empty row if it's the only one, has a manual tag, or is an
+            // automatically numbered row explicitly ended with `\\`.
             // NOTE: Currently, `cell` is the last item added into `row`.
             if (row.length === 1 && cell.type === "styling" &&
                 cell.body.length === 1 && cell.body[0].type === "ordgroup" &&
                 cell.body[0].body.length === 0 &&
-                (body.length > 1 || !emptySingleRow)) {
+                (body.length > 1 || !emptySingleRow) &&
+                !Array.isArray(tags?.[tags.length - 1]) &&
+                !(autoTag && tags?.[tags.length - 1] === true)) {
                 body.pop();
             }
             if (hLinesBeforeRow.length < body.length + 1) {
@@ -519,8 +532,8 @@ const htmlBuilder: HtmlBuilder<"array"> = function(group, options) {
 
     // Add \hline(s), if any.
     if (hlines.length > 0) {
-        const line = makeLineSpan("hline", options, ruleThickness);
-        const dashes = makeLineSpan("hdashline", options, ruleThickness);
+        const line = makeLineSpan("katex-hline", options, ruleThickness);
+        const dashes = makeLineSpan("katex-hdashline", options, ruleThickness);
         const vListElems = [{type: "elem" as const, elem: tableBody, shift: 0}];
         while (hlines.length > 0) {
             const hline = hlines.pop()!;
@@ -545,7 +558,7 @@ const htmlBuilder: HtmlBuilder<"array"> = function(group, options) {
             positionType: "individualShift",
             children: tagSpans,
         }, options);
-        const tagCol = makeSpan(["tag"], [eqnNumCol], options);
+        const tagCol = makeSpan(["katex-tag"], [eqnNumCol], options);
         return makeFragment([tableBody, tagCol]);
     }
 };
@@ -702,7 +715,6 @@ const alignedHandler = function(context: EnvContextLike, args: AnyParseNode[]) {
         validateAmsEnvironmentContext(context);
     }
     const cols: AlignSpec[] = [];
-    const separationType: ColSeparationType = context.envName.includes("at") ? "alignat" : "align";
     const isSplit = context.envName === "split";
     const res = parseArray(context.parser,
         {
@@ -710,7 +722,7 @@ const alignedHandler = function(context: EnvContextLike, args: AnyParseNode[]) {
             addJot: true,
             autoTag: isSplit ? undefined : getAutoTag(context.envName),
             emptySingleRow: true,
-            colSeparationType: separationType,
+            colSeparationType: context.envName.includes("at") ? "alignat" : "align",
             maxNumCols: isSplit ? 2 : undefined,
             leqno: context.parser.settings.leqno,
         },
@@ -734,12 +746,12 @@ const alignedHandler = function(context: EnvContextLike, args: AnyParseNode[]) {
         body: [],
     };
     if (args[0] && args[0].type === "ordgroup") {
-        let arg0 = "";
-        for (let i = 0; i < args[0].body.length; i++) {
-            const textord = assertNodeType(args[0].body[i], "textord");
-            arg0 += textord.text;
+        const message = "Number of columns should be a positive integer";
+        const numColumns = assertCharacterGroup(args[0], message);
+        if (!/^[0-9]+$/.test(numColumns) || Number(numColumns) < 1) {
+            throw new ParseError(message, args[0]);
         }
-        numMaths = Number(arg0);
+        numMaths = Number(numColumns);
         numCols = numMaths * 2;
     }
     const isAligned = !numCols;
@@ -892,8 +904,7 @@ defineEnvironment({
                 payload.cols = [{type: "align", align: colAlign}];
             }
         }
-        const res: ParseNode<"array"> =
-            parseArray(context.parser, payload, dCellStyle(context.envName));
+        const res = parseArray(context.parser, payload, dCellStyle(context.envName));
         // Populate cols with the correct number of column alignment specs.
         const numCols = Math.max(0, ...res.body.map(row => row.length));
         res.cols = new Array(numCols).fill(
@@ -1005,8 +1016,7 @@ defineEnvironment({
                 postgap: 0,
             }],
         };
-        const res: ParseNode<"array"> =
-            parseArray(context.parser, payload, dCellStyle(context.envName));
+        const res = parseArray(context.parser, payload, dCellStyle(context.envName));
         return {
             type: "leftright",
             mode: context.mode,
@@ -1123,11 +1133,10 @@ defineMacro("\\notag", "\\nonumber");
 defineFunction({
     type: "text", // Doesn't matter what this is.
     names: ["\\hline", "\\hdashline"],
-    props: {
-        numArgs: 0,
-        allowedInText: true,
-        allowedInMath: true,
-    },
+    numArgs: 0,
+    allowedInText: true,
+    allowedInMath: true,
+
     handler(context, args) {
         throw new ParseError(
             `${context.funcName} valid only within array environment`);
