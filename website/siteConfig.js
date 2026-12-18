@@ -16,6 +16,11 @@ const users = [
         infoLink: 'https://www.khanacademy.org/',
     },
     {
+        caption: 'AxiomStory',
+        image: 'https://axiomstory.com/icon-512.png',
+        infoLink: 'https://axiomstory.com/',
+    },
+    {
         caption: 'BearBei 貝貝',
         image: 'https://bearbei.com/pic/3D/%E8%B2%9D%E8%B2%9D.png',
         infoLink: 'https://bearbei.com',
@@ -61,6 +66,11 @@ const users = [
         infoLink: 'https://www.expii.com/',
     },
     {
+        caption: 'Fanout',
+        image: 'https://fanout.sh/apple-touch-icon.png',
+        infoLink: 'https://fanout.sh/math-decoder',
+    },
+    {
         caption: 'GitLab',
         image: 'https://gitlab.com/gitlab-com/gitlab-artwork/raw/master/logo/logo-square.png',
         infoLink: 'https://gitlab.com/',
@@ -96,9 +106,24 @@ const users = [
         infoLink: 'https://www.intmath.com/',
     },
     {
+        caption: 'Knovum',
+        image: 'https://raw.githubusercontent.com/madebyzan/knovum/main/src-tauri/icons/128x128@2x.png',
+        infoLink: 'https://madebyzan.github.io/knovum/',
+    },
+    {
         caption: 'Liubai',
         image: 'https://raw.githubusercontent.com/echoVic/liubai/main/resources/icon.png',
         infoLink: 'https://liubai.echovic.com/en/',
+    },
+    {
+        caption: 'Markdown to PDF',
+        image: 'https://markdowntopdf.app/icon-512.png',
+        infoLink: 'https://markdowntopdf.app/',
+    },
+    {
+        caption: 'markdownview',
+        image: 'https://markdownview.net/apple-touch-icon.png',
+        infoLink: 'https://markdownview.net/',
     },
     {
         caption: 'Marker',
