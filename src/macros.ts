@@ -745,6 +745,18 @@ defineMacro("\\coloncolonapprox", "\\Colonapprox");
 // \colonsim name is same in mathtools and colonequals.
 defineMacro("\\coloncolonsim", "\\Colonsim");
 
+// \def\MH_bigtimes_scaler:N #1{%
+//   \vcenter{\hbox{#1$\m@th\mkern-2mu\times\mkern-2mu$}}}
+// \def\MH_csym_bigtimes: {\mathop{\mathchoice{\MH_bigtimes_scaler:N \huge}
+//   {\MH_bigtimes_scaler:N \LARGE}{\MH_bigtimes_scaler:N {}}
+//   {\MH_bigtimes_scaler:N \footnotesize}}\displaylimits}
+defineMacro("\\bigtimes", "\\mathop{\\mathchoice" +
+    "{\\vcenter{\\hbox{\\huge$\\mkern-2mu\\times\\mkern-2mu$}}}" +
+    "{\\vcenter{\\hbox{\\LARGE$\\mkern-2mu\\times\\mkern-2mu$}}}" +
+    "{\\vcenter{\\hbox{$\\mkern-2mu\\times\\mkern-2mu$}}}" +
+    "{\\vcenter{\\hbox{\\footnotesize$\\mkern-2mu\\times\\mkern-2mu$}}}}" +
+    "\\displaylimits");
+
 // Additional macros, implemented by analogy with mathtools definitions:
 defineMacro("\\simcolon",
     "\\mathrel{\\sim\\mathrel{\\mkern-1.2mu}\\vcentcolon}");
