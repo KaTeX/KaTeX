@@ -16,6 +16,11 @@ const users = [
         infoLink: 'https://www.khanacademy.org/',
     },
     {
+        caption: 'AxiomStory',
+        image: 'https://axiomstory.com/icon-512.png',
+        infoLink: 'https://axiomstory.com/',
+    },
+    {
         caption: 'BearBei 貝貝',
         image: 'https://bearbei.com/pic/3D/%E8%B2%9D%E8%B2%9D.png',
         infoLink: 'https://bearbei.com',
@@ -104,6 +109,16 @@ const users = [
         caption: 'Liubai',
         image: 'https://raw.githubusercontent.com/echoVic/liubai/main/resources/icon.png',
         infoLink: 'https://liubai.echovic.com/en/',
+    },
+    {
+        caption: 'Markdown to PDF',
+        image: 'https://markdowntopdf.app/icon-512.png',
+        infoLink: 'https://markdowntopdf.app/',
+    },
+    {
+        caption: 'markdownview',
+        image: 'https://markdownview.net/apple-touch-icon.png',
+        infoLink: 'https://markdownview.net/',
     },
     {
         caption: 'Marker',
