@@ -536,6 +536,25 @@ async function takeScreenshot(key) {
         if (opts.wait) {
             await browserSideWait(1000 * opts.wait);
         }
+        if (key === "Align") {
+            // A fitting numbered display must not scroll, but a wide one must.
+            const [fitting, narrow] = await driver.executeScript(function() {
+                const math = document.getElementById("math");
+                const original = math.style.cssText;
+                math.style.cssText = "display: block; overflow: auto; width: 40em";
+                const fitting = math.scrollWidth - math.clientWidth;
+                math.style.width = "1em";
+                const narrow = math.scrollWidth - math.clientWidth;
+                math.style.cssText = original;
+                return [fitting, narrow];
+            });
+            if (fitting !== 0 || narrow <= 0) {
+                console.error(`Align overflow: ${fitting}, ${narrow}`);
+                listOfFailed.push(key);
+                exitStatus = 3;
+                return;
+            }
+        }
         let img = await driver.takeScreenshot();
         img = imageDimensions(img);
         const css = await cssDimensions(img);

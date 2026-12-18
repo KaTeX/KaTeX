@@ -21,6 +21,9 @@ $version: "" !default;
 // CSS margin property for math in display mode
 $display-margin: 1em 0 !default;
 
+// Width of the extra table cell that sets the vlist baseline in Safari.
+$vlist-strut-width: 2px;
+
 .katex {
     font: normal 1.21em KaTeX_Main, math, Times New Roman, serif;
     line-height: 1.2;
@@ -224,7 +227,7 @@ $display-margin: 1em 0 !default;
     }
 
     .vlist-t2 {
-        margin-right: -2px;
+        margin-right: -$vlist-strut-width;
     }
 
     .vlist-s {
@@ -238,8 +241,8 @@ $display-margin: 1em 0 !default;
         display: table-cell;
         vertical-align: bottom;
         font-size: 1px;
-        width: 2px;
-        min-width: 2px;
+        width: $vlist-strut-width;
+        min-width: $vlist-strut-width;
     }
 
     .katex-vbox {
@@ -660,6 +663,16 @@ $display-margin: 1em 0 !default;
                 right: 0;
             }
         }
+    }
+}
+
+// Keep the invisible baseline cell inside the right edge of a numbered
+// display, without moving the label or clipping overhanging tag content.
+.katex-display:not(.leqno) > .katex > .katex-html > .katex-tag > .vlist-t2 {
+    margin-right: 0;
+
+    > .vlist-r:first-child > .vlist {
+        left: $vlist-strut-width;
     }
 }
 
