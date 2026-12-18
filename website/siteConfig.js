@@ -106,6 +106,16 @@ const users = [
         infoLink: 'https://liubai.echovic.com/en/',
     },
     {
+        caption: 'Markdown to PDF',
+        image: 'https://markdowntopdf.app/icon-512.png',
+        infoLink: 'https://markdowntopdf.app/',
+    },
+    {
+        caption: 'markdownview',
+        image: 'https://markdownview.net/apple-touch-icon.png',
+        infoLink: 'https://markdownview.net/',
+    },
+    {
         caption: 'Marker',
         image: 'https://raw.githubusercontent.com/fabiocolacio/Marker/master/data/com.github.fabiocolacio.marker.svg',
         infoLink: 'https://fabiocolacio.github.io/Marker/',
