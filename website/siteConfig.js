@@ -16,6 +16,11 @@ const users = [
         infoLink: 'https://www.khanacademy.org/',
     },
     {
+        caption: 'AxiomStory',
+        image: 'https://axiomstory.com/icon-512.png',
+        infoLink: 'https://axiomstory.com/',
+    },
+    {
         caption: 'BearBei 貝貝',
         image: 'https://bearbei.com/pic/3D/%E8%B2%9D%E8%B2%9D.png',
         infoLink: 'https://bearbei.com',
