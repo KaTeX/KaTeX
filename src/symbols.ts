@@ -102,6 +102,7 @@ defineSymbol(math, main, rel, "\u220b", "\\ni", true);
 defineSymbol(math, main, rel, "\u221d", "\\propto", true);
 defineSymbol(math, main, rel, "\u22a2", "\\vdash", true);
 defineSymbol(math, main, rel, "\u22a3", "\\dashv", true);
+defineSymbol(math, main, rel, "\u2ae4", "\\Dashv", true);
 defineSymbol(math, main, rel, "\u220b", "\\owns");
 
 // Punctuation
