@@ -19,6 +19,7 @@ import type {FontVariant, MathFont} from "./types/fonts";
 import type {AnyParseNode, SymbolParseNode} from "./types/nodes";
 
 const noVariantSymbols = new Set(["\\imath", "\\jmath"]);
+const doubleStruckLetters = new Set("ℂℍℕℙℚℝℤ");
 const rowLikeTypes = new Set(["mrow", "mtable"]);
 
 /**
@@ -31,7 +32,7 @@ export const makeText = function(
     options?: Options,
 ): TextNode {
     if (symbols[mode][text] && symbols[mode][text].replace &&
-        text.charCodeAt(0) !== 0xD835 &&
+        text.charCodeAt(0) !== 0xD835 && !doubleStruckLetters.has(text) &&
         !(Object.prototype.hasOwnProperty.call(ligatures, text) &&
           (options?.fontFamily?.slice(4, 6) === "tt" ||
            options?.font?.slice(4, 6) === "tt"))) {
