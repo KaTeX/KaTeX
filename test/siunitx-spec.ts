@@ -1,3 +1,4 @@
+/** @jest-environment jsdom */
 /* eslint max-len:0 */
 
 import core from "../katex";
@@ -19,10 +20,11 @@ const render = (expr: string, options: SettingsOptions = {}) =>
 
 // Exclude the TeX source annotation and normalize spacing for text comparisons.
 // Separate MathML tests below check the structure of scripts and fractions.
-const text = (expr: string, options: SettingsOptions = {}) =>
-    render(expr, {...options, output: "html"})
-        .replace(/<[^>]+>/g, "").replace(/\u00a0/g, " ").replace(/\u200b/g, "")
-        .replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
+const text = (expr: string, options: SettingsOptions = {}) => {
+    const container = document.createElement("div");
+    katex.render(expr, container, {...options, output: "html"});
+    return container.textContent.replace(/\u00a0/g, " ").replace(/\u200b/g, "");
+};
 
 describe("siunitx integration", () => {
     it("keeps the original KaTeX registry unchanged", () => {
@@ -58,6 +60,7 @@ describe("siunitx integration", () => {
     });
 
     it("preserves escaped delimiters and commas in nested groups", () => {
+        expect(text(r`\numlist[list-pair-separator={ < }]{1;2}`)).toBe("1 < 2");
         expect(text(r`\num[group-separator={\}},group-minimum-digits=4]{1234}`)).toBe("1}234");
         expect(text(r`\numlist[list-pair-separator={\text{, or }}]{1;2}`)).toBe("1, or 2");
         expect(text(r`\num[group-separator={\,}]{12345}`)).toBe("12 345");
