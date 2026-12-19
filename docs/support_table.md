@@ -87,7 +87,7 @@ $\gdef\VERT{|}$
 |\amalg|$\amalg$||
 |\And|$\And$||
 |\and|<span style="color:firebrick;">Not supported</span>|[Deprecated](https://en.wikipedia.org/wiki/Help:Displaying_a_formula#Deprecated_syntax)|
-|\ang|<span style="color:firebrick;">Not supported</span>|[Deprecated](https://en.wikipedia.org/wiki/Help:Displaying_a_formula#Deprecated_syntax)|
+|\ang|$30° 15′ 5″$|`\ang{30;15;5}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\angl|$a_{\angl n}$||
 |\angln|$a_\angln$||
 |\angle|$\angle$||
@@ -213,6 +213,8 @@ $\gdef\VERT{|}$
 |\C|<span style="color:firebrick;">Not supported</span>|[Deprecated](https://en.wikipedia.org/wiki/Help:Displaying_a_formula#Deprecated_syntax)|
 |\cal|$\cal AaBb123$|`\cal AaBb123`|
 |\cancel|$\cancel{5}$|`\cancel{5}`|
+|\complexnum|$1 + i$|`\complexnum{1+i}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\complexqty|$1 + i\,\Omega$|`\complexqty{1+i}{\ohm}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\cancelto|<span style="color:firebrick;">Not supported</span>||
 |\Cap|$\Cap$||
 |\cap|$\cap$||
@@ -340,6 +342,7 @@ use `\ce` instead|
 |\displaystyle|$\displaystyle\sum_0^n$|`\displaystyle\sum_0^n`|
 |\div|$\div$||
 |\divideontimes|$\divideontimes$||
+|\duration|$8\text{ h }33\text{ min }36\text{ s}$|`\duration{8;33;36}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\dot|$\dot x$|`\dot x`|
 |\Doteq|$\Doteq$||
 |\doteq|$\doteq$||
@@ -760,6 +763,10 @@ use `\ce` instead|
 |\notag|$$\begin{align}a&=b+c\notag\\d+e&=f\end{align}$$|`\begin{align}`<br>&nbsp;&nbsp;&nbsp;`a&=b+c \notag\\`<br>&nbsp;&nbsp;&nbsp;`d+e&=f`<br>`\end{align}`|
 |\notin|$\notin$||
 |\notni|$\notni$||
+|\num|$12 345.67$|`\num{12345.67}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\numlist|$1, 2 and 3$|`\numlist{1;2;3}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\numproduct|$2 × 3 × 4$|`\numproduct{2;3;4}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\numrange|$1 to 5$|`\numrange{1}{5}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\nparallel|$\nparallel$||
 |\nprec|$\nprec$||
 |\npreceq|$\npreceq$||
@@ -881,6 +888,10 @@ use `\ce` instead|
 |Symbol/Function |  Rendered   | Source or Comment|
 |:---------------|:------------|:-----------------|
 |\Q|<span style="color:firebrick;">Not supported</span>|See `\Bbb{Q}`|
+|\qty|$5.0 kg$|`\qty{5.0}{\kg}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\qtylist|$1 m, 2 m and 3 m$|`\qtylist{1;2;3}{\m}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\qtyproduct|$2 m × 3 m × 4 m$|`\qtyproduct{2;3;4}{\m}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\qtyrange|$2 s to 8 s$|`\qtyrange{2}{8}{\s}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\qquad|$a\qquad\qquad{b}$|`a\qquad\qquad{b}`|
 |\quad|$a\quad\quad{b}$|`a\quad\quad{b}`|
 |\R|$\R$||
@@ -970,8 +981,11 @@ use `\ce` instead|
 |\shoveleft|<span style="color:firebrick;">Not supported</span>||
 |\shoveright|<span style="color:firebrick;">Not supported</span>||
 |\sideset|<span style="color:firebrick;">Not supported</span>||
+|\SI|$12.3 m$|`\SI{12.3}{\m}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
+|\SIrange|$1 m to 10 m$|`\SIrange{1}{10}{\m}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\Sigma|$\Sigma$||
 |\sigma|$\sigma$||
+|\si|$km\,s^{-1}$|`\si{\km\per\s}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\sim|$\sim$||
 |\simcolon|$\simcolon$||
 |\simcoloncolon|$\simcoloncolon$||
@@ -979,6 +993,7 @@ use `\ce` instead|
 |\sin|$\sin$||
 |\sinh|$\sinh$||
 |\sixptsize|$\sixptsize sixptsize$|`\sixptsize sixptsize`|
+|\sisetup||`\sisetup{group-separator={,}}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\sh|$\sh$||
 |\skew|<span style="color:firebrick;">Not supported</span>||
 |\skip|<span style="color:firebrick;">Not supported</span>||
@@ -1146,6 +1161,7 @@ use `\ce` instead|
 |\underrightarrow|$\underrightarrow{AB}$|`\underrightarrow{AB}`|
 |\underset|$\underset{!}{=}$|`\underset{!}{=}`|
 |\unicode|<span style="color:firebrick;">Not supported</span>||
+|\unit|$km\,s^{-1}$|`\unit{\km\per\s}` Requires the [siunitx extension](https://github.com/KaTeX/KaTeX/tree/main/contrib/siunitx)|
 |\unlhd|$\unlhd$||
 |\unrhd|$\unrhd$||
 |\up|<span style="color:firebrick;">Not supported</span>||

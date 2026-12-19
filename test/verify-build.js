@@ -1,3 +1,5 @@
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
 const fs = require('fs');
 const path = require('path');
 const {pathToFileURL} = require('url');
@@ -17,6 +19,7 @@ for (const filename of [
     'mathtex-script-type.mjs',
     'mhchem.mjs',
     'render-a11y-string.mjs',
+    'siunitx.mjs',
 ]) {
     const source = fs.readFileSync(path.resolve(contribDir, filename), 'utf8');
     const relativeImport = /(^|\n)import katex from '\.\.\/katex\.mjs';\n/;
@@ -55,10 +58,36 @@ const assertVersion = (katex, bundlePath) => {
     }
 };
 
+const checkSiunitx = katex => {
+    const markup = katex.renderToString(
+        '\\qty{9.81}{\\metre\\per\\second\\squared}',
+    );
+    assert.match(markup, /<msup>/);
+    assert.match(markup, /<mn>9\.81<\/mn>/);
+    assert.match(markup, /<mn>2<\/mn>/);
+};
+
 assertVersion(require(distCjsPath), 'katex.js');
+const cjs = require('katex');
+require('katex/contrib/siunitx');
+checkSiunitx(cjs);
+
+// Run the browser bundles in order, without Node or AMD module globals.
+for (const suffix of ['.js', '.min.js']) {
+    const browser = vm.createContext({});
+    browser.self = browser;
+    for (const name of ['katex', 'contrib/mhchem', 'contrib/siunitx']) {
+        const filename = path.resolve(distDir, name + suffix);
+        vm.runInContext(fs.readFileSync(filename, 'utf8'), browser, {filename});
+    }
+    checkSiunitx(browser.katex);
+    assert.match(browser.katex.renderToString('\\ce{H2O}'), /<msub>/);
+}
 
 (async() => {
     const katexModule = await import(pathToFileURL(distEsmPath).href);
     const katex = katexModule.default;
     assertVersion(katex, 'katex.mjs');
+    await import('katex/contrib/siunitx');
+    checkSiunitx(katex);
 })();
