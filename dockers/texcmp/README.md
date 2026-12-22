@@ -21,9 +21,7 @@ image of about 3 GB, so it will take a while.
 
 **Note:** Without arguments, all test cases are processed at once, which
 can take a lot of memory and may crash the container.  It's better to pass
-only the test cases you need:
-
-    dockers/texcmp/texcmp.sh Sqrt SqrtRoot
+only the test cases you need.
 
 ### Native environment
 
@@ -31,6 +29,7 @@ If you want to avoid the overhead of creating a docker container, or
 the even larger overhead of setting up docker and creating the initial
 image, then you may instead execute the commands
 
+    pnpm install
     cd dockers/texcmp
     pnpm install --ignore-workspace
     node texcmp.js
