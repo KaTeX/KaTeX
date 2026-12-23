@@ -310,10 +310,17 @@ export default class MacroExpander implements MacroContextInterface {
                         tokens.splice(i + 1, 1); // drop first #
                     } else if (/^[1-9]$/.test(tok.text)) {
                         // replace the placeholder with the indicated argument
+                        const arg = args[+tok.text - 1];
+                        if (arg === undefined) {
+                            // fail before any expansion tokens reach the stack
+                            throw new ParseError(
+                                "Not a valid argument number",
+                                tok);
+                        }
                         // concat rather than splice(..., ...arg), which
                         // overflows the call stack on long arguments
                         tokens = tokens.slice(0, i).concat(
-                            args[+tok.text - 1], tokens.slice(i + 2));
+                            arg, tokens.slice(i + 2));
                     } else {
                         throw new ParseError(
                             "Not a valid argument number",

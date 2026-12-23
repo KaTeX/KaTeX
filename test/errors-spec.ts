@@ -363,4 +363,11 @@ describe("Macro expansion of long arguments", function() {
     it("should not overflow the stack when substituting a long argument", function() {
         expect(() => katex.renderToString(`\\boxed{${body}}`, {})).not.toThrow();
     });
+    it("should reject a missing argument before expanding the macro body", function() {
+        const macros: Record<string, string> = {};
+        expect(() => katex.renderToString(
+            "\\def\\foo#1{\\gdef\\saved{y}#2}\\foo{x}",
+            {macros})).toThrow("Not a valid argument number");
+        expect(macros).not.toHaveProperty("\\saved");
+    });
 });
