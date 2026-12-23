@@ -639,6 +639,58 @@ $display-margin: 1em 0 !default;
         left: calc(50% + 0.3em);
         text-align: right;
     }
+
+    @media (forced-colors: active) {
+        // Give the whole formula one background. Per-element backplates
+        // would obscure overlapping parts of the formula (#716, #4049).
+        forced-color-adjust: none;
+        color: CanvasText;
+        background: Canvas;
+
+        * {
+            forced-color-adjust: none;
+            color: inherit;
+            background: transparent !important;
+        }
+
+        &,
+        * {
+            border-color: currentColor !important;
+            outline-color: currentColor !important;
+            text-decoration-color: currentColor !important;
+            text-emphasis-color: currentColor !important;
+        }
+
+        // Match a color declaration in both serialized markup and DOM styles,
+        // without matching border-color, background-color or \phantom.
+        [style^="color:"],
+        [style*=";color:"],
+        [style*="; color:"],
+        [mathcolor] {
+            &:not([style*="transparent"]) {
+                color: var(--katex-contrast-color, ActiveText) !important;
+            }
+        }
+
+        // \colorbox and \fcolorbox paint the background in one layer and
+        // put the padded content in the next. In \fbox the order is reversed.
+        [style*="background-color"],
+        mpadded[mathbackground] {
+            background: Highlight !important;
+        }
+
+        [style*="background-color"],
+        mpadded[mathbackground],
+        .vlist > span + span > .boxpad {
+            --katex-contrast-color: HighlightText;
+
+            color: HighlightText !important;
+        }
+
+        mspace[mathbackground] {
+            background: currentColor !important;
+        }
+    }
 }
 
 .katex-display {
