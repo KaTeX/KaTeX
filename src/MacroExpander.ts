@@ -112,7 +112,10 @@ export default class MacroExpander implements MacroContextInterface {
      * Append an array of tokens to the token stack.
      */
     pushTokens(tokens: Token[]) {
-        this.stack.push(...tokens);
+        // Not push(...tokens): spreading a long array overflows the call stack.
+        for (const token of tokens) {
+            this.stack.push(token);
+        }
     }
 
     /**
@@ -307,7 +310,10 @@ export default class MacroExpander implements MacroContextInterface {
                         tokens.splice(i + 1, 1); // drop first #
                     } else if (/^[1-9]$/.test(tok.text)) {
                         // replace the placeholder with the indicated argument
-                        tokens.splice(i, 2, ...args[+tok.text - 1]);
+                        // concat rather than splice(..., ...arg), which
+                        // overflows the call stack on long arguments
+                        tokens = tokens.slice(0, i).concat(
+                            args[+tok.text - 1], tokens.slice(i + 2));
                     } else {
                         throw new ParseError(
                             "Not a valid argument number",

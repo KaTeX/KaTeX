@@ -1,3 +1,4 @@
+import katex from "../katex";
 import {strictSettings} from "./helpers";
 
 describe("Parser:", function() {
@@ -351,5 +352,15 @@ describe("Unicode accents", function() {
     it("should return error for invalid combining characters", function() {
         expect("A\u0328").toFailWithParseError(
             "Unknown accent ' ̨' at position 1: Ą̲̲");
+    });
+});
+
+describe("Macro expansion of long arguments", function() {
+    const body = "x".repeat(300000);
+    it("should not overflow the stack when pushing many tokens", function() {
+        expect(() => katex.renderToString(`\\frac{${body}}{2}`, {})).not.toThrow();
+    });
+    it("should not overflow the stack when substituting a long argument", function() {
+        expect(() => katex.renderToString(`\\boxed{${body}}`, {})).not.toThrow();
     });
 });
