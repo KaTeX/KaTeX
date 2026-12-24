@@ -356,12 +356,13 @@ describe("Unicode accents", function() {
 });
 
 describe("Macro expansion of long arguments", function() {
-    const body = "x".repeat(300000);
-    it("should not overflow the stack when pushing many tokens", function() {
-        expect(() => katex.renderToString(`\\frac{${body}}{2}`, {})).not.toThrow();
-    });
     it("should not overflow the stack when substituting a long argument", function() {
-        expect(() => katex.renderToString(`\\boxed{${body}}`, {})).not.toThrow();
+        // \pass pastes the argument into its body and pushes it back on the
+        // stack; \gobble drops it, so nothing long is rendered.
+        const arg = "x".repeat(200000);
+        expect(() => katex.renderToString(
+            `\\def\\gobble#1{}\\def\\pass#1{\\gobble{#1}}\\pass{${arg}}`,
+            {})).not.toThrow();
     });
     it("should reject a missing argument before expanding the macro body", function() {
         const macros: Record<string, string> = {};

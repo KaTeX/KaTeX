@@ -112,7 +112,6 @@ export default class MacroExpander implements MacroContextInterface {
      * Append an array of tokens to the token stack.
      */
     pushTokens(tokens: Token[]) {
-        // Not push(...tokens): spreading a long array overflows the call stack.
         for (const token of tokens) {
             this.stack.push(token);
         }
@@ -296,7 +295,7 @@ export default class MacroExpander implements MacroContextInterface {
         const args = this.consumeArgs(expansion.numArgs, expansion.delimiters);
         if (expansion.numArgs) {
             // paste arguments in place of the placeholders
-            tokens = tokens.slice(); // make a shallow copy
+            const pasted: Token[] = [];
             for (let i = tokens.length - 1; i >= 0; --i) {
                 let tok = tokens[i];
                 if (tok.text === "#") {
@@ -307,27 +306,28 @@ export default class MacroExpander implements MacroContextInterface {
                     }
                     tok = tokens[--i]; // next token on stack
                     if (tok.text === "#") { // ## → #
-                        tokens.splice(i + 1, 1); // drop first #
+                        pasted.push(tok);
                     } else if (/^[1-9]$/.test(tok.text)) {
                         // replace the placeholder with the indicated argument
                         const arg = args[+tok.text - 1];
                         if (arg === undefined) {
-                            // fail before any expansion tokens reach the stack
                             throw new ParseError(
                                 "Not a valid argument number",
                                 tok);
                         }
-                        // concat rather than splice(..., ...arg), which
-                        // overflows the call stack on long arguments
-                        tokens = tokens.slice(0, i).concat(
-                            arg, tokens.slice(i + 2));
+                        for (let j = arg.length - 1; j >= 0; --j) {
+                            pasted.push(arg[j]);
+                        }
                     } else {
                         throw new ParseError(
                             "Not a valid argument number",
                             tok);
                     }
+                } else {
+                    pasted.push(tok);
                 }
             }
+            tokens = pasted.reverse();
         }
         // Concatenate expansion onto top of stack.
         this.pushTokens(tokens);
