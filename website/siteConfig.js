@@ -121,6 +121,11 @@ const users = [
         infoLink: 'https://liubai.echovic.com/en/',
     },
     {
+        caption: 'Mark Pro Editor',
+        image: 'https://markproeditor.com/apple-touch-icon.png',
+        infoLink: 'https://markproeditor.com/',
+    },
+    {
         caption: 'Markdown to PDF',
         image: 'https://markdowntopdf.app/icon-512.png',
         infoLink: 'https://markdowntopdf.app/',
