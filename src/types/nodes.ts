@@ -133,6 +133,7 @@ type OperatorNodeBase = BaseNode & {
     limits: boolean;
     alwaysHandleSupSub?: boolean;
     suppressBaseShift?: boolean;
+    isStackedBase?: boolean;
     parentIsSupSub: boolean;
 }
 

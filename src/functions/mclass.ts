@@ -16,6 +16,14 @@ function htmlBuilder(group: ParseNode<"mclass">, options: Options) {
 }
 
 function mathmlBuilder(group: ParseNode<"mclass">, options: Options) {
+    // The math class controls HTML spacing. In MathML the stack is
+    // already a complete expression, not the text of an <mi> or <mo>.
+    const [stack] = group.body;
+    if (group.body.length === 1 && stack.type === "supsub" &&
+        stack.base?.type === "op" && stack.base.isStackedBase) {
+        return mml.buildGroup(stack, options);
+    }
+
     let node: MathNode;
     const inner = mml.buildExpression(group.body, options);
 
@@ -134,6 +142,7 @@ defineFunction({
             alwaysHandleSupSub: true,
             parentIsSupSub: false,
             symbol: false,
+            isStackedBase: true,
             suppressBaseShift: funcName !== "\\stackrel",
             body: ordargument(baseArg),
         };
