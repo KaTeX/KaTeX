@@ -73,6 +73,36 @@ describe("A MathML builder", function() {
         expect(mathml).toMatchSnapshot();
     });
 
+    it("should keep a plain \\operatorname in a single <mi>", () => {
+        expect(getMathML("\\operatorname{sin}")).toContain(
+            '<mi mathvariant="normal">sin</mi><mo>\u2061</mo>');
+    });
+
+    it("should use <mrow> instead of <mi> for nested content in " +
+            "\\operatorname", () => {
+        const settings = new Settings({displayMode: true});
+        const G = '<mi mathvariant="normal">G</mi>';
+        const L = '<mi mathvariant="normal">L</mi>';
+        const GL2 = `<mrow>${G}<msub>${L}<mn>2</mn></msub></mrow>` +
+            "<mo>\u2061</mo>";
+
+        expect(getMathML("\\operatorname{GL_2}")).toContain(GL2);
+        expect(getMathML("\\operatorname{GL^2}")).toContain(
+            `<mrow>${G}<msup>${L}<mn>2</mn></msup></mrow><mo>\u2061</mo>`);
+        expect(getMathML("\\operatorname{\\frac G L}")).toContain(
+            `<mrow><mfrac>${G}${L}</mfrac><mo>\u2061</mo></mrow>`);
+        expect(getMathML("\\operatorname{GL_2}^3")).toContain(
+            `<msup><mrow>${GL2}</mrow><mn>3</mn></msup>`);
+        expect(getMathML("\\operatorname*{GL_2}_3", settings)).toContain(
+            `<munder><mrow>${GL2}</mrow><mn>3</mn></munder>`);
+    });
+
+    it("should not put the <mover> of \\varlimsup inside <mi>", () => {
+        const mathml = getMathML("\\varlimsup_n");
+        expect(mathml).toContain("<msub><mrow><mover");
+        expect(mathml).not.toContain('<mi mathvariant="normal"><m');
+    });
+
     it('should use <mpadded> for raisebox', () => {
         expect(getMathML("\\raisebox{0.25em}{b}")).toMatchSnapshot();
     });
