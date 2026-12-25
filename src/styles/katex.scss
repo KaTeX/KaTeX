@@ -206,6 +206,7 @@ $display-margin: 1em 0 !default;
         display: table-cell;
         vertical-align: bottom;
         position: relative;
+        pointer-events: none;
 
         > span {
             display: block;
@@ -214,6 +215,10 @@ $display-margin: 1em 0 !default;
 
             > span {
                 display: inline-block;
+            }
+
+            > :not(.pstrut) {
+                pointer-events: auto;
             }
 
             > .pstrut {
