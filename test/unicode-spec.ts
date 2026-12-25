@@ -51,6 +51,22 @@ describe("unicode", function() {
         expect`ΓΔΘΛΞΠΣΥΦΨΩ`.toBuild();
     });
 
+    it("should parse \\Sampi and \\sampi with strict", function() {
+        expect`\Sampi\sampi`.toParse(strictSettings);
+    });
+
+    it("should build Ϡϡ like \\Sampi\\sampi", function() {
+        expect`Ϡϡ`.toBuildLike("\\Sampi\\sampi", nonstrictSettings);
+    });
+
+    it("should build \\Sampi and \\sampi outside strict mode", function() {
+        expect`\Sampi\sampi`.toBuild(nonstrictSettings);
+    });
+
+    it("should warn about missing font metrics for sampi by default", function() {
+        expect`\sampi`.toWarn(new Settings());
+    });
+
     it("should build Cyrillic inside \\text{}", function() {
         expect`\text{БГДЖЗЙЛФЦШЫЮЯ}`.toBuild();
     });

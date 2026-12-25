@@ -947,8 +947,8 @@ use `\ce` instead|
 |Symbol/Function |  Rendered   | Source or Comment|
 |:---------------|:------------|:-----------------|
 |\S|$\text{\S}$|`\text{\S}`|
-|\Sampi|<span style="color:firebrick;">Not supported</span>||
-|\sampi|<span style="color:firebrick;">Not supported</span>||
+|\Sampi|$\Sampi$||
+|\sampi|$\sampi$||
 |\sc|<span style="color:firebrick;">Not supported</span>|[Issue #471](https://github.com/KaTeX/KaTeX/issues/471)|
 |\scalebox|<span style="color:firebrick;">Not supported</span>||
 |\scr|<span style="color:firebrick;">Not supported</span>|See `\mathscr`|
