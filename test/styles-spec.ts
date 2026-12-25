@@ -17,7 +17,8 @@ describe("Forced colors", () => {
 
     // jsdom doesn't apply forced colors. Check the compiled selectors against
     // rendered math and the declarations that must override inline styles.
-    const forcedRules = Array.from(media.cssRules) as CSSStyleRule[];
+    const forcedRules = (Array.from(media.cssRules) as CSSStyleRule[])
+        .filter(rule => rule instanceof CSSStyleRule);
     const activeText = "var(--katex-contrast-color, ActiveText)";
     const colorRule = (value: string) =>
         forcedRules.find(rule => rule.style.color === value)!;
@@ -26,6 +27,18 @@ describe("Forced colors", () => {
             style.getPropertyValue(property) === value);
         expect(rule?.style.getPropertyPriority(property)).toBe("important");
         return rule!;
+    };
+    // An element matches when any rule declaring the property and value does.
+    const matching = (math: HTMLElement, property: string, value: string) => {
+        const selectors = forcedRules
+            .filter(({style}) => style.getPropertyValue(property) === value)
+            .map(rule => rule.selectorText);
+        return Array.from(math.querySelectorAll(selectors.join(", ")));
+    };
+    const renderTrusted = (tex: string) => {
+        const math = document.createElement("div");
+        katex.render(tex, math, {trust: true, strict: false});
+        return math;
     };
 
     it("should keep the legacy adjustment for IE", () => {
@@ -59,8 +72,9 @@ describe("Forced colors", () => {
             .matches(clear.selectorText)).toBe(true);
         for (const {style} of forcedRules) {
             expect(style.getPropertyValue("background")).toBe("");
-            expect(style.getPropertyValue("background-image")).toBe("");
         }
+        const image = math.querySelector("[style*='background-image']")!;
+        expect(matching(math, "background-image", "none")).not.toContain(image);
         const highlight = importantRule("background-color", "Highlight");
         expect(math.querySelector(highlight.selectorText)).toBeNull();
         expect(math.querySelector(colorRule("HighlightText").selectorText)).toBeNull();
@@ -70,8 +84,8 @@ describe("Forced colors", () => {
         const math = document.createElement("div");
         katex.render(r`\href{https://example.com}{x}\url{https://example.com}
             \textcolor{red}{\href{https://example.com}{y}}`, math, {trust: true});
-        const link = colorRule("LinkText");
-        const visited = colorRule("VisitedText");
+        const link = colorRule("var(--katex-contrast-color, LinkText)");
+        const visited = colorRule("var(--katex-contrast-color, VisitedText)");
         const anchors = math.querySelectorAll("a[href]");
         expect(anchors).toHaveLength(3);
         expect(math.querySelectorAll(link.selectorText)).toEqual(anchors);
@@ -110,8 +124,16 @@ describe("Forced colors", () => {
             const foreground = importantRule("color", "HighlightText");
             expect(foreground.style.getPropertyValue("--katex-contrast-color"))
                 .toBe("HighlightText");
-            expect(math.querySelectorAll(foreground.selectorText))
-                .toEqual(math.querySelectorAll(boxes + ", .boxpad"));
+            expect(matching(math, "color", "HighlightText"))
+                .toEqual(Array.from(math.querySelectorAll(boxes + ", .boxpad")));
+
+            // Browsers without :has() drop only the rule for the padded content.
+            const plain = forcedRules.filter(rule =>
+                rule.style.color === "HighlightText" &&
+                !rule.selectorText.includes(":has("));
+            expect(plain).toHaveLength(1);
+            expect(math.querySelectorAll(plain[0].selectorText))
+                .toEqual(math.querySelectorAll(boxes));
         });
 
         it("should leave unfilled boxes and their content unhighlighted", () => {
@@ -150,5 +172,68 @@ describe("Forced colors", () => {
             const hidden = math.querySelectorAll(transparent.selectorText);
             expect(Array.from(hidden, el => el.textContent)).toEqual(["b", "c"]);
         });
+    });
+
+    it("should keep filled boxes readable without :has() support", () => {
+        const fallback = (Array.from(media.cssRules) as CSSSupportsRule[])
+            .find(rule => rule.constructor.name === "CSSSupportsRule" &&
+                rule.conditionText === "not selector(:has(*))");
+        const inner = Array.from(fallback!.cssRules) as CSSStyleRule[];
+        expect(inner).toHaveLength(1);
+        expect(inner[0].style.getPropertyValue("background-color"))
+            .toBe("transparent");
+        expect(inner[0].style.getPropertyPriority("background-color"))
+            .toBe("important");
+        const math = renderTrusted(
+            r`\colorbox{aqua}{a}\fcolorbox{red}{blue}{b}\fbox{c}`);
+        expect(math.querySelectorAll(inner[0].selectorText))
+            .toEqual(math.querySelectorAll(".colorbox, .fcolorbox"));
+    });
+
+    it("should use the box text color for links inside filled boxes", () => {
+        const math = renderTrusted(
+            r`\colorbox{yellow}{\href{https://example.com}{x}}
+            \href{https://example.com}{y}
+            \colorbox{transparent}{\href{https://example.com}{z}}
+            \fbox{\href{https://example.com}{w}}`);
+        const anchors = math.querySelectorAll("a[href]");
+        expect(anchors).toHaveLength(4);
+        const contrast = matching(math, "--katex-contrast-color", "HighlightText");
+        expect(contrast.some(box => box.contains(anchors[0]))).toBe(true);
+        for (const anchor of Array.from(anchors).slice(1)) {
+            expect(contrast.some(box => box.contains(anchor))).toBe(false);
+        }
+        const link = colorRule("var(--katex-contrast-color, LinkText)");
+        expect(link.style.getPropertyValue("color"))
+            .toBe("var(--katex-contrast-color, LinkText)");
+    });
+
+    it("should remove gradient backgrounds but keep image backgrounds", () => {
+        const math = renderTrusted(
+            r`\htmlStyle{background-image:linear-gradient(black,black)}{x}
+            \htmlStyle{background:radial-gradient(black,black)}{y}
+            \htmlStyle{background-image:url(x.png)}{z}`);
+        const none = importantRule("background-image", "none");
+        const enclosing = math.querySelectorAll(".enclosing");
+        expect(enclosing).toHaveLength(3);
+        expect(enclosing[0].matches(none.selectorText)).toBe(true);
+        expect(enclosing[1].matches(none.selectorText)).toBe(true);
+        expect(enclosing[2].matches(none.selectorText)).toBe(false);
+    });
+
+    it("should not skip visible borders because of custom properties or outlines", () => {
+        const math = renderTrusted(
+            r`\htmlStyle{border:1px solid red;--border-color:transparent}{x}
+            \htmlStyle{outline:1px solid transparent;border:1px solid red}{y}
+            \htmlStyle{border:1px solid transparent}{z}
+            \fcolorbox{transparent}{yellow}{w}`);
+        const border = importantRule("border-color", "currentColor");
+        const enclosing = math.querySelectorAll(".enclosing");
+        expect(enclosing).toHaveLength(3);
+        for (const el of Array.from(enclosing)) {
+            expect(el.matches(border.selectorText)).toBe(true);
+        }
+        expect(math.querySelector(".fcolorbox")!.matches(border.selectorText))
+            .toBe(false);
     });
 });
