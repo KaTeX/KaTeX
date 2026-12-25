@@ -1,7 +1,7 @@
 import defineFunction, {normalizeArgument} from "../defineFunction";
 import {makeLineSpan, makeSpan, makeVList} from "../buildCommon";
 import {makeCustomSizedDelim} from "../delimiter";
-import {MathNode, TextNode} from "../mathMLTree";
+import {MathNode} from "../mathMLTree";
 import type {ParseNode} from "../types/nodes";
 import Style from "../Style";
 import {assertNodeType} from "../parseNode";
@@ -185,7 +185,7 @@ const mathmlBuilder: MathMLBuilder<"genfrac"> = (group, options) => {
         if (group.leftDelim != null) {
             const leftOp = new MathNode(
                 "mo",
-                [new TextNode(group.leftDelim.replace("\\", ""))]
+                [mml.makeText(group.leftDelim, group.mode)]
             );
 
             leftOp.setAttribute("fence", "true");
@@ -198,7 +198,7 @@ const mathmlBuilder: MathMLBuilder<"genfrac"> = (group, options) => {
         if (group.rightDelim != null) {
             const rightOp = new MathNode(
                 "mo",
-                [new TextNode(group.rightDelim.replace("\\", ""))]
+                [mml.makeText(group.rightDelim, group.mode)]
             );
 
             rightOp.setAttribute("fence", "true");
