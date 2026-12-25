@@ -150,9 +150,13 @@ class Options {
 
     /**
      * Return an options object with the given size and in at least `\textstyle`.
-     * Returns `this` if appropriate.
+     * Size "script" is the script size that goes with the current size, like
+     * LaTeX's \sf@size. Returns `this` if appropriate.
      */
-    havingSize(size: number): Options {
+    havingSize(size: number | "script"): Options {
+        if (size === "script") {
+            size = sizeStyleMap[this.size - 1][1];
+        }
         if (this.size === size && this.textSize === size) {
             return this;
         } else {
