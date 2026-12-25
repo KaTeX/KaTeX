@@ -77,7 +77,7 @@ export const htmlBuilder: HtmlBuilderSupSub<"operatorname"> = (grp, options) => 
 
 const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
     // The steps taken here are similar to the html version.
-    let expression: Array<MathNode | TextNode> = mml.buildExpression(
+    const expression = mml.buildExpression(
         group.body, options.withFont("mathrm"));
 
     // Is expression a string or has it something like a fraction?
@@ -113,14 +113,16 @@ const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
         }
     }
 
+    let identifier;
     if (isAllString) {
         // Write a single TextNode instead of multiple nested tags.
         const word = expression.map(node => node.toText()).join("");
-        expression = [new TextNode(word)];
+        identifier = new MathNode("mi", [new TextNode(word)]);
+        identifier.setAttribute("mathvariant", "normal");
+    } else {
+        // <mi> can only contain text, so don't wrap anything else in it.
+        identifier = mml.makeRow(expression);
     }
-
-    const identifier = new MathNode("mi", expression);
-    identifier.setAttribute("mathvariant", "normal");
 
     // \u2061 is the same as &ApplyFunction;
     // ref: https://www.w3schools.com/charsets/ref_html_entities_a.asp
