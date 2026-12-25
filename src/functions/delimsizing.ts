@@ -1,6 +1,8 @@
 import {makeSpan} from "../buildCommon";
 import defineFunction, {normalizeArgument} from "../defineFunction";
-import {makeLeftRightDelim, makeSizedDelim, sizeToMaxHeight} from "../delimiter";
+import {
+    makeLeftRightDelim, makeSizedDelim, normalizeAngleDelimiter, sizeToMaxHeight,
+} from "../delimiter";
 import {MathNode} from "../mathMLTree";
 import ParseError from "../ParseError";
 import {assertNodeType, checkSymbolNodeType} from "../parseNode";
@@ -122,7 +124,8 @@ defineFunction({
         const children = [];
 
         if (group.delim !== ".") {
-            children.push(mml.makeText(group.delim, group.mode));
+            const delim = normalizeAngleDelimiter(group.delim);
+            children.push(mml.makeText(delim, group.mode));
         }
 
         const node = new MathNode("mo", children);
@@ -285,7 +288,8 @@ defineFunction({
 
         if (group.left !== ".") {
             const leftNode = new MathNode(
-                "mo", [mml.makeText(group.left, group.mode)]);
+                "mo", [mml.makeText(normalizeAngleDelimiter(group.left),
+                    group.mode)]);
 
             leftNode.setAttribute("fence", "true");
 
@@ -294,7 +298,8 @@ defineFunction({
 
         if (group.right !== ".") {
             const rightNode = new MathNode(
-                "mo", [mml.makeText(group.right, group.mode)]);
+                "mo", [mml.makeText(normalizeAngleDelimiter(group.right),
+                    group.mode)]);
 
             rightNode.setAttribute("fence", "true");
 
@@ -354,7 +359,7 @@ defineFunction({
         // So we need to avoid U+2223 and use plain "|" instead.
         const textNode = (group.delim === "\\vert" || group.delim === "|")
             ? mml.makeText("|", "text")
-            : mml.makeText(group.delim, group.mode);
+            : mml.makeText(normalizeAngleDelimiter(group.delim), group.mode);
         const middleNode = new MathNode("mo", [textNode]);
         middleNode.setAttribute("fence", "true");
         // MathML gives 5/18em spacing to each <mo> element.

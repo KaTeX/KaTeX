@@ -603,6 +603,16 @@ const stackNeverDelimiters = new Set([
 // Used to create stacked delimiters of appropriate sizes in makeSizedDelim.
 export const sizeToMaxHeight = [0, 1.2, 1.8, 2.4, 3.0];
 
+// In delimiter positions, < and > denote angle brackets, not comparisons.
+export function normalizeAngleDelimiter(delim: string): string {
+    if (delim === "<" || delim === "\\lt" || delim === "\u27e8") {
+        return "\\langle";
+    } else if (delim === ">" || delim === "\\gt" || delim === "\u27e9") {
+        return "\\rangle";
+    }
+    return delim;
+}
+
 /**
  * Used to create a delimiter of a specific size, where `size` is 1, 2, 3, or 4.
  */
@@ -613,12 +623,7 @@ export const makeSizedDelim = function(
     mode: Mode,
     classes: string[],
 ): DomSpan {
-    // < and > turn into \langle and \rangle in delimiters
-    if (delim === "<" || delim === "\\lt" || delim === "\u27e8") {
-        delim = "\\langle";
-    } else if (delim === ">" || delim === "\\gt" || delim === "\u27e9") {
-        delim = "\\rangle";
-    }
+    delim = normalizeAngleDelimiter(delim);
 
     // Sized delimiters are never centered.
     if (stackLargeDelimiters.has(delim) || stackNeverDelimiters.has(delim)) {
@@ -757,11 +762,7 @@ export const makeCustomSizedDelim = function(
     mode: Mode,
     classes: string[],
 ): DomSpan {
-    if (delim === "<" || delim === "\\lt" || delim === "\u27e8") {
-        delim = "\\langle";
-    } else if (delim === ">" || delim === "\\gt" || delim === "\u27e9") {
-        delim = "\\rangle";
-    }
+    delim = normalizeAngleDelimiter(delim);
 
     // Decide what sequence to use
     let sequence: Delimiter[];

@@ -83,6 +83,24 @@ describe("A MathML builder", function() {
         expect(mathml).not.toContain("<mo><mpadded");
     });
 
+    it('should distinguish angle delimiters from comparisons', () => {
+        const mathml = getMathML("\\left< x < y \\right>");
+        expect(mathml).toContain('<mo fence="true">⟨</mo>');
+        expect(mathml).toContain('<mo fence="true">⟩</mo>');
+        expect(mathml).toContain("<mo>&lt;</mo>");
+
+        for (const expr of [
+            "\\left\\lt x \\right\\gt",
+            "\\bigl< x \\bigr>",
+            "\\Bigl\\lt x \\Bigr\\gt",
+            "\\left. x \\middle< y \\middle\\gt z \\right.",
+        ]) {
+            const output = getMathML(expr);
+            expect(output).toContain(">⟨</mo>");
+            expect(output).toContain(">⟩</mo>");
+        }
+    });
+
     it('should size delimiters correctly', () => {
         expect(getMathML("(M) \\big(M\\big) \\Big(M\\Big) \\bigg(M\\bigg)" +
         " \\Bigg(M\\Bigg)")).toMatchSnapshot();
