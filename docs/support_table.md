@@ -164,6 +164,7 @@ $\gdef\VERT{|}$
 |\bigsqcap|<span style="color:firebrick;">Not supported</span>|[Issue #1222](https://github.com/KaTeX/KaTeX/issues/1222)|
 |\bigsqcup|$\bigsqcup$||
 |\bigstar|$\bigstar$||
+|\bigtimes|$\bigtimes$|`\bigtimes_{i=1}^n A_i`|
 |\bigtriangledown|$\bigtriangledown$||
 |\bigtriangleup|$\bigtriangleup$||
 |\biguplus|$\biguplus$||
@@ -336,6 +337,7 @@ use `\ce` instead|
 |\diamonds|$\diamonds$||
 |\diamondsuit|$\diamondsuit$||
 |\dim|$\dim$||
+|\displaylimits|$\int\displaylimits_a^b$|`\int\displaylimits_a^b`|
 |\displaylines|<span style="color:firebrick;">Not supported</span>||
 |\displaystyle|$\displaystyle\sum_0^n$|`\displaystyle\sum_0^n`|
 |\div|$\div$||

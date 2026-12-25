@@ -24,6 +24,7 @@ export const implicitCommands = {
     "_": true,           // Parser.js
     "\\limits": true,    // Parser.js
     "\\nolimits": true,  // Parser.js
+    "\\displaylimits": true,  // Parser.js
 };
 
 export default class MacroExpander implements MacroContextInterface {
