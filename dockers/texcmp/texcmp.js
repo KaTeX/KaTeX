@@ -171,6 +171,8 @@ function processTestCase(key) {
         const uw = Math.max(browser.width + bx, latex.width + lx); // union w.
         const uh = Math.max(browser.height + by, latex.height + ly); // u. h.
         return execFile("convert", [
+            // Pad with white, regardless of the background stored in the PNGs
+            "-background", "white",
             // First image: latex rendering, converted to grayscale and padded
             "(", pngFile, "-colorspace", "Gray",
             "-extent", uw + "x" + uh + "-" + lx + "-" + ly,
