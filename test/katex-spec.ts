@@ -4489,6 +4489,8 @@ describe("Unicode", function() {
         expect("\u231Cx\u231D \u231Ex\u231F").toBuild();
         expect("\u27E6x\u27E7").toBuild();
         expect("\\llbracket \\rrbracket").toBuild();
+        expect("\\llangle x\\rrangle").toBuild(strictSettings);
+        expect("⟪x⟫").toParseLike("\\llangle x\\rrangle");
         expect("\\lBrace \\rBrace").toBuild();
     });
 

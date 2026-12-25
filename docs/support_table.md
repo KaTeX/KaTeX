@@ -607,6 +607,7 @@ use `\ce` instead|
 |\limits|$\lim\limits_x$|`\lim\limits_x`|
 |\limsup|$\limsup$||
 |\ll|$\ll$||
+|\llangle|$\llangle A\rrangle$|`\llangle A\rrangle`|
 |\llap|${=}\llap{/\,}$|`{=}\llap{/\,}`|
 |\llbracket|$\llbracket$||
 |\llcorner|$\llcorner$||
@@ -933,6 +934,7 @@ use `\ce` instead|
 |\rotatebox|<span style="color:firebrick;">Not supported</span>|[Issue #681](https://github.com/KaTeX/KaTeX/issues/681)|
 |\rparen|$\rparen$||
 |\rq|$\rq$||
+|\rrangle|$\llangle A\rrangle$|`\llangle A\rrangle`|
 |\rrbracket|$\rrbracket$||
 |\Rrightarrow|$\Rrightarrow$||
 |\Rsh|$\Rsh$||
