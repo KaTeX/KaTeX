@@ -645,20 +645,36 @@ $display-margin: 1em 0 !default;
         // would obscure overlapping parts of the formula (#716, #4049).
         forced-color-adjust: none;
         color: CanvasText;
-        background: Canvas;
+        background-color: Canvas;
 
         * {
             forced-color-adjust: none;
             color: inherit;
-            background: transparent !important;
+            background-color: transparent !important;
+        }
+
+        a[href] {
+            color: LinkText;
+
+            &:visited {
+                color: VisitedText;
+            }
         }
 
         &,
         * {
-            border-color: currentColor !important;
             outline-color: currentColor !important;
             text-decoration-color: currentColor !important;
             text-emphasis-color: currentColor !important;
+
+            // Keep transparent frames in both HTML and MathML.
+            &:not(
+                [style*="border-color:transparent"],
+                [style*="border-color: transparent"],
+                [style*="solid transparent"]
+            ) {
+                border-color: currentColor !important;
+            }
         }
 
         // Match a color declaration in both serialized markup and DOM styles,
@@ -666,29 +682,38 @@ $display-margin: 1em 0 !default;
         [style^="color:"],
         [style*=";color:"],
         [style*="; color:"],
-        [mathcolor] {
+        [mathcolor]:not([mathcolor="transparent"]) {
             &:not([style*="transparent"]) {
                 color: var(--katex-contrast-color, ActiveText) !important;
             }
         }
 
-        // \colorbox and \fcolorbox paint the background in one layer and
-        // put the padded content in the next. In \fbox the order is reversed.
-        [style*="background-color"],
-        mpadded[mathbackground] {
-            background: Highlight !important;
+        // The universal color: inherit overrides MathML presentation attributes.
+        [mathcolor="transparent"] {
+            color: transparent;
         }
 
-        [style*="background-color"],
-        mpadded[mathbackground],
-        .vlist > span + span > .boxpad {
+        // \colorbox and \fcolorbox paint the background in one layer and
+        // put the padded content in the next. In \fbox the order is reversed.
+        $filled-box: ':is(.colorbox, .fcolorbox):not(' +
+            '[style*="background-color:transparent"], ' +
+            '[style*="background-color: transparent"])';
+
+        #{$filled-box},
+        mpadded[mathbackground]:not([mathbackground="transparent"]) {
+            background-color: Highlight !important;
+        }
+
+        #{$filled-box},
+        mpadded[mathbackground]:not([mathbackground="transparent"]),
+        .vlist > span:has(> #{$filled-box}) + span > .boxpad {
             --katex-contrast-color: HighlightText;
 
             color: HighlightText !important;
         }
 
         mspace[mathbackground] {
-            background: currentColor !important;
+            background-color: currentColor !important;
         }
     }
 }
