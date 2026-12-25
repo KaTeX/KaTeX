@@ -241,6 +241,11 @@ defineMacro("\\rq", "'");
 defineMacro("\\aa", "\\r a");
 defineMacro("\\AA", "\\r A");
 
+// U+2423 OPEN BOX is available in Typewriter-Regular, as used by \verb*.
+// Select its regular font locally, even inside bold or italic text.
+defineMacro("\\textvisiblespace",
+    "\\texttt{\\textup{\\textmd{\\char\"2423}}}");
+
 // Copyright (C) and registered (R) symbols. Use raw symbol in MathML.
 // \DeclareTextCommandDefault{\textcopyright}{\textcircled{c}}
 // \DeclareTextCommandDefault{\textregistered}{\textcircled{%

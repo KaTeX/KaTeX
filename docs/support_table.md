@@ -1094,7 +1094,7 @@ use `\ce` instead|
 |\texttt|$\texttt{AaBb123}$|`\texttt{AaBb123}`|
 |\textunderscore|$\text{\textunderscore}$|`\text{\textunderscore}`|
 |\textup|$\textup{AaBb123}$|`\textup{AaBb123}`|
-|\textvisiblespace|<span style="color:firebrick;">Not supported</span>||
+|\textvisiblespace|$\text{hello\textvisiblespace world}$|`\text{hello\textvisiblespace world}`|
 |\tfrac|$\tfrac ab$|`\tfrac ab`|
 |\tg|$\tg$||
 |\th|$\th$||
