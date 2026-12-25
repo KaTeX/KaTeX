@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.2](https://github.com/KaTeX/KaTeX/compare/v0.19.1...v0.19.2) (2026-12-25)
+
+
+### Performance Improvements
+
+* optimize macro argument expansion ([#4382](https://github.com/KaTeX/KaTeX/issues/4382)) ([bb82f41](https://github.com/KaTeX/KaTeX/commit/bb82f41772c925eb1906a2f7362bf21c08981e64))
+
 ## [0.19.1](https://github.com/KaTeX/KaTeX/compare/v0.19.0...v0.19.1) (2026-10-23)
 
 
