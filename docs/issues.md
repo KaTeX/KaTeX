@@ -28,6 +28,16 @@ title: Common Issues
   as in LaTeX. This may cause different behavior in expansion. They may expand
   into multiple tokens and be affected by `\expandafter` and `\noexpand`.
 
+## Content Security Policy
+
+KaTeX's HTML output uses inline `style` attributes for spacing and layout.
+Pages that render math with `output: "html"` or the default
+`output: "htmlAndMathml"` therefore need a Content Security Policy that permits
+these inline style attributes. For example, `style-src 'unsafe-inline'` allows
+them; loading `katex.min.css` does not remove the generated inline styles.
+The policy must also allow the stylesheet and font sources used by the KaTeX
+installation.
+
 ## Troubleshooting
 
 To check the stylesheet (katex.css) is properly loaded, add following code to
