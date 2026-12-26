@@ -332,7 +332,7 @@ export class Img implements VirtualNode {
         const node = document.createElement("img");
         node.src = this.src;
         node.alt = this.alt;
-        node.className = "mord";
+        node.className = createClass(this.classes);
 
         // Apply inline styles
         Object.assign(node.style, this.style);
@@ -342,14 +342,15 @@ export class Img implements VirtualNode {
 
     toMarkup(): string {
         let markup = `<img src="${escape(this.src)}"` +
-          ` alt="${escape(this.alt)}"`;
+          ` alt="${escape(this.alt)}"` +
+          ` class="${escape(createClass(this.classes))}"`;
 
         const styles = cssStyleToString(this.style);
         if (styles) {
             markup += ` style="${escape(styles)}"`;
         }
 
-        markup += "'/>";
+        markup += "/>";
         return markup;
     }
 }
