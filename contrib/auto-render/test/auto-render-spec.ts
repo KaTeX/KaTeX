@@ -369,3 +369,29 @@ describe("Parse adjacent text nodes", function() {
         expect(el).toStrictEqual(el2);
     });
 });
+
+describe("Default delimiters", function() {
+    it.each([
+        ["equation", "a=b"],
+        ["equation*", "a=b"],
+        ["align", "a&=b\\\\c&=d"],
+        ["align*", "a&=b\\\\c&=d"],
+        ["alignat", "{2}a&=b&c&=d"],
+        ["alignat*", "{2}a&=b&c&=d"],
+        ["gather", "a=b\\\\c=d"],
+        ["gather*", "a=b\\\\c=d"],
+    ])("render the %s environment", function(env: string, body: string) {
+        const math = "\\begin{" + env + "}" + body + "\\end{" + env + "}";
+        const el = document.createElement('div');
+        el.textContent = "before " + math + " after";
+        renderMathInElement(el);
+
+        const expected = document.createElement('div');
+        expected.textContent = "before $$" + math + "$$ after";
+        renderMathInElement(expected);
+
+        expect(el.querySelectorAll('.katex-display')).toHaveLength(1);
+        expect(el.querySelector('.katex-error')).toBeNull();
+        expect(el.innerHTML).toEqual(expected.innerHTML);
+    });
+});
