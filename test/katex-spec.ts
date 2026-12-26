@@ -2327,6 +2327,12 @@ describe("An includegraphics builder", function() {
             "\\includegraphics[alt='\"]{image.png}", trustSettings);
         expect(built).toContain('<img src="image.png" alt="&#x27;&quot;"');
     });
+
+    it("should produce a well-formed tag that keeps its class", () => {
+        const markup = getBuilt(img, trustSettings)[0].toMarkup();
+        expect(markup).toMatch(/^<img [^<>']*\/>$/);
+        expect(markup).toContain(' class="mord"');
+    });
 });
 
 describe("An HTML extension builder", function() {
