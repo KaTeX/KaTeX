@@ -11,6 +11,7 @@ import Settings from "../src/Settings";
 import {handleStrict} from "../src/strict";
 import Style from "../src/Style";
 import type {MacroMap} from "../src/defineMacro";
+import type {HtmlDomNode} from "../src/domTree";
 import type {Strict} from "../src/strict";
 import {
     strictSettings, nonstrictSettings, trustSettings, r,
@@ -3067,6 +3068,22 @@ describe("A phantom builder", function() {
         expect(children[0].style.color).toBe("transparent");
         expect(children[2].style.color).toBe("transparent");
         expect(children[4].style.color).toBe("transparent");
+    });
+
+    it("should hide the whole phantom box while keeping adjacent atoms visible", function() {
+        const children: HtmlDomNode[] = getBuilt`a\phantom{x+\colorbox{blue}-}b`;
+        expect(children[0].style.visibility).toBeUndefined();
+        expect(children[children.length - 1].style.visibility).toBeUndefined();
+        const atoms = children.slice(1, -1).filter(node => !node.classes.includes("mspace"));
+        expect(atoms).toHaveLength(3);
+        for (const atom of atoms) {
+            expect(atom.style.visibility).toBe("hidden");
+        }
+    });
+
+    it("should hide the content of a vertical phantom", function() {
+        const [lap] = getBuilt`\vphantom{\colorbox{blue}-}`;
+        expect(lap.children[0].style.visibility).toBe("hidden");
     });
 });
 
