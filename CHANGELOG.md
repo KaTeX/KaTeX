@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.3](https://github.com/KaTeX/KaTeX/compare/v0.19.2...v0.19.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* \includegraphics toMarkup() rendering path ([#4388](https://github.com/KaTeX/KaTeX/issues/4388)) ([7b0961a](https://github.com/KaTeX/KaTeX/commit/7b0961a31a678c11066799c8dff7934e38487cac))
+
 ## [0.19.2](https://github.com/KaTeX/KaTeX/compare/v0.19.1...v0.19.2) (2026-12-25)
 
 

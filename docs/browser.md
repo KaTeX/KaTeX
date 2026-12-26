@@ -11,13 +11,13 @@ title: Browser
 <!-- KaTeX requires the use of the HTML5 doctype. Without it, KaTeX may not render properly -->
 <html>
   <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css" integrity="sha384-pHXqrv3W6LFGpC4ffQEL90CJmTBI3rdcCWFOTfFiHrD3lMEY5zC3v4hYBhS2YGIi" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.min.css" integrity="sha384-aJ8Co2p8pCmdi1YBPP5eTM7lKMEIz8ZJNZfMsZxanM0lqXfN9KZp9o2AYUBbEo84" crossorigin="anonymous">
 
     <!-- The loading of KaTeX is deferred to speed up page rendering -->
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js" integrity="sha384-e3vlPAvhDRdkx+oYeJja1PD+npQ2/+zdMck4nH0/fqHOCK2iDt9S3/RYjeuZwKFJ" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.min.js" integrity="sha384-Kn1jM3jqFzQJtfBCv7Wo3mHl3GS/XFVR8lg+OJGcIuKd7pazZLlk8Mc91S4cvBTP" crossorigin="anonymous"></script>
 
     <!-- To automatically render math in text elements, include the auto-render extension: -->
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
         onload="renderMathInElement(document.body);"></script>
   </head>
   ...
@@ -29,15 +29,15 @@ If you include the `katex.js` directly, the `katex` object will be available as
 a global variable.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.css" integrity="sha384-cGYzohMSZDH5y8e6Vn2Uobjn2qA6WXYFfAdM/1xcU3RKaK590WQgK/Z9649zAXKF" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.js" integrity="sha384-4lZgR7l5Jc1bEDYKla0WILj4HcnkGMmzKk4XnQU4y45Zs4X1gtLq4d9Vr4eIqJOn" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.css" integrity="sha384-xxLBLdTHozZFKflL3qXR4TMlyWQ2qxbmBrcdoHV4pTl9voDnE6lqcMlq4T269HaG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.js" integrity="sha384-0cM4b/MwIQteCYUENtBvWP7JrCKXcQkNyaHRTGTBT7cUOow2BF/ZkPQuVgQYEHzt" crossorigin="anonymous"></script>
 ```
 
 KaTeX also provides minified versions:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css" integrity="sha384-pHXqrv3W6LFGpC4ffQEL90CJmTBI3rdcCWFOTfFiHrD3lMEY5zC3v4hYBhS2YGIi" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js" integrity="sha384-e3vlPAvhDRdkx+oYeJja1PD+npQ2/+zdMck4nH0/fqHOCK2iDt9S3/RYjeuZwKFJ" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.min.css" integrity="sha384-aJ8Co2p8pCmdi1YBPP5eTM7lKMEIz8ZJNZfMsZxanM0lqXfN9KZp9o2AYUBbEo84" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.min.js" integrity="sha384-Kn1jM3jqFzQJtfBCv7Wo3mHl3GS/XFVR8lg+OJGcIuKd7pazZLlk8Mc91S4cvBTP" crossorigin="anonymous"></script>
 ```
 
 The examples above load the script [deferred using the `defer` attribute](https://developer.mozilla.org/en/HTML/Element/script#Attributes)
@@ -58,7 +58,7 @@ If you would rather use `font-display: swap` to prevent
 include `katex-swap.css` or `katex-swap.min.css`:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex-swap.min.css" integrity="sha384-+KWkKIL/nuPu4kGXS/gs6gZ+jTejqpfdGKCTi8nuI9Cl6XzmBux0oaw++wuqzhjj" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex-swap.min.css" integrity="sha384-FwPhgKMK5eV9AIxUf5EZ+XhqxBAwGWsYPTrjPzl9OYJBlc1zy8g9zpZenVnw/JqS" crossorigin="anonymous">
 ```
 
 To prevent both FOUT and FOIT, you can prefetch KaTeX fonts.
@@ -92,22 +92,22 @@ for more detail.
 ```html
 <script type="text/javascript">
     require([
-        "https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.js",
+        "https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.js",
     ], katex => {
         ...
     });
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.css" integrity="sha384-cGYzohMSZDH5y8e6Vn2Uobjn2qA6WXYFfAdM/1xcU3RKaK590WQgK/Z9649zAXKF" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.css" integrity="sha384-xxLBLdTHozZFKflL3qXR4TMlyWQ2qxbmBrcdoHV4pTl9voDnE6lqcMlq4T269HaG" crossorigin="anonymous">
 ```
 
 ### ECMAScript module
 ```html
 <script type="module" type="text/javascript">
-    import katex from 'https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.mjs';
+    import katex from 'https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.mjs';
     ...
 </script>
-<script nomodule defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.js" integrity="sha384-4lZgR7l5Jc1bEDYKla0WILj4HcnkGMmzKk4XnQU4y45Zs4X1gtLq4d9Vr4eIqJOn" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.css" integrity="sha384-cGYzohMSZDH5y8e6Vn2Uobjn2qA6WXYFfAdM/1xcU3RKaK590WQgK/Z9649zAXKF" crossorigin="anonymous">
+<script nomodule defer src="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.js" integrity="sha384-0cM4b/MwIQteCYUENtBvWP7JrCKXcQkNyaHRTGTBT7cUOow2BF/ZkPQuVgQYEHzt" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.css" integrity="sha384-xxLBLdTHozZFKflL3qXR4TMlyWQ2qxbmBrcdoHV4pTl9voDnE6lqcMlq4T269HaG" crossorigin="anonymous">
 ```
 
 > Use [`nomodule` attribute](https://developer.mozilla.org/en/HTML/Element/script#Attributes)

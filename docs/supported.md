@@ -6,7 +6,7 @@ This is a list of TeX functions supported by KaTeX. It is sorted into logical gr
 
 There is a similar [Support Table](support_table.md), sorted alphabetically, that lists both supported and un-supported functions.
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css" integrity="sha384-pHXqrv3W6LFGpC4ffQEL90CJmTBI3rdcCWFOTfFiHrD3lMEY5zC3v4hYBhS2YGIi" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.3/dist/katex.min.css" integrity="sha384-aJ8Co2p8pCmdi1YBPP5eTM7lKMEIz8ZJNZfMsZxanM0lqXfN9KZp9o2AYUBbEo84" crossorigin="anonymous">
 <style>
 p {overflow-wrap: break-word;}
 table tr,
