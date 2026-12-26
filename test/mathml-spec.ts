@@ -97,6 +97,13 @@ describe("A MathML builder", function() {
             `<munder><mrow>${GL2}</mrow><mn>3</mn></munder>`);
     });
 
+    it("should not add space around operators in \\operatorname", () => {
+        expect(getMathML("\\operatorname{co-GL_2}")).toContain(
+            '<mo lspace="0em" rspace="0em">-</mo>');
+        expect(getMathML("\\operatorname{co-GL}")).toContain(
+            '<mi mathvariant="normal">co-GL</mi>');
+    });
+
     it("should not put the <mover> of \\varlimsup inside <mi>", () => {
         const mathml = getMathML("\\varlimsup_n");
         expect(mathml).toContain("<msub><mrow><mover");
