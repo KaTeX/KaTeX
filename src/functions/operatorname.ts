@@ -100,6 +100,9 @@ const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
                         child.text =
                             child.text.replace(/\u2212/, "-")
                                 .replace(/\u2217/, "*");
+                        // As in the html version, no space around it.
+                        node.setAttribute("lspace", "0em");
+                        node.setAttribute("rspace", "0em");
                     } else {
                         isAllString = false;
                     }
