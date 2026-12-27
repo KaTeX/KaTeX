@@ -16,6 +16,11 @@ const users = [
         infoLink: 'https://www.khanacademy.org/',
     },
     {
+        caption: 'ArabyBot',
+        image: 'https://arabybot.com/assets/img/app/app-icon-512.png',
+        infoLink: 'https://arabybot.com/tools/math-equation-to-image',
+    },
+    {
         caption: 'AxiomStory',
         image: 'https://axiomstory.com/icon-512.png',
         infoLink: 'https://axiomstory.com/',
