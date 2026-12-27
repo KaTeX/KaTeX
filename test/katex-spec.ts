@@ -323,6 +323,12 @@ describe("A subscript and superscript tree-builder", function() {
         // a and V can share a single SymbolNode in the HTML tree.
         expect(scripts("{aV}_R").toMarkup()).not.toContain("margin-left");
     });
+
+    it("keeps the italic kern when color ends before the subscript", () => {
+        expect(scripts("\\textcolor{red}{V}_R").toMarkup()).not.toContain("margin-left");
+        expect(scripts("{\\color{red}V}_R").toMarkup()).not.toContain("margin-left");
+        expect(scripts("\\textcolor{red}{{V}_R}").toMarkup()).toContain("margin-left");
+    });
 });
 
 describe("A parser with limit controls", function() {

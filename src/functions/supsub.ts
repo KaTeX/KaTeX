@@ -1,7 +1,7 @@
 import {defineFunctionBuilders} from "../defineFunction";
 import {makeSpan, makeVList} from "../buildCommon";
 import {getBaseSymbol, Span, SymbolNode} from "../domTree";
-import {isCharacterBox} from "../utils";
+import {getBaseElem, isCharacterBox} from "../utils";
 import {MathNode} from "../mathMLTree";
 import {makeEm} from "../units";
 import Style from "../Style";
@@ -125,9 +125,10 @@ defineFunctionBuilders({
             if (base instanceof SymbolNode || (isOiint && base instanceof Span)) {
                 // For \oiint and \oiiint the op builder puts italic on the span.
                 marginLeft = makeEm(-(base.italic ?? 0));
-            } else if (isCharBox) {
+            } else if (isCharBox && getBaseElem(valueBase, false).type !== "color") {
                 // Braces wrap the symbol in a span. Check the parse tree
-                // first, since HTML can combine several letters in one node.
+                // first: HTML can combine letters, and a color change at
+                // the end of the base keeps the italic kern in TeX.
                 const italic = getBaseSymbol(base)?.italic;
                 if (italic) {
                     marginLeft = makeEm(-italic);
