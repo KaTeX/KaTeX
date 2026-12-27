@@ -3075,7 +3075,7 @@ describe("A \\cancelto builder", function() {
             .toEqual(expect.arrayContaining(["reset-size6", "size3"]));
     });
 
-    it("should raise a value with depth above the tip of the arrow", function() {
+    it("should raise a value with depth above the arrow", function() {
         const getHeightAboveValue = (value: string) => {
             const [node] = getBuilt(`\\cancelto{${value}}{x}`);
             const [sup] = getBuilt(`{\\scriptstyle ${value}}`);
@@ -3089,7 +3089,7 @@ describe("A \\cancelto builder", function() {
     });
 
     it("should draw a steeper arrow for tall characters", function() {
-        // The arrow extends 0.4em above tall content and 0.2em above wide content.
+        // The arrow extends 0.4em above tall content, 0.2em above wide content.
         const getArrowHeight = (expr: string) =>
             parseFloat(/<svg [^>]*height="([\d.]+)em"/
                 .exec(katex.renderToString(expr))![1]);

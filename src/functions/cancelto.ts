@@ -19,8 +19,9 @@ const valueStyle = (style: StyleInterface): StyleInterface =>
     style.size === Style.DISPLAY.size ? Style.TEXT : style.sup();
 
 // The cancel package gives an expression a steeper arrow if it is at least as
-// tall as it is wide. The height has a lower limit of 4pt. We only know the width
-// of single characters. Assume that everything else is wide, as \cancel does.
+// tall as it is wide. The height has a lower limit of 4pt. We only know the
+// width of single characters. Assume that everything else is wide, as \cancel
+// does.
 const isTall = (group: AnyParseNode, options: Options): boolean => {
     if (!isCharacterBox(group)) {
         return false;
@@ -50,7 +51,7 @@ defineFunction({
         const tall = isTall(group.body, options);
 
         // The distances by which the arrow extends beyond the expression, and
-        // the position of the value's baseline relative to the tip of the arrow.
+        // the position of the value's baseline relative to the arrow's tip.
         // These approximate the output of LaTeX at a font size of 10pt.
         const leftPad = tall ? 0 : 0.15;
         const rightPad = tall ? 0.1 : 0.4;

@@ -298,10 +298,10 @@ export const stretchySvg = function(
 
 // Return an arrow from the bottom left corner to the top right corner of an SVG
 // with unknown width. The arrowhead must point along the diagonal, but only the
-// browser knows the diagonal's angle. An SVG <marker> can follow that angle, but
-// it is referenced by id. Browsers use the first element with a given id, so if
-// two expressions shared an id, the arrowhead of the second one would get the
-// color of the first one, or vanish if the first one was hidden.
+// browser knows the diagonal's angle. An SVG <marker> can follow that angle,
+// but it is referenced by id. Browsers use the first element with a given id,
+// so if two expressions shared an id, the arrowhead of the second one would get
+// the color of the first one, or vanish if the first one was hidden.
 // So instead, draw a series of dashes of increasing width along the diagonal.
 // Each dash overlaps the next one to avoid gaps between them, but no more than
 // that, because overlaps are visible if the color is translucent.
