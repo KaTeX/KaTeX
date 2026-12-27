@@ -1,6 +1,6 @@
 import {defineFunctionBuilders} from "../defineFunction";
 import {makeSpan, makeVList} from "../buildCommon";
-import {Span, SymbolNode, type HtmlDomNode} from "../domTree";
+import {getBaseSymbol, Span, SymbolNode} from "../domTree";
 import {isCharacterBox} from "../utils";
 import {MathNode} from "../mathMLTree";
 import {makeEm} from "../units";
@@ -122,11 +122,16 @@ defineFunctionBuilders({
             const isOiint =
                 group.base && group.base.type === "op" && group.base.name &&
                 (group.base.name === "\\oiint" || group.base.name === "\\oiiint");
-            if (base instanceof SymbolNode || isOiint) {
-                // SymbolNode has .italic natively; for \oiint/\oiiint the
-                // op builder stores .italic on the wrapping Span.
-                marginLeft = makeEm(
-                    -((base as SymbolNode | Span<HtmlDomNode>).italic ?? 0));
+            if (base instanceof SymbolNode || (isOiint && base instanceof Span)) {
+                // For \oiint and \oiiint the op builder puts italic on the span.
+                marginLeft = makeEm(-(base.italic ?? 0));
+            } else if (isCharBox) {
+                // Braces wrap the symbol in a span. Check the parse tree
+                // first, since HTML can combine several letters in one node.
+                const italic = getBaseSymbol(base)?.italic;
+                if (italic) {
+                    marginLeft = makeEm(-italic);
+                }
             }
         }
 
