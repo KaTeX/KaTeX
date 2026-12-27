@@ -302,12 +302,14 @@ export const stretchySvg = function(
 // it is referenced by id. Browsers use the first element with a given id, so if
 // two expressions shared an id, the arrowhead of the second one would get the
 // color of the first one, or vanish if the first one was hidden.
-// So instead, stack dashes of increasing width along the diagonal. The dashes all
-// end at the base of the arrowhead, so that there are no gaps between them.
+// So instead, draw a series of dashes of increasing width along the diagonal.
+// Each dash overlaps the next one to avoid gaps between them, but no more than
+// that, because overlaps are visible if the color is translucent.
 const diagonalArrow = function(): LineNode[] {
     const headLength = 0.32;
     const headWidth = 0.23;
     const numDashes = 12;
+    const step = headLength / numDashes;
 
     // Draw from the tip, so that dash offsets are distances from the tip.
     const makeLine = (width: number, start: number, length: string) =>
@@ -320,12 +322,13 @@ const diagonalArrow = function(): LineNode[] {
             "stroke-dasharray": `0 ${makeEm(start)} ${length} 1000em`,
         });
 
-    // The shaft stops short of the tip, so that it does not blunt the arrowhead.
-    const lines = [makeLine(0.046, headLength / 2, "1000em")];
+    // The shaft ends just inside of the arrowhead.
+    const lines = [makeLine(0.046, headLength - step, "1000em")];
     for (let i = 0; i < numDashes; i++) {
-        const start = headLength * i / numDashes;
+        const start = i * step;
+        const length = Math.min(2 * step, headLength - start);
         const width = headWidth * (i + 0.5) / numDashes;
-        lines.push(makeLine(width, start, makeEm(headLength - start)));
+        lines.push(makeLine(width, start, makeEm(length)));
     }
     return lines;
 };

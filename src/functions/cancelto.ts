@@ -8,6 +8,12 @@ import Style from "../Style";
 
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
+import type {StyleInterface} from "../Style";
+
+// By default, the cancel package sets the value in \textstyle if the expression
+// is in \displaystyle. Otherwise, the value is one size smaller.
+const valueStyle = (style: StyleInterface): StyleInterface =>
+    style.size === Style.DISPLAY.size ? Style.TEXT : style.sup();
 
 // \cancelto{value}{expression}, from the LaTeX cancel package, draws a diagonal
 // arrow through the expression and writes the value at the tip of the arrow.
@@ -49,15 +55,10 @@ defineFunction({
         const arrow = stretchyEnclose(
             inner, "cancelto", topPad, bottomPad, options);
 
-        // By default, the cancel package sets the value in \textstyle if the
-        // subject is in \displaystyle. Otherwise, it is one size smaller.
-        const valueStyle = options.style.size === Style.DISPLAY.size
-            ? Style.TEXT
-            : options.style.sup();
+        const valueOptions = options.havingStyle(valueStyle(options.style));
         const value = makeSpan(
             ["cancelto-value"],
-            [html.buildGroup(
-                group.to, options.havingStyle(valueStyle), options)],
+            [html.buildGroup(group.to, valueOptions, options)],
             options);
 
         const vlist = makeVList({
@@ -95,6 +96,15 @@ defineFunction({
         // Renderers that do not support the arrows can still draw the strike.
         node.setAttribute(
             "notation", "updiagonalstrike updiagonalarrow northeastarrow");
-        return new MathNode("msup", [node, mml.buildGroup(group.to, options)]);
+
+        const valueOptions = options.havingStyle(valueStyle(options.style));
+        let value = mml.buildGroup(group.to, valueOptions);
+        if (valueOptions.style.size === Style.TEXT.size) {
+            // Override the smaller size that <msup> gives to a superscript.
+            value = new MathNode("mstyle", [value]);
+            value.setAttribute("scriptlevel", "0");
+            value.setAttribute("displaystyle", "false");
+        }
+        return new MathNode("msup", [node, value]);
     },
 });

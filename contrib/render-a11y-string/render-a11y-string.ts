@@ -509,8 +509,9 @@ const handleObject = (
                 regionStrings.push("start cancel");
                 buildA11yStrings(tree.body, regionStrings, atomType);
                 regionStrings.push("end cancel");
-                regionStrings.push("to");
+                regionStrings.push("start value");
                 buildA11yStrings(tree.to, regionStrings, atomType);
+                regionStrings.push("end value");
             });
             break;
         }

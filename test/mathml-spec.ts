@@ -276,6 +276,14 @@ describe("A MathML builder", function() {
         expect(getMathML("\\cancelto{0}{x+1}")).toMatchSnapshot();
     });
 
+    it("should use the same style for the \\cancelto value as in HTML", () => {
+        const expr = "\\cancelto{\\mathchoice{D}{T}{S}{Q}}{x}";
+        expect(getMathML(expr, new Settings({displayMode: true})))
+            .toContain('</menclose><mstyle scriptlevel="0" ' +
+                'displaystyle="false"><mi>T</mi></mstyle></msup>');
+        expect(getMathML(expr)).toContain("</menclose><mi>S</mi></msup>");
+    });
+
     it("should use the mapsfrom character in MathML", () => {
         expect(getMathML("\\mapsfrom")).toContain("↤");
         expect(getMathML("a\\mapsfrom b")).toMatchSnapshot();
