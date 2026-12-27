@@ -12,6 +12,18 @@ while (( $# )); do
         -b|--browser) shift; selectedBrowser=${1-} ;;
         --browser=*) selectedBrowser=${1#*=} ;;
         -b?*) selectedBrowser=${1#-b} ;;
+        # Commander consumes the next argument even when it looks like a flag.
+        -i|--include|-x|--exclude|-c|--container|--attempts|--wait|\
+        --selenium-url|--selenium-ip|--selenium-port|--selenium-capabilities|\
+        --selenium-proxy|--katex-url|--katex-ip|--katex-port)
+            if (( $# < 2 )); then
+                echo "Missing value for $1" >&2
+                exit 2
+            fi
+            options+=("$1" "$2")
+            shift 2
+            continue
+            ;;
         --) options+=("$@"); break ;;
         *) options+=("$1"); shift; continue ;;
     esac
@@ -47,8 +59,11 @@ for browserTag in "firefox:128.0-20260222" "chromium:145.0-20260222"; do
     image=selenium/standalone-${browserTag}
     echo "Starting container for ${image}"
     #https://github.com/SeleniumHQ/docker-selenium#--shm-size2g
-    container=$(docker run -d --shm-size=2g -P ${image})
-    [[ ${container} ]] || continue
+    if ! container=$(docker run -d --shm-size=2g -P "$image") || [[ -z "$container" ]]; then
+        echo "Failed to start $image" >&2
+        status=1
+        continue
+    fi
     echo "Container ${container:0:12} started"
 
     echo "Creating screenshots for ${browser}..."
