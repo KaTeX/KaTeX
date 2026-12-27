@@ -3105,6 +3105,12 @@ describe("A \\cancelto builder", function() {
             .toBeCloseTo(getHeight("5") + 0.4 + 0.2, 3);
         expect(getArrowHeight("\\cancelto{0}{55}"))
             .toBeCloseTo(getHeight("5") + 0.2, 3);
+
+        // The font and the italic correction matter, too.
+        expect(getArrowHeight("\\cancelto{0}{\\mathfrak{x}}"))
+            .toBeCloseTo(getHeight("\\mathfrak{x}") + 0.4 + 0.2, 3);
+        expect(getArrowHeight("\\cancelto{0}{T}"))
+            .toBeCloseTo(getHeight("T") + 0.2, 3);
     });
 
     it("should draw an arrow without using ids", function() {

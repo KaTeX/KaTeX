@@ -1,7 +1,7 @@
 import defineFunction from "../defineFunction";
 import {makeSpan, makeVList} from "../buildCommon";
-import {getBaseElem, isCharacterBox} from "../utils";
-import {SymbolNode} from "../domTree";
+import {isCharacterBox} from "../utils";
+import {hasHtmlDomChildren, SymbolNode} from "../domTree";
 import {MathNode} from "../mathMLTree";
 import {stretchyEnclose} from "../stretchy";
 import {makeEm} from "../units";
@@ -9,8 +9,7 @@ import Style from "../Style";
 
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
-import type {AnyParseNode} from "../types/nodes";
-import type Options from "../Options";
+import type {HtmlDomNode} from "../domTree";
 import type {StyleInterface} from "../Style";
 
 // By default, the cancel package sets the value in \textstyle if the expression
@@ -19,16 +18,14 @@ const valueStyle = (style: StyleInterface): StyleInterface =>
     style.size === Style.DISPLAY.size ? Style.TEXT : style.sup();
 
 // The cancel package gives an expression a steeper arrow if it is at least as
-// tall as it is wide. The height has a lower limit of 4pt. We only know the
-// width of single characters. Assume that everything else is wide, as \cancel
-// does.
-const isTall = (group: AnyParseNode, options: Options): boolean => {
-    if (!isCharacterBox(group)) {
-        return false;
+// tall as it is wide. The height has a lower limit of 4pt. This takes the HTML
+// node of a single character, since we do not know the width of other nodes.
+const isTallCharacter = (node: HtmlDomNode): boolean => {
+    while (hasHtmlDomChildren(node) && node.children.length === 1) {
+        node = node.children[0];
     }
-    const char = html.buildGroup(getBaseElem(group), options);
-    return char instanceof SymbolNode &&
-        Math.max(char.height + char.depth, 0.4) >= char.width;
+    return node instanceof SymbolNode &&
+        Math.max(node.height + node.depth, 0.4) >= node.width + node.italic;
 };
 
 // \cancelto{value}{expression}, from the LaTeX cancel package, draws a diagonal
@@ -48,7 +45,10 @@ defineFunction({
     },
 
     htmlBuilder(group, options) {
-        const tall = isTall(group.body, options);
+        const inner = makeSpan(
+            [], [html.buildGroup(group.body, options)], options);
+        // Like \cancel, assume that anything but a single character is wide.
+        const tall = isCharacterBox(group.body) && isTallCharacter(inner);
 
         // The distances by which the arrow extends beyond the expression, and
         // the position of the value's baseline relative to the arrow's tip.
@@ -60,8 +60,6 @@ defineFunction({
         const valueRaise = tall ? 0.15 : -0.05;
         const valueRight = tall ? -0.05 : 0.1;
 
-        const inner = makeSpan(
-            [], [html.buildGroup(group.body, options)], options);
         if (leftPad) {
             inner.style.paddingLeft = makeEm(leftPad);
         }
@@ -121,13 +119,7 @@ defineFunction({
             "notation", "updiagonalstrike updiagonalarrow northeastarrow");
 
         const valueOptions = options.havingStyle(valueStyle(options.style));
-        let value = mml.buildGroup(group.to, valueOptions);
-        if (valueOptions.style.size === Style.TEXT.size) {
-            // Override the smaller size that <msup> gives to a superscript.
-            value = new MathNode("mstyle", [value]);
-            value.setAttribute("scriptlevel", "0");
-            value.setAttribute("displaystyle", "false");
-        }
-        return new MathNode("msup", [node, value]);
+        return new MathNode(
+            "msup", [node, mml.buildGroup(group.to, valueOptions)]);
     },
 });

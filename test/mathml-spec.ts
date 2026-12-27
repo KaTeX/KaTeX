@@ -276,12 +276,14 @@ describe("A MathML builder", function() {
         expect(getMathML("\\cancelto{0}{x+1}")).toMatchSnapshot();
     });
 
-    it("should use the same style for the \\cancelto value as in HTML", () => {
-        const expr = "\\cancelto{\\mathchoice{D}{T}{S}{Q}}{x}";
-        expect(getMathML(expr, new Settings({displayMode: true})))
-            .toContain('</menclose><mstyle scriptlevel="0" ' +
-                'displaystyle="false"><mi>T</mi></mstyle></msup>');
-        expect(getMathML(expr)).toContain("</menclose><mi>S</mi></msup>");
+    it("should let <msup> set the size of the \\cancelto value", () => {
+        // MathML builders do not track the style inside of scripts and
+        // fractions, so an explicit scriptlevel would be wrong there.
+        const displayMode = new Settings({displayMode: true});
+        expect(getMathML("e^{\\cancelto{0}{x}}", displayMode))
+            .toContain("</menclose><mn>0</mn></msup>");
+        expect(getMathML("\\cancelto{\\mathchoice{D}{T}{S}{Q}}{x}"))
+            .toContain("</menclose><mi>S</mi></msup>");
     });
 
     it("should use the mapsfrom character in MathML", () => {
