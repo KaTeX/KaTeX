@@ -82,6 +82,13 @@ Boxed: |
     \boxed{F=ma} \quad \boxed{ac}\color{magenta}{\boxed{F}}\boxed{F=mg} \\[2em]
     A_{\angl n} + B_{\angl g} + C_\angln
   \end{array}
+CancelTo: |
+    \begin{array}{l}
+        4\cancelto{6}{5}7 + \cancelto{0}{x} + \cancelto{0}{2B} + \cancelto{0}{abcdef} + 1 \\
+        \cancelto{0}{\frac{dx}{dy}} + \frac{\cancelto{1}{x}}{\cancelto{2}{2x}} + e^{\cancelto{0}{x}+1} \\
+        \displaystyle \cancelto{0}{x} + \cancelto{\frac12}{\frac{4}{8}} + 1 \\
+        \red{\cancelto{0}{x+1}} + \blue{\cancelto{\infty}{y}}
+    \end{array}
 Cases: |
     f(a,b)=\begin{cases}
         a+1&\text{if }b\text{ is odd} \\

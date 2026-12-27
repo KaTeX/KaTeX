@@ -296,6 +296,40 @@ export const stretchySvg = function(
     return span;
 };
 
+// Return an arrow from the bottom left corner to the top right corner of an SVG
+// with unknown width. The arrowhead must point along the diagonal, but only the
+// browser knows the diagonal's angle. An SVG <marker> can follow that angle, but
+// it is referenced by id. Browsers use the first element with a given id, so if
+// two expressions shared an id, the arrowhead of the second one would get the
+// color of the first one, or vanish if the first one was hidden.
+// So instead, stack dashes of increasing width along the diagonal. The dashes all
+// end at the base of the arrowhead, so that there are no gaps between them.
+const diagonalArrow = function(): LineNode[] {
+    const headLength = 0.32;
+    const headWidth = 0.23;
+    const numDashes = 12;
+
+    // Draw from the tip, so that dash offsets are distances from the tip.
+    const makeLine = (width: number, start: number, length: string) =>
+        new LineNode({
+            "x1": "100%",
+            "y1": "0",
+            "x2": "0",
+            "y2": "100%",
+            "stroke-width": makeEm(width),
+            "stroke-dasharray": `0 ${makeEm(start)} ${length} 1000em`,
+        });
+
+    // The shaft stops short of the tip, so that it does not blunt the arrowhead.
+    const lines = [makeLine(0.046, headLength / 2, "1000em")];
+    for (let i = 0; i < numDashes; i++) {
+        const start = headLength * i / numDashes;
+        const width = headWidth * (i + 0.5) / numDashes;
+        lines.push(makeLine(width, start, makeEm(headLength - start)));
+    }
+    return lines;
+};
+
 export const stretchyEnclose = function(
     inner: HtmlDomNode,
     label: string,
@@ -303,7 +337,8 @@ export const stretchyEnclose = function(
     bottomPad: number,
     options: Options,
 ): DomSpan | SvgSpan {
-    // Return an image span for \cancel, \bcancel, \xcancel, \fbox, or \angl
+    // Return an image span for \cancel, \bcancel, \xcancel, \cancelto, \fbox,
+    // or \angl
     let img;
     const totalHeight = inner.height + inner.depth + topPad + bottomPad;
 
@@ -318,11 +353,11 @@ export const stretchyEnclose = function(
         }
 
     } else {
-        // \cancel, \bcancel, or \xcancel
+        // \cancel, \bcancel, \xcancel, or \cancelto
         // Since \cancel's SVG is inline and it omits the viewBox attribute,
         // its stroke-width will not vary with span area.
 
-        const lines = [];
+        const lines = label === "cancelto" ? diagonalArrow() : [];
         if (/^[bx]cancel$/.test(label)) {
             lines.push(new LineNode({
                 "x1": "0",
@@ -347,6 +382,10 @@ export const stretchyEnclose = function(
             "width": "100%",
             "height": makeEm(totalHeight),
         });
+        if (label === "cancelto") {
+            // Don't clip the arrowhead at the corner of the SVG.
+            svgNode.attributes["overflow"] = "visible";
+        }
 
         img = makeSvgSpan([], [svgNode], options);
     }

@@ -585,6 +585,17 @@ $display-margin: 1em 0 !default;
         margin-right: -0.2em;   // Apply negative margin to correct for 0.2em padding
     }                           // inside the \cancel group.
 
+    .cancelto-tip {
+        text-align: right;      // Align the value with the tip of the arrow.
+    }
+
+    .cancelto-value {
+        position: relative;
+        left: 0.1em;            // Clear the arrowhead.
+        width: 0;               // \cancelto does not affect horizontal spacing.
+        text-align: left;
+    }
+
     .katex-sout {
         border-bottom-style: solid;
         border-bottom-width: 0.08em;

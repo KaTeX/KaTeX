@@ -504,6 +504,17 @@ const handleObject = (
             break;
         }
 
+        case "cancelto": {
+            buildRegion(a11yStrings, function(regionStrings) {
+                regionStrings.push("start cancel");
+                buildA11yStrings(tree.body, regionStrings, atomType);
+                regionStrings.push("end cancel");
+                regionStrings.push("to");
+                buildA11yStrings(tree.to, regionStrings, atomType);
+            });
+            break;
+        }
+
         case "enclose": {
             // TODO: create a map for these.
             // TODO: differentiate between a body with a single atom, e.g.

@@ -36,6 +36,7 @@ export type AnyParseNode =
     | OperatorTokenNode
     | AccentNode
     | AccentUnderNode
+    | CancelToNode
     | CarriageReturnNode
     | DelimiterSizingNode
     | EncloseNode
@@ -238,6 +239,12 @@ type AccentNode = AccentBaseNode & {
 
 type AccentUnderNode = AccentBaseNode & {
     type: "accentUnder";
+}
+
+type CancelToNode = BaseNode & {
+    type: "cancelto";
+    to: AnyParseNode;
+    body: AnyParseNode;
 }
 
 type CarriageReturnNode = BaseNode & {

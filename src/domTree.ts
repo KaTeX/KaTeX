@@ -176,6 +176,7 @@ export type CssStyle = Partial<{
     marginTop: string;
     minWidth: string;
     paddingLeft: string;
+    paddingRight: string;
     position: string;
     textShadow: string;
     top: string;

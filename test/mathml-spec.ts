@@ -272,6 +272,10 @@ describe("A MathML builder", function() {
         expect(getMathML("\\reflectbox{$x^2$}")).toMatchSnapshot();
     });
 
+    it("should render \\cancelto as an arrow with a superscript", () => {
+        expect(getMathML("\\cancelto{0}{x+1}")).toMatchSnapshot();
+    });
+
     it("should use the mapsfrom character in MathML", () => {
         expect(getMathML("\\mapsfrom")).toContain("↤");
         expect(getMathML("a\\mapsfrom b")).toMatchSnapshot();
