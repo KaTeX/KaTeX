@@ -3,6 +3,26 @@
 # This script does a one-shot creation of screenshots, creating needed
 # docker containers and removing them afterwards.
 
+# Choose the Docker image before starting Selenium. Pass a single,
+# matching --browser to screenshotter.js and preserve its other options.
+selectedBrowser=
+options=()
+while (( $# )); do
+    case "$1" in
+        -b|--browser) shift; selectedBrowser=${1-} ;;
+        --browser=*) selectedBrowser=${1#*=} ;;
+        -b?*) selectedBrowser=${1#-b} ;;
+        --) options+=("$@"); break ;;
+        *) options+=("$1"); shift; continue ;;
+    esac
+    case "$selectedBrowser" in
+        chrome|firefox) ;;
+        chromium) selectedBrowser=chrome ;;
+        *) echo "Expected --browser chrome or firefox" >&2; exit 2 ;;
+    esac
+    shift
+done
+
 cleanup() {
     [[ "${container}" ]] \
         && docker stop "${container}" >/dev/null \
@@ -21,6 +41,9 @@ for browserTag in "firefox:128.0-20260222" "chromium:145.0-20260222"; do
     if [ "${browser}" = "chromium" ]; then
         browser="chrome"
     fi
+    if [[ -n "$selectedBrowser" && "$browser" != "$selectedBrowser" ]]; then
+        continue
+    fi
     image=selenium/standalone-${browserTag}
     echo "Starting container for ${image}"
     #https://github.com/SeleniumHQ/docker-selenium#--shm-size2g
@@ -31,7 +54,7 @@ for browserTag in "firefox:128.0-20260222" "chromium:145.0-20260222"; do
     echo "Creating screenshots for ${browser}..."
     node "$(dirname "$0")"/screenshotter.js \
             --browser="${browser}" --container="${container}" \
-            "$@"
+            "${options[@]}"
     rc=$?
     if [ $rc -eq 0 ]; then
         res="Done"
