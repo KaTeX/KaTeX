@@ -1,6 +1,7 @@
 import defineFunction from "../defineFunction";
 import {makeSpan, makeVList} from "../buildCommon";
-import {isCharacterBox} from "../utils";
+import {getBaseElem, isCharacterBox} from "../utils";
+import {SymbolNode} from "../domTree";
 import {MathNode} from "../mathMLTree";
 import {stretchyEnclose} from "../stretchy";
 import {makeEm} from "../units";
@@ -8,12 +9,26 @@ import Style from "../Style";
 
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
+import type {AnyParseNode} from "../types/nodes";
+import type Options from "../Options";
 import type {StyleInterface} from "../Style";
 
 // By default, the cancel package sets the value in \textstyle if the expression
 // is in \displaystyle. Otherwise, the value is one size smaller.
 const valueStyle = (style: StyleInterface): StyleInterface =>
     style.size === Style.DISPLAY.size ? Style.TEXT : style.sup();
+
+// The cancel package gives an expression a steeper arrow if it is at least as
+// tall as it is wide. The height has a lower limit of 4pt. We only know the width
+// of single characters. Assume that everything else is wide, as \cancel does.
+const isTall = (group: AnyParseNode, options: Options): boolean => {
+    if (!isCharacterBox(group)) {
+        return false;
+    }
+    const char = html.buildGroup(getBaseElem(group), options);
+    return char instanceof SymbolNode &&
+        Math.max(char.height + char.depth, 0.4) >= char.width;
+};
 
 // \cancelto{value}{expression}, from the LaTeX cancel package, draws a diagonal
 // arrow through the expression and writes the value at the tip of the arrow.
@@ -32,18 +47,17 @@ defineFunction({
     },
 
     htmlBuilder(group, options) {
-        // As in \cancel, test for a single character as a proxy for a subject
-        // that is taller than it is wide. It gets a steeper arrow.
-        const isSingleChar = isCharacterBox(group.body);
+        const tall = isTall(group.body, options);
 
-        // The distances by which the arrow extends beyond the subject, and the
-        // height of the value's baseline above the tip of the arrow. These
-        // approximate the results of \@cancelto at a font size of 10pt.
-        const leftPad = isSingleChar ? 0 : 0.2;
-        const rightPad = isSingleChar ? 0.1 : 0.4;
-        const topPad = isSingleChar ? 0.4 : 0.2;
-        const bottomPad = isSingleChar ? 0.2 : 0;
-        const valueRaise = isSingleChar ? 0.15 : -0.05;
+        // The distances by which the arrow extends beyond the expression, and
+        // the position of the value's baseline relative to the tip of the arrow.
+        // These approximate the output of LaTeX at a font size of 10pt.
+        const leftPad = tall ? 0 : 0.15;
+        const rightPad = tall ? 0.1 : 0.4;
+        const topPad = tall ? 0.4 : 0.2;
+        const bottomPad = tall ? 0.2 : 0;
+        const valueRaise = tall ? 0.15 : -0.05;
+        const valueRight = tall ? -0.05 : 0.1;
 
         const inner = makeSpan(
             [], [html.buildGroup(group.body, options)], options);
@@ -55,11 +69,19 @@ defineFunction({
         const arrow = stretchyEnclose(
             inner, "cancelto", topPad, bottomPad, options);
 
+        // Like the arrow, the value overlaps what follows, as in \mathrlap.
         const valueOptions = options.havingStyle(valueStyle(options.style));
-        const value = makeSpan(
-            ["cancelto-value"],
-            [html.buildGroup(group.to, valueOptions, options)],
-            options);
+        const value = makeSpan([], [html.buildGroup({
+            type: "lap",
+            mode: group.mode,
+            alignment: "rlap",
+            body: group.to,
+        }, valueOptions, options)], options);
+        value.style.marginRight = makeEm(-valueRight);
+        // Raise a deep value, such as a fraction, above the tip of the arrow.
+        // ref: cancel package: \boxmaxdepth.5\p@
+        const valueShift = inner.height + topPad + valueRaise +
+            Math.max(0, value.depth - 0.05);
 
         const vlist = makeVList({
             positionType: "individualShift",
@@ -74,8 +96,8 @@ defineFunction({
                 {
                     type: "elem",
                     elem: value,
-                    shift: -(inner.height + topPad + valueRaise),
-                    wrapperClasses: ["cancelto-tip"],
+                    shift: -valueShift,
+                    wrapperStyle: {textAlign: "right"},
                 },
             ],
         }, options);

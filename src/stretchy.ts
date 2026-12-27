@@ -306,8 +306,8 @@ export const stretchySvg = function(
 // Each dash overlaps the next one to avoid gaps between them, but no more than
 // that, because overlaps are visible if the color is translucent.
 const diagonalArrow = function(): LineNode[] {
-    const headLength = 0.32;
-    const headWidth = 0.23;
+    const headLength = 0.38;
+    const headWidth = 0.28;
     const numDashes = 12;
     const step = headLength / numDashes;
 

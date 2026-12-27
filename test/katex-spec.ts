@@ -3061,14 +3061,50 @@ describe("A \\cancelto builder", function() {
     });
 
     it("should set the value one style smaller, as LaTeX does", function() {
-        const value = 'class="cancelto-value"><span class=';
-        const expr = "\\cancelto{0}{x}";
+        // The last child of the vlist is the value.
+        const getValue = (options: {displayMode: boolean}) => {
+            const [node] = getBuilt("\\cancelto{0}{x}", new Settings(options));
+            const vlist = node.children[0].children[0].children[0];
+            return vlist.children[vlist.children.length - 1].children[1]
+                .children[0];
+        };
 
         // \textstyle in \displaystyle, \scriptstyle in \textstyle
-        expect(katex.renderToString(expr, {displayMode: true}))
-            .toContain(`${value}"mord">`);
-        expect(katex.renderToString(expr))
-            .toContain(`${value}"katex-sizing reset-size6 size3 mtight">`);
+        expect(getValue({displayMode: true}).classes).not.toContain("size3");
+        expect(getValue({displayMode: false}).classes)
+            .toEqual(expect.arrayContaining(["reset-size6", "size3"]));
+    });
+
+    it("should raise a value with depth above the tip of the arrow", function() {
+        const getHeightAboveValue = (value: string) => {
+            const [node] = getBuilt(`\\cancelto{${value}}{x}`);
+            const [sup] = getBuilt(`{\\scriptstyle ${value}}`);
+            return node.height - sup.height;
+        };
+        const [y] = getBuilt("{\\scriptstyle y}");
+
+        // y has a descender. x does not.
+        expect(getHeightAboveValue("y") - getHeightAboveValue("x"))
+            .toBeCloseTo(y.depth - 0.05, 5);
+    });
+
+    it("should draw a steeper arrow for tall characters", function() {
+        // The arrow extends 0.4em above tall content and 0.2em above wide content.
+        const getArrowHeight = (expr: string) =>
+            parseFloat(/<svg [^>]*height="([\d.]+)em"/
+                .exec(katex.renderToString(expr))![1]);
+        const getHeight = (expr: string) => {
+            const [{height, depth}] = getBuilt(expr);
+            return height + depth;
+        };
+
+        // x is wider than it is tall. 5 is taller than it is wide.
+        expect(getArrowHeight("\\cancelto{0}{x}"))
+            .toBeCloseTo(getHeight("x") + 0.2, 3);
+        expect(getArrowHeight("\\cancelto{0}{5}"))
+            .toBeCloseTo(getHeight("5") + 0.4 + 0.2, 3);
+        expect(getArrowHeight("\\cancelto{0}{55}"))
+            .toBeCloseTo(getHeight("5") + 0.2, 3);
     });
 
     it("should draw an arrow without using ids", function() {
