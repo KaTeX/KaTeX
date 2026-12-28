@@ -9,7 +9,6 @@ import ParseError from "../ParseError";
 import {
     assertCharacterGroup,
     assertNodeType,
-    assertSymbolNodeType,
     checkSymbolNodeType,
 } from "../parseNode";
 import {Token} from "../Token";
@@ -816,7 +815,10 @@ defineEnvironment({
         const colalign: AnyParseNode[] =
             symNode ? [args[0]] : assertNodeType(args[0], "ordgroup").body;
         const cols: AlignSpec[] = colalign.map(function(nde) {
-            const node = assertSymbolNodeType(nde);
+            const node = checkSymbolNodeType(nde);
+            if (!node) {
+                throw new ParseError("Invalid column alignment", args[0]);
+            }
             const ca = node.text;
             if ("lcr".includes(ca)) {
                 return {
@@ -951,7 +953,10 @@ defineEnvironment({
         const colalign: AnyParseNode[] =
             symNode ? [args[0]] : assertNodeType(args[0], "ordgroup").body;
         const cols: AlignSpec[] = colalign.map(function(nde) {
-            const node = assertSymbolNodeType(nde);
+            const node = checkSymbolNodeType(nde);
+            if (!node) {
+                throw new ParseError("Invalid column alignment", args[0]);
+            }
             const ca = node.text;
             // {subarray} only recognizes "l" & "c"
             if ("lc".includes(ca)) {

@@ -1,5 +1,5 @@
 import katex from "../katex";
-import {strictSettings} from "./helpers";
+import {r, strictSettings} from "./helpers";
 
 describe("Parser:", function() {
 
@@ -277,6 +277,12 @@ describe("environments.js:", function() {
                    "Unknown column alignment: b at position 16:" +
                    " \\begin{array}{cb̲a}\\end{array}");
         });
+        it("rejects column specs that aren't plain characters", function() {
+            expect`\begin{array}{\text c}x\end{array}`.toFailWithParseError(
+                   "Invalid column alignment at position 14: \\begin{array}{̲\\̲t̲e̲x̲t̲ ̲c̲}̲x\\end{array}");
+            expect`\begin{subarray}{\text c}x\end{subarray}`.toFailWithParseError(
+                   "Invalid column alignment at position 17: …begin{subarray}{̲\\̲t̲e̲x̲t̲ ̲c̲}̲x\\end{subarray}");
+        });
     });
 
 });
@@ -304,6 +310,13 @@ describe("functions.js:", function() {
         it("reject invalid environment names", function() {
             expect`\begin x\end y`.toFailWithParseError(
                    "No such environment: x at position 8: \\begin x̲\\end y");
+        });
+    });
+
+    describe("genfrac", function() {
+        it("rejects a non-text style argument", function() {
+            expect`\genfrac{(}{)}{0pt}{\text{0}}{a}{b}`.toFailWithParseError(
+                   "Invalid style for \\genfrac at position 20: …frac{(}{)}{0pt}{̲\\̲t̲e̲x̲t̲{̲0̲}̲}̲{a}{b}");
         });
     });
 
@@ -370,5 +383,17 @@ describe("Macro expansion of long arguments", function() {
             "\\def\\foo#1{\\gdef\\saved{y}#2}\\foo{x}",
             {macros})).toThrow("Not a valid argument number");
         expect(macros).not.toHaveProperty("\\saved");
+    });
+});
+
+describe("Malformed arguments with throwOnError disabled", function() {
+    it("renders error markup instead of throwing", function() {
+        for (const expr of [
+            r`\begin{array}{\text c}x\end{array}`,
+            r`\genfrac{(}{)}{0pt}{\text{0}}{a}{b}`,
+        ]) {
+            const markup = katex.renderToString(expr, {throwOnError: false});
+            expect(markup).toContain("katex-error");
+        }
     });
 });

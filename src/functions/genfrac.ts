@@ -2,6 +2,7 @@ import defineFunction, {normalizeArgument} from "../defineFunction";
 import {makeLineSpan, makeSpan, makeVList} from "../buildCommon";
 import {makeCustomSizedDelim} from "../delimiter";
 import {MathNode, TextNode} from "../mathMLTree";
+import ParseError from "../ParseError";
 import type {ParseNode} from "../types/nodes";
 import Style from "../Style";
 import {assertNodeType} from "../parseNode";
@@ -389,15 +390,19 @@ defineFunction({
 
         // Find out if we want displaystyle, textstyle, etc.
         let size = null;
-        let styl = args[3];
+        const styl = args[3];
         if (styl.type === "ordgroup") {
             if (styl.body.length > 0) {
-                const textOrd = assertNodeType(styl.body[0], "textord");
+                const textOrd = styl.body[0];
+                if (textOrd.type !== "textord") {
+                    throw new ParseError("Invalid style for \\genfrac", styl);
+                }
                 size = stylArray[Number(textOrd.text)] as StyleStr;
             }
-        } else {
-            styl = assertNodeType(styl, "textord");
+        } else if (styl.type === "textord") {
             size = stylArray[Number(styl.text)] as StyleStr;
+        } else {
+            throw new ParseError("Invalid style for \\genfrac", styl);
         }
 
         return wrapWithStyle({
