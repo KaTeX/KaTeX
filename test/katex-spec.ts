@@ -2270,6 +2270,9 @@ describe("A MathML font tree-builder", function() {
         expect(mathml(r`\mathscr{BEFHILMRego}`)).toContain(
             "<mi>ℬ</mi><mi>ℰ</mi><mi>ℱ</mi><mi>ℋ</mi><mi>ℐ</mi><mi>ℒ</mi>" +
             "<mi>ℳ</mi><mi>ℛ</mi><mi>ℯ</mi><mi>ℊ</mi><mi>ℴ</mi>");
+        expect(mathml(r`\mathbb{\Gamma\Pi\gamma\pi}`)).toContain(
+            "<mi>ℾ</mi><mi>ℿ</mi><mi>ℽ</mi><mi>ℼ</mi>");
+        expect(mathml(r`\mathbf{\digamma}`)).toContain("<mi>𝟋</mi>");
     });
 
     it("should keep the letters of text with a font", () => {

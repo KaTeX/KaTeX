@@ -179,8 +179,9 @@ const greekLetters =
     "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡϴΣΤΥΦΧΨΩ∇αβγδεζηθικλμνξοπρςστυφχψω∂ϵϑϰϕϱϖ";
 const digits = "0123456789";
 
-// These letters are not in the alphabets, because Unicode already had them.
+// These letters are not in the alphabets above.
 const letterlikeSymbols: Partial<Record<FontVariant, Record<string, string>>> = {
+    "bold": {"ϝ": "𝟋"},
     "script": {
         B: "ℬ", E: "ℰ", F: "ℱ", H: "ℋ", I: "ℐ", L: "ℒ", M: "ℳ", R: "ℛ",
         e: "ℯ", g: "ℊ", o: "ℴ",
@@ -188,6 +189,7 @@ const letterlikeSymbols: Partial<Record<FontVariant, Record<string, string>>> = 
     "fraktur": {C: "ℭ", H: "ℌ", I: "ℑ", R: "ℜ", Z: "ℨ"},
     "double-struck": {
         C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ",
+        "Γ": "ℾ", "Π": "ℿ", "γ": "ℽ", "π": "ℼ",
     },
 };
 
@@ -214,7 +216,10 @@ export const mathVariantCharacter = (
     ] as const) {
         const index = characters.indexOf(char);
         if (start && index !== -1) {
-            return String.fromCodePoint(start + index);
+            // IE doesn't support fromCodePoint(). So make the surrogate pair.
+            const offset = start + index - 0x10000;
+            return String.fromCharCode(
+                0xD800 + (offset >> 10), 0xDC00 + (offset & 0x3FF));
         }
     }
     return null;
