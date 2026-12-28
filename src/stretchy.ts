@@ -30,6 +30,9 @@ const stretchyCodePoint: Record<string, string> = {
     overbracket: "\u23b4",
     overgroup: "\u23e0",
     undergroup: "\u23e1",
+    // No stretchy operator has end ticks, so use the bar of \overline.
+    overlinesegment: "\u203e",
+    underlinesegment: "\u203e",
     overleftrightarrow: "\u2194",
     underleftrightarrow: "\u2194",
     xleftrightarrow: "\u2194",
