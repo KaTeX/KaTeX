@@ -645,7 +645,9 @@ const handleObject = (
             // \neq and \ne are macros so we let "htmlmathml" render the mathmal
             // side of things and extract the text from that.
             // mclass values are prefixed with "m" (e.g. "mrel" -> "rel")
-            const atomType = tree.mclass.slice(1);
+            // "mord" is an ordinary symbol, which we call "normal" here.
+            const mclass = tree.mclass.slice(1);
+            const atomType = mclass === "ord" ? "normal" : mclass;
             if (atomType === "normal" || isAtom(atomType)) {
                 buildA11yStrings(tree.body, a11yStrings, atomType);
             } else {

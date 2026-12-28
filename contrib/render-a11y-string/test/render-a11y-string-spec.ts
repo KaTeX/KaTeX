@@ -314,6 +314,34 @@ describe("renderA11yString", () => {
         });
     });
 
+    describe("mclass", () => {
+        test("\\boldsymbol", () => {
+            const result = renderA11yString("\\boldsymbol{x}+y");
+            expect(result).toMatchInlineSnapshot(`"x, plus, y"`);
+        });
+
+        test("\\overset", () => {
+            const result = renderA11yString("\\overset{a}{b}");
+            expect(result).toMatchInlineSnapshot(
+                `"b, start superscript, a, end superscript"`,
+            );
+        });
+
+        test("\\underset", () => {
+            const result = renderA11yString("\\underset{a}{b}");
+            expect(result).toMatchInlineSnapshot(
+                `"b, start subscript, a, end subscript"`,
+            );
+        });
+
+        test("\\overset with a relation", () => {
+            const result = renderA11yString("a\\overset{?}{=}b");
+            expect(result).toMatchInlineSnapshot(
+                `"a, equals, start superscript, question mark, end superscript, b"`,
+            );
+        });
+    });
+
     describe("middle", () => {
         test("\\middle", () => {
             const result = renderA11yString("\\left(a\\middle|b\\right)");
