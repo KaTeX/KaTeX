@@ -4,10 +4,13 @@
  *
  * Function wideCharacterFont takes a wide character as input and returns
  * the font information necessary to render it properly.
+ *
+ * Function mathVariantCharacter goes the other way for MathML: it takes a
+ * character and a math variant and returns the wide character.
  */
 
 import ParseError from "./ParseError";
-import type {FontName} from "./types/fonts";
+import type {FontName, FontVariant} from "./types/fonts";
 
 type WideChar = {
     readonly mathClass: string;
@@ -152,4 +155,67 @@ export const wideCharacterFont = (
         // We don't support any wide characters outside 1D400–1D7FF.
         throw new ParseError("Unsupported character: " + wideChar);
     }
+};
+
+// The code points of the first Latin letter, Greek letter and digit of each
+// alphabet. The strings below have the characters in the order of Unicode.
+const mathAlphabets: Partial<Record<FontVariant, {
+    readonly latin: number;
+    readonly greek?: number;
+    readonly digits?: number;
+}>> = {
+    "bold": {latin: 0x1D400, greek: 0x1D6A8, digits: 0x1D7CE},
+    "bold-italic": {latin: 0x1D468, greek: 0x1D71C},
+    "script": {latin: 0x1D49C},
+    "fraktur": {latin: 0x1D504},
+    "double-struck": {latin: 0x1D538, digits: 0x1D7D8},
+    "sans-serif": {latin: 0x1D5A0, digits: 0x1D7E2},
+    "sans-serif-italic": {latin: 0x1D608},
+    "monospace": {latin: 0x1D670, digits: 0x1D7F6},
+};
+
+const latinLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const greekLetters =
+    "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡϴΣΤΥΦΧΨΩ∇αβγδεζηθικλμνξοπρςστυφχψω∂ϵϑϰϕϱϖ";
+const digits = "0123456789";
+
+// These letters are not in the alphabets, because Unicode already had them.
+const letterlikeSymbols: Partial<Record<FontVariant, Record<string, string>>> = {
+    "script": {
+        B: "ℬ", E: "ℰ", F: "ℱ", H: "ℋ", I: "ℐ", L: "ℒ", M: "ℳ", R: "ℛ",
+        e: "ℯ", g: "ℊ", o: "ℴ",
+    },
+    "fraktur": {C: "ℭ", H: "ℌ", I: "ℑ", R: "ℜ", Z: "ℨ"},
+    "double-struck": {
+        C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ",
+    },
+};
+
+/**
+ * Returns the Unicode character for a character in a math variant, such as ℝ
+ * for a double-struck R, or null if there is none.
+ */
+export const mathVariantCharacter = (
+    char: string,
+    variant: FontVariant,
+): string | null => {
+    const alphabet = mathAlphabets[variant];
+    if (!alphabet || char.length !== 1) {
+        return null;
+    }
+    const letterlike = letterlikeSymbols[variant]?.[char];
+    if (letterlike) {
+        return letterlike;
+    }
+    for (const [start, characters] of [
+        [alphabet.latin, latinLetters],
+        [alphabet.greek, greekLetters],
+        [alphabet.digits, digits],
+    ] as const) {
+        const index = characters.indexOf(char);
+        if (start && index !== -1) {
+            return String.fromCodePoint(start + index);
+        }
+    }
+    return null;
 };

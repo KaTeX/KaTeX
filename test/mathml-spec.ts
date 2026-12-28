@@ -168,8 +168,8 @@ describe("A MathML builder", function() {
 
         for (const style of styles) {
             const mathml = getMathML(`\\mathsf{x ${style} y}`);
-            expect(mathml).toContain("<mi mathvariant=\"sans-serif\">x</mi>");
-            expect(mathml).toContain("<mi mathvariant=\"sans-serif\">y</mi>");
+            expect(mathml).toContain("<mi>𝗑</mi>");
+            expect(mathml).toContain("<mi>𝗒</mi>");
         }
     });
 
@@ -183,10 +183,10 @@ describe("A MathML builder", function() {
 
         for (const expression of expressions) {
             const mathml = getMathML(expression);
-            expect(mathml).toContain("<mi mathvariant=\"sans-serif\">A</mi>");
-            expect(mathml).toContain("<mn mathvariant=\"sans-serif\">123</mn>");
-            expect(mathml).toContain("<mi mathvariant=\"sans-serif\">x</mi>");
-            expect(mathml).toContain("<mn mathvariant=\"sans-serif\">456</mn>");
+            expect(mathml).toContain("<mi>𝖠</mi>");
+            expect(mathml).toContain("<mn>𝟣𝟤𝟥</mn>");
+            expect(mathml).toContain("<mi>𝗑</mi>");
+            expect(mathml).toContain("<mn>𝟦𝟧𝟨</mn>");
         }
     });
 
@@ -194,7 +194,7 @@ describe("A MathML builder", function() {
         for (const expression of ["\\text{\\sf $x$}", "\\textsf{$x$}"]) {
             const mathml = getMathML(expression);
             expect(mathml).toContain("<mi>x</mi>");
-            expect(mathml).not.toContain("<mi mathvariant=\"sans-serif\">x</mi>");
+            expect(mathml).not.toContain("<mi>𝗑</mi>");
             expect(mathml).not.toContain("<mtext>x</mtext>");
         }
     });
@@ -203,7 +203,7 @@ describe("A MathML builder", function() {
         const mathml = getMathML("\\textsf{$\\text{x}$}");
         expect(mathml).toContain("<mtext mathvariant=\"sans-serif\">x</mtext>");
         expect(mathml).not.toContain("<mi>x</mi>");
-        expect(mathml).not.toContain("<mi mathvariant=\"sans-serif\">x</mi>");
+        expect(mathml).not.toContain("<mi>𝗑</mi>");
     });
 
     it("should reset math font in array style wrappers", () => {
@@ -213,7 +213,7 @@ describe("A MathML builder", function() {
         ]) {
             const mathml = getMathML(expression);
             expect(mathml).toContain("<mi>x</mi>");
-            expect(mathml).not.toContain("<mi mathvariant=\"sans-serif\">x</mi>");
+            expect(mathml).not.toContain("<mi>𝗑</mi>");
         }
     });
 
@@ -225,9 +225,9 @@ describe("A MathML builder", function() {
         expect(cdMathml).toContain("<mi>A</mi>");
         expect(cdMathml).toContain("<mi>B</mi>");
         expect(cdMathml).toContain("<mi>x</mi>");
-        expect(cdMathml).not.toContain("<mi mathvariant=\"sans-serif\">A</mi>");
-        expect(cdMathml).not.toContain("<mi mathvariant=\"sans-serif\">B</mi>");
-        expect(cdMathml).not.toContain("<mi mathvariant=\"sans-serif\">x</mi>");
+        expect(cdMathml).not.toContain("<mi>𝖠</mi>");
+        expect(cdMathml).not.toContain("<mi>𝖡</mi>");
+        expect(cdMathml).not.toContain("<mi>𝗑</mi>");
     });
 
     it("should not leak math font into hbox/text contexts", () => {

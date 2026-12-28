@@ -228,8 +228,7 @@ export const buildExpression = function(
                     const child = group.children[0];
                     if (child instanceof TextNode && child.text.length > 0) {
                         // Overlay with combining character long solidus
-                        child.text = child.text.slice(0, 1) + "\u0338" +
-                            child.text.slice(1);
+                        child.text = child.text.replace(/^./u, "$&\u0338");
                         groups.pop();
                     }
                 }
