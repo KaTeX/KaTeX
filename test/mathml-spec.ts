@@ -99,9 +99,19 @@ describe("A MathML builder", function() {
 
     it("should not add space around operators in \\operatorname", () => {
         expect(getMathML("\\operatorname{co-GL_2}")).toContain(
-            '<mo lspace="0em" rspace="0em">-</mo>');
+            '<mi mathvariant="normal">-</mi>');
         expect(getMathML("\\operatorname{co-GL}")).toContain(
             '<mi mathvariant="normal">co-GL</mi>');
+        expect(getMathML("\\operatorname{PSL(2,7^2)}")).toContain(
+            '<mn>2</mn><mi mathvariant="normal">,</mi>' +
+            "<msup><mn>7</mn><mn>2</mn></msup>");
+    });
+
+    it("should keep the space of \\mathbin and \\mathrel in \\operatorname", () => {
+        expect(getMathML("\\operatorname{GL_2\\mathbin{+}R}")).toContain(
+            '<mo lspace="0.22em" rspace="0.22em">+</mo>');
+        expect(getMathML("\\operatorname{GL_2\\mathrel{+}R}")).toContain(
+            "<mo>+</mo>");
     });
 
     it("should not put the <mover> of \\varlimsup inside <mi>", () => {

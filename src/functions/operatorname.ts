@@ -77,8 +77,12 @@ export const htmlBuilder: HtmlBuilderSupSub<"operatorname"> = (grp, options) => 
 
 const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
     // The steps taken here are similar to the html version.
-    const expression = mml.buildExpression(
-        group.body, options.withFont("mathrm"));
+    // Bare operators are ordinary characters, without space around them.
+    const body = group.body.map((child): AnyParseNode =>
+        child.type === "atom"
+            ? {type: "textord", mode: child.mode, text: child.text}
+            : child);
+    const expression = mml.buildExpression(body, options.withFont("mathrm"));
 
     // Is expression a string or has it something like a fraction?
     let isAllString = true;  // default
@@ -88,11 +92,11 @@ const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
             // Do nothing
         } else if (node instanceof MathNode) {
             switch (node.type) {
-                case "mi":
                 case "mn":
                 case "mspace":
                 case "mtext":
                     break;  // Do nothing yet.
+                case "mi":
                 case "mo": {
                     const child = node.children[0];
                     if (node.children.length === 1 &&
@@ -100,10 +104,7 @@ const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
                         child.text =
                             child.text.replace(/\u2212/, "-")
                                 .replace(/\u2217/, "*");
-                        // As in the html version, no space around it.
-                        node.setAttribute("lspace", "0em");
-                        node.setAttribute("rspace", "0em");
-                    } else {
+                    } else if (node.type === "mo") {
                         isAllString = false;
                     }
                     break;
