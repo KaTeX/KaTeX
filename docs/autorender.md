@@ -77,7 +77,7 @@ nodes inside this element and render the math in them.
 
 `options` is an optional object argument that can have the same keys as [the
 object passed to `katex.render`](options.html),
-in addition to five auto-render-specific keys:
+in addition to six auto-render-specific keys:
 
 - `delimiters`: This is a list of delimiters to look for math, processed in
   the same order as the list. Each delimiter has three properties:
@@ -115,12 +115,16 @@ in addition to five auto-render-specific keys:
   ]
   ```
 
-- `ignoredTags`: This is a list of DOM node types to ignore when recursing
-  through. The default value is
+- `ignoredTags`: An array of lowercase tag names. Elements with
+  any of these tags are skipped along with their subtrees. The default value is
   `["script", "noscript", "style", "textarea", "pre", "code", "option"]`.
 
-- `ignoredClasses`: This is a list of DOM node class names to ignore when
-  recursing through. By default, this value is not set.
+- `ignoredClasses`: An array of case-sensitive class names. Elements with
+  any of these classes are skipped along with their subtrees. Unset by default.
+
+- `ignoreElement`: A callback function, `(elem: Element) => boolean`, that
+  specifies whether to skip an element and its subtree. Called on the root
+  element and every descendant not otherwise ignored.
 
 - `errorCallback`: A callback method returning a message and an error stack
   in case of an critical error during rendering. The default uses `console.error`.
