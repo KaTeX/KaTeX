@@ -1,39 +1,23 @@
-FROM ubuntu:18.04
+FROM texlive/texlive:latest@sha256:24face11dc1c64a6e650356a90ea8624d28ebabd83c2d5d7e4f611816d204b68
 
-MAINTAINER Martin von Gagern <gagern@ma.tum.de>
+LABEL org.opencontainers.image.authors="Grigoriy Reshetniak <grigoriy.reshetniak@gmail.com>"
 
-ADD https://github.com/Yelp/dumb-init/releases/download/v1.2.0/dumb-init_1.2.0_amd64 /usr/bin/dumb-init
-
-# Disable regular updates, keep security updates, avoid intermediate layers
-# Grant ImageMagick rights to read and write PDFs
-RUN sed -i 's/^\(deb.*updates\)/#\1/' /etc/apt/sources.list \
- && apt-get update \
- && apt-get upgrade -y \
+RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive \
     apt-get install -qy --no-install-recommends \
-        ca-certificates \
-        ghostscript \
         imagemagick \
         nodejs \
         npm \
-        texlive-generic-recommended \
-        texlive-fonts-recommended \
-        texlive-latex-base \
-        texlive-latex-extra \
- && sed -i 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy domain="coder" rights="read|write" pattern="PDF" \/>/g' /etc/ImageMagick-6/policy.xml \
  && apt-get clean \
- && rm -rf /var/lib/apt/lists/* \
- && chmod +x /usr/bin/dumb-init
-
-ENTRYPOINT ["/usr/bin/dumb-init", "--"]
+ && rm -rf /var/lib/apt/lists/*
 
 RUN useradd --create-home --home-dir /KaTeX katex \
  && mkdir -p /KaTeX/dockers/texcmp /KaTeX/test/screenshotter
 
 ADD package.json /KaTeX/dockers/texcmp/package.json
 
-RUN ( cd /KaTeX/dockers/texcmp; npm install; ) \
- && ( cd /KaTeX/test/screenshotter; npm install js-yaml; ) \
+RUN ( cd /KaTeX/dockers/texcmp && npm install ) \
+ && ( cd /KaTeX/test/screenshotter && npm install js-yaml@4 ) \
  && chown -R katex:katex /KaTeX
 
 USER katex

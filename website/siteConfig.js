@@ -16,6 +16,16 @@ const users = [
         infoLink: 'https://www.khanacademy.org/',
     },
     {
+        caption: 'ArabyBot',
+        image: 'https://arabybot.com/assets/img/app/app-icon-512.png',
+        infoLink: 'https://arabybot.com/tools/math-equation-to-image',
+    },
+    {
+        caption: 'AxiomStory',
+        image: 'https://axiomstory.com/icon-512.png',
+        infoLink: 'https://axiomstory.com/',
+    },
+    {
         caption: 'BearBei 貝貝',
         image: 'https://bearbei.com/pic/3D/%E8%B2%9D%E8%B2%9D.png',
         infoLink: 'https://bearbei.com',
@@ -29,6 +39,11 @@ const users = [
         caption: 'CoCalc',
         image: '/img/cocalc_logo.svg',
         infoLink: 'https://cocalc.com/',
+    },
+    {
+        caption: 'Coddy',
+        image: 'https://coddy.tech/apple-touch-icon.png',
+        infoLink: 'https://coddy.tech/math',
     },
     {
         caption: 'Doctave',
@@ -54,6 +69,11 @@ const users = [
         caption: 'Expii',
         image: '/img/expii_logo.png',
         infoLink: 'https://www.expii.com/',
+    },
+    {
+        caption: 'Fanout',
+        image: 'https://fanout.sh/apple-touch-icon.png',
+        infoLink: 'https://fanout.sh/math-decoder',
     },
     {
         caption: 'GitLab',
@@ -89,6 +109,36 @@ const users = [
         caption: 'Interactive Mathematics',
         image: 'https://www.intmath.com/intmath-logo.svg',
         infoLink: 'https://www.intmath.com/',
+    },
+    {
+        caption: 'Knovum',
+        image: 'https://raw.githubusercontent.com/madebyzan/knovum/main/src-tauri/icons/128x128@2x.png',
+        infoLink: 'https://madebyzan.github.io/knovum/',
+    },
+    {
+        caption: 'Linear',
+        image: '/img/linear_logo.svg',
+        infoLink: 'https://linear.app/',
+    },
+    {
+        caption: 'Liubai',
+        image: 'https://raw.githubusercontent.com/echoVic/liubai/main/resources/icon.png',
+        infoLink: 'https://liubai.echovic.com/en/',
+    },
+    {
+        caption: 'Mark Pro Editor',
+        image: 'https://markproeditor.com/apple-touch-icon.png',
+        infoLink: 'https://markproeditor.com/',
+    },
+    {
+        caption: 'Markdown to PDF',
+        image: 'https://markdowntopdf.app/icon-512.png',
+        infoLink: 'https://markdowntopdf.app/',
+    },
+    {
+        caption: 'markdownview',
+        image: 'https://markdownview.net/apple-touch-icon.png',
+        infoLink: 'https://markdownview.net/',
     },
     {
         caption: 'Marker',
@@ -141,6 +191,11 @@ const users = [
         infoLink: 'https://rocket.chat/',
     },
     {
+        caption: 'Skim',
+        image: 'https://skim.md/assets/icon-512.png',
+        infoLink: 'https://skim.md/',
+    },
+    {
         caption: 'Slab',
         image: '/img/slab-logo.png',
         infoLink: 'https://slab.com/',
@@ -181,6 +236,11 @@ const users = [
         infoLink: 'https://techambition.com',
     },
     {
+        caption: 'TeXglass',
+        image: 'https://klepo0.github.io/TeXglass/icons/icon-512.png',
+        infoLink: 'https://klepo0.github.io/TeXglass/',
+    },
+    {
         caption: 'TiddlyWiki',
         image: '/img/tiddlywiki_logo.svg',
         infoLink: 'https://tiddlywiki.com/',
@@ -194,6 +254,11 @@ const users = [
         caption: 'Vade Mecum Shelf',
         image: '/img/vade_mecum_shelf_logo.png',
         infoLink: 'https://github.com/tonton-pixel/vade-mecum-shelf/',
+    },
+    {
+        caption: 'Whiteboard',
+        image: 'https://whiteboard.marcopontili.com/apple-touch-icon.png',
+        infoLink: 'https://whiteboard.marcopontili.com/',
     },
     {
         caption: 'zzllrr Mather',

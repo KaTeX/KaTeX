@@ -1,6 +1,60 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.4](https://github.com/KaTeX/KaTeX/compare/v0.19.3...v0.19.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **mathml:** wrap lone text operators in mrow ([#4294](https://github.com/KaTeX/KaTeX/issues/4294)) ([4365d8e](https://github.com/KaTeX/KaTeX/commit/4365d8ec7dc5d78443b59d2d4fc1842a4a419948))
+
+## [0.19.3](https://github.com/KaTeX/KaTeX/compare/v0.19.2...v0.19.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* \includegraphics toMarkup() rendering path ([#4388](https://github.com/KaTeX/KaTeX/issues/4388)) ([7b0961a](https://github.com/KaTeX/KaTeX/commit/7b0961a31a678c11066799c8dff7934e38487cac))
+
+## [0.19.2](https://github.com/KaTeX/KaTeX/compare/v0.19.1...v0.19.2) (2026-12-25)
+
+
+### Performance Improvements
+
+* optimize macro argument expansion ([#4382](https://github.com/KaTeX/KaTeX/issues/4382)) ([bb82f41](https://github.com/KaTeX/KaTeX/commit/bb82f41772c925eb1906a2f7362bf21c08981e64))
+
+## [0.19.1](https://github.com/KaTeX/KaTeX/compare/v0.19.0...v0.19.1) (2026-10-23)
+
+
+### Bug Fixes
+
+* allow percent sign in raw argument type ([#4307](https://github.com/KaTeX/KaTeX/issues/4307)) ([6971e5c](https://github.com/KaTeX/KaTeX/commit/6971e5ccf27581e768e8353d94ccc7b6f6553d4a))
+
+# [0.19.0](https://github.com/KaTeX/KaTeX/compare/v0.18.11...v0.19.0) (2026-10-01)
+
+
+### Documentation
+
+* note strict changes shipped in 0.18.11 ([#4300](https://github.com/KaTeX/KaTeX/issues/4300)) ([cbb1fce](https://github.com/KaTeX/KaTeX/commit/cbb1fce7e8facb728e735cd9c231ed28cbfaa6fa))
+
+
+### BREAKING CHANGES
+
+* Missing character metrics now reported via strict with error code symbolNotInFont, changing warning formatting, calling any strict callbacks, and producing errors in strict: "error" mode. Also, strict callbacks returning undefined or null now warn instead of ignoring the issue (and no longer typecheck); return false or "ignore" to suppress warnings.
+
+## [0.18.11](https://github.com/KaTeX/KaTeX/compare/v0.18.10...v0.18.11) (2026-10-01)
+
+
+### Features
+
+* handle character metrics warnings via `strict` ([#4243](https://github.com/KaTeX/KaTeX/issues/4243)) ([4237070](https://github.com/KaTeX/KaTeX/commit/423707055a37803acafef4c1533832273192ea0e))
+
+## [0.18.10](https://github.com/KaTeX/KaTeX/compare/v0.18.9...v0.18.10) (2026-09-30)
+
+
+### Features
+
+* make KaTeX fallback to browsr math font before Times New Roman ([#4298](https://github.com/KaTeX/KaTeX/issues/4298)) ([a477b2e](https://github.com/KaTeX/KaTeX/commit/a477b2e1c30e38e1ada785d5766b1e57211b793e))
+
 ## [0.18.9](https://github.com/KaTeX/KaTeX/compare/v0.18.8...v0.18.9) (2026-09-23)
 
 

@@ -19,7 +19,7 @@ useful when adding new commands.
 #### Single symbols
 
 There are many individual symbols that KaTeX doesn't yet support. Read through
-the [symbols.js](src/symbols.js) file for more information on how to add a
+the [symbols.ts](src/symbols.ts) file for more information on how to add a
 symbol.
 
 To figure out the unicode symbol for the symbol you are trying to add, try using
@@ -39,21 +39,21 @@ If you do, check out [dockers/fonts](dockers/fonts) which generates fonts and me
 #### Adding new functions
 
 New functions should be added in [src/functions](src/functions) using
-`defineFunction` from [defineFunction.js](src/defineFunction.js).  Read the
+`defineFunction` from [defineFunction.ts](src/defineFunction.ts).  Read the
 comments in this file to get started.  Look at
-[phantom.js](src/functions/phantom.js) and
-[delimsizing.js](src/functions/delimsizing.js) as examples of how to use
-`defineFunction`.  Notice how delimsizing.js groups several related functions
+[phantom.ts](src/functions/phantom.ts) and
+[delimsizing.ts](src/functions/delimsizing.ts) as examples of how to use
+`defineFunction`.  Notice how delimsizing.ts groups several related functions
 together in a single call to `defineFunction`.
 
 The new method of defining functions combines methods that were previously
-spread out over three different files [functions.js](src/functions.js),
-[buildHTML.js](src/buildHTML.js), [buildMathML.js](src/buildMathML.js) into a
+spread out over three different files [functions.ts](src/functions.ts),
+[buildHTML.ts](src/buildHTML.ts), [buildMathML.ts](src/buildMathML.ts) into a
 single file.  The goal is to have all functions use this new system.
 
 #### Macros
 
-Macros should be added in [src/macros.js](src/macros.js) using `defineMacro`.
+Macros should be added in [src/macros.ts](src/macros.ts) using `defineMacro`.
 They are expanded in the "gullet" (`MacroExpander`).
 
 ## Testing
@@ -71,7 +71,7 @@ changes.
 The JavaScript parser and some of the HTML and MathML tree
 builders are tested with Jest. These tests can be run using node with
 `pnpm test:jest`.  If you need to debug the tests see
-[https://facebook.github.io/jest/docs/troubleshooting.html](https://facebook.github.io/jest/docs/troubleshooting.html)
+[https://jestjs.io/docs/troubleshooting](https://jestjs.io/docs/troubleshooting)
 
 The interactive editor can also be used for debugging tests in the browser by
 copy/pasting the test case to be debugged into the editor.  The permalink option
@@ -83,7 +83,7 @@ tests when you submit a pull request, in case you forget.
 
 If you make any changes to Parser.js, add Jest tests to ensure they work.
 
-Some tests verify the structure of the output tree using [snapshot testing](https://facebook.github.io/jest/docs/en/snapshot-testing.html).
+Some tests verify the structure of the output tree using [snapshot testing](https://jestjs.io/docs/snapshot-testing).
 Those snapshots can be updated by running `pnpm test:jest:update`.
 
 Also, test code coverage can be collected by `pnpm test:jest:coverage`.
