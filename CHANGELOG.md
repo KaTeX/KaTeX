@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.5](https://github.com/KaTeX/KaTeX/compare/v0.19.4...v0.19.5) (2026-12-29)
+
+
+### Features
+
+* **auto-render:** add ignoreElement callback to renderMathInElement ([#4291](https://github.com/KaTeX/KaTeX/issues/4291)) ([5bf79c6](https://github.com/KaTeX/KaTeX/commit/5bf79c61b9669dfb055cd9e75ea1c63edf576838))
+
 ## [0.19.4](https://github.com/KaTeX/KaTeX/compare/v0.19.3...v0.19.4) (2026-12-27)
 
 
