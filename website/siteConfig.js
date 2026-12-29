@@ -111,9 +111,19 @@ const users = [
         infoLink: 'https://madebyzan.github.io/knovum/',
     },
     {
+        caption: 'Linear',
+        image: '/img/linear_logo.svg',
+        infoLink: 'https://linear.app/',
+    },
+    {
         caption: 'Liubai',
         image: 'https://raw.githubusercontent.com/echoVic/liubai/main/resources/icon.png',
         infoLink: 'https://liubai.echovic.com/en/',
+    },
+    {
+        caption: 'Mark Pro Editor',
+        image: 'https://markproeditor.com/apple-touch-icon.png',
+        infoLink: 'https://markproeditor.com/',
     },
     {
         caption: 'Markdown to PDF',

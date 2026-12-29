@@ -1,6 +1,27 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.4](https://github.com/KaTeX/KaTeX/compare/v0.19.3...v0.19.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **mathml:** wrap lone text operators in mrow ([#4294](https://github.com/KaTeX/KaTeX/issues/4294)) ([4365d8e](https://github.com/KaTeX/KaTeX/commit/4365d8ec7dc5d78443b59d2d4fc1842a4a419948))
+
+## [0.19.3](https://github.com/KaTeX/KaTeX/compare/v0.19.2...v0.19.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* \includegraphics toMarkup() rendering path ([#4388](https://github.com/KaTeX/KaTeX/issues/4388)) ([7b0961a](https://github.com/KaTeX/KaTeX/commit/7b0961a31a678c11066799c8dff7934e38487cac))
+
+## [0.19.2](https://github.com/KaTeX/KaTeX/compare/v0.19.1...v0.19.2) (2026-12-25)
+
+
+### Performance Improvements
+
+* optimize macro argument expansion ([#4382](https://github.com/KaTeX/KaTeX/issues/4382)) ([bb82f41](https://github.com/KaTeX/KaTeX/commit/bb82f41772c925eb1906a2f7362bf21c08981e64))
+
 ## [0.19.1](https://github.com/KaTeX/KaTeX/compare/v0.19.0...v0.19.1) (2026-10-23)
 
 

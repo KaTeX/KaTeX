@@ -1,3 +1,4 @@
+import katex from "../katex";
 import {strictSettings} from "./helpers";
 
 describe("Parser:", function() {
@@ -351,5 +352,23 @@ describe("Unicode accents", function() {
     it("should return error for invalid combining characters", function() {
         expect("A\u0328").toFailWithParseError(
             "Unknown accent ' ̨' at position 1: Ą̲̲");
+    });
+});
+
+describe("Macro expansion of long arguments", function() {
+    it("should not overflow the stack when substituting a long argument", function() {
+        // \pass pastes the argument into its body and pushes it back on the
+        // stack; \gobble drops it, so nothing long is rendered.
+        const arg = "x".repeat(200000);
+        expect(() => katex.renderToString(
+            `\\def\\gobble#1{}\\def\\pass#1{\\gobble{#1}}\\pass{${arg}}`,
+            {})).not.toThrow();
+    });
+    it("should reject a missing argument before expanding the macro body", function() {
+        const macros: Record<string, string> = {};
+        expect(() => katex.renderToString(
+            "\\def\\foo#1{\\gdef\\saved{y}#2}\\foo{x}",
+            {macros})).toThrow("Not a valid argument number");
+        expect(macros).not.toHaveProperty("\\saved");
     });
 });
