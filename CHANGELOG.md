@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.4](https://github.com/KaTeX/KaTeX/compare/v0.19.3...v0.19.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **mathml:** wrap lone text operators in mrow ([#4294](https://github.com/KaTeX/KaTeX/issues/4294)) ([4365d8e](https://github.com/KaTeX/KaTeX/commit/4365d8ec7dc5d78443b59d2d4fc1842a4a419948))
+
 ## [0.19.3](https://github.com/KaTeX/KaTeX/compare/v0.19.2...v0.19.3) (2026-12-26)
 
 
