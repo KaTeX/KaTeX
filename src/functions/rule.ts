@@ -63,10 +63,8 @@ defineFunction({
         rule.setAttribute("height", makeEm(height));
 
         const wrapper = new MathNode("mpadded", [rule]);
-        if (shift >= 0) {
-            wrapper.setAttribute("height", makeEm(shift));
-        } else {
-            wrapper.setAttribute("height", makeEm(shift));
+        wrapper.setAttribute("height", makeEm(Math.max(0, height + shift)));
+        if (shift < 0) {
             wrapper.setAttribute("depth", makeEm(-shift));
         }
         wrapper.setAttribute("voffset", makeEm(shift));
