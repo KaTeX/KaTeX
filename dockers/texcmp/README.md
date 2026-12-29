@@ -16,12 +16,12 @@ want to make sure that you create reproducible results, simply run
 from the root of your KaTeX directory tree.
 This will build a suitable docker image unless such an image already
 exists.  It will then use a container based on that image to generate
-all the images described below.
+all the images described below.  The first run downloads a full TeX Live
+image of about 3 GB, so it will take a while.
 
-Note that the files and directories created in the source tree from
-within the docker will be owned by root, so you might have trouble
-deleting them later on.  Be sure you can obtain superuser permissions
-on your computer or know someone who can, just to be safe.
+**Note:** Without arguments, all test cases are processed at once, which
+can take a lot of memory and may crash the container.  It's better to pass
+only the test cases you need.
 
 ### Native environment
 
@@ -29,13 +29,14 @@ If you want to avoid the overhead of creating a docker container, or
 the even larger overhead of setting up docker and creating the initial
 image, then you may instead execute the commands
 
-    cd dockers/texcmp
     pnpm install
+    cd dockers/texcmp
+    pnpm install --ignore-workspace
     node texcmp.js
 
 from the root of your KaTeX directory tree.  Required tools include the
-`pdflatex` tool of a standard TeX distribution as well as the
-`convert` tool from ImageMagick.
+`pdflatex` tool of a standard TeX distribution, the `convert` tool from
+ImageMagick, and Ghostscript, which ImageMagick uses to read PDF files.
 
 Note that this approach will use `/tmp/texcmp` as a temporary directory.
 The use of a single directory name here can lead to conflicts if

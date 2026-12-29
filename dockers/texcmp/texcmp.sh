@@ -1,12 +1,12 @@
 #!/bin/bash
 
 set -x
-imgname=katex/texcmp
-tag=1.3
-imgid=$(docker images | awk "/${imgname//\//\\/} *${tag//./\\.}/{print \$3}")
+set -o pipefail
+# Bump the tag whenever the Dockerfile changes, so that the image gets rebuilt
+image=katex/texcmp:1.4
 cd "$(dirname "$0")" || exit $?
-if [[ -z ${imgid} ]]; then
-    docker build -t "${imgname}:${tag}" . || exit $?
+if ! docker image inspect "${image}" >/dev/null 2>&1; then
+    docker build -t "${image}" . || exit $?
 fi
 
 cd ../..
@@ -18,17 +18,19 @@ cleanup() {
         && docker rm "${container}" >/dev/null
     container=
 }
-container=$(docker create -t -u 0:0 \
+container=$(docker create --init -t -u 0:0 \
     -w /KaTeX/dockers/texcmp \
-    "${imgname}:${tag}" \
-    nodejs texcmp.js "$@")
+    "${image}" \
+    nodejs texcmp.js "$@") || exit $?
 trap cleanup EXIT
 COPYFILE_DISABLE=1 tar c --no-xattrs dockers/texcmp/{texcmp.js,package.json} \
     test/screenshotter/{ss_data.{js,yaml},images/*-firefox.png,test.tex} \
-    | docker cp - "${container}:/KaTeX"
+    | docker cp - "${container}:/KaTeX" || exit $?
 docker start -a "${container}"
+status=$?
 docker cp "${container}:/KaTeX/test/screenshotter/tex" test/screenshotter \
     || exit $?
 docker cp "${container}:/KaTeX/test/screenshotter/diff" test/screenshotter \
     || exit $?
 cleanup
+exit ${status}
