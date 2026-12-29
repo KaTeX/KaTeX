@@ -78,10 +78,16 @@ export const htmlBuilder: HtmlBuilderSupSub<"operatorname"> = (grp, options) => 
 const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
     // The steps taken here are similar to the html version.
     // Bare operators are ordinary characters, without space around them.
-    const body = group.body.map((child): AnyParseNode =>
-        child.type === "atom"
-            ? {type: "textord", mode: child.mode, text: child.text}
-            : child);
+    const body = group.body.map((child): AnyParseNode => {
+        if (child.type !== "atom") {
+            return child;
+        } else if (child.text === "\\ldotp") {
+            // As a textord, this would become a decimal point. {\ldotp} stays
+            // an operator, also without space.
+            return {type: "ordgroup", mode: child.mode, body: [child]};
+        }
+        return {type: "textord", mode: child.mode, text: child.text};
+    });
     const expression = mml.buildExpression(body, options.withFont("mathrm"));
 
     // Is expression a string or has it something like a fraction?

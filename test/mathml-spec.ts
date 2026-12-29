@@ -107,6 +107,14 @@ describe("A MathML builder", function() {
             "<msup><mn>7</mn><mn>2</mn></msup>");
     });
 
+    it("should not treat \\ldotp as a decimal point in \\operatorname", () => {
+        expect(getMathML("\\operatorname{F1\\ldotp 2^3}")).toContain(
+            '<mn>1</mn><mo separator="true" lspace="0em" rspace="0em">.</mo>' +
+            "<msup><mn>2</mn><mn>3</mn></msup>");
+        expect(getMathML("\\operatorname{F1.2^3}")).toContain(
+            "<msup><mn>1.2</mn><mn>3</mn></msup>");
+    });
+
     it("should keep the space of \\mathbin and \\mathrel in \\operatorname", () => {
         expect(getMathML("\\operatorname{GL_2\\mathbin{+}R}")).toContain(
             '<mo lspace="0.22em" rspace="0.22em">+</mo>');
