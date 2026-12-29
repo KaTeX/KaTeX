@@ -92,6 +92,20 @@ describe("A MathML builder", function() {
         expect(getMathML("\\colorbox{red}{b}")).toMatchSnapshot();
     });
 
+    it('should put outer array lines on the correct sides', () => {
+        expect(getMathML("\\begin{array}{|c} a \\end{array}"))
+            .toContain('notation="left"');
+        expect(getMathML("\\begin{array}{c|} a \\end{array}"))
+            .toContain('notation="right"');
+        expect(getMathML("\\begin{array}{c} \\hline a \\end{array}"))
+            .toContain('notation="top"');
+        expect(getMathML("\\begin{array}{c} a \\\\ \\hline \\end{array}"))
+            .toContain('notation="bottom"');
+        expect(getMathML(
+            "\\begin{array}{|c|} \\hline a \\\\ \\hline \\end{array}"))
+            .toContain('notation="left right top bottom"');
+    });
+
     it('should build the CD environment properly', () => {
         const displaySettings = new Settings({displayMode: true, strict: false});
         const mathml = getMathML("\\begin{CD} A @>a>> B\\\\ @VVbV @VVcV\\\\" +
