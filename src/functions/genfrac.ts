@@ -5,11 +5,11 @@ import {MathNode, TextNode} from "../mathMLTree";
 import ParseError from "../ParseError";
 import type {ParseNode} from "../types/nodes";
 import Style from "../Style";
-import {assertNodeType} from "../parseNode";
+import {assertCharacterGroup, assertNodeType} from "../parseNode";
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
 import {calculateSize, makeEm} from "../units";
-import type {StyleStr} from "../types";
+import type {MathStyle} from "../types";
 import type {HtmlBuilder, MathMLBuilder} from "../defineFunction";
 
 const htmlBuilder: HtmlBuilder<"genfrac"> = (group, options) => {
@@ -215,7 +215,7 @@ const mathmlBuilder: MathMLBuilder<"genfrac"> = (group, options) => {
 
 const wrapWithStyle = (
     frac: ParseNode<"genfrac">,
-    style?: StyleStr | null,
+    style: MathStyle | null,
 ): ParseNode<"genfrac"> => {
     if (!style) {
         return frac;
@@ -282,11 +282,11 @@ defineFunction({
         }
 
         const continued = funcName === "\\cfrac";
-        let style = null;
+        let style: MathStyle | null = null;
         if (continued || funcName.startsWith("\\d")) {
-            style = "display" as StyleStr;
+            style = "display";
         } else if (funcName.startsWith("\\t")) {
-            style = "text" as StyleStr;
+            style = "text";
         }
 
         return wrapWithStyle({
@@ -345,7 +345,12 @@ defineFunction({
     },
 });
 
-const stylArray: StyleStr[] = ["display", "text", "script", "scriptscript"];
+const stylesByCode: readonly [
+    "display",
+    "text",
+    "script",
+    "scriptscript",
+] = ["display", "text", "script", "scriptscript"];
 
 const delimFromValue = function(delimString: string): string | null {
     let delim = null;
@@ -389,20 +394,16 @@ defineFunction({
         }
 
         // Find out if we want displaystyle, textstyle, etc.
-        let size = null;
-        const styl = args[3];
-        if (styl.type === "ordgroup") {
-            if (styl.body.length > 0) {
-                const textOrd = styl.body[0];
-                if (textOrd.type !== "textord") {
-                    throw new ParseError("Invalid style for \\genfrac", styl);
-                }
-                size = stylArray[Number(textOrd.text)] as StyleStr;
+        const errorMessage = "Invalid style for \\genfrac";
+        const styleArg = assertNodeType(args[3], "ordgroup");
+        const styleText = assertCharacterGroup(styleArg, errorMessage, true).trim();
+        let style: MathStyle | null = null;
+
+        if (styleArg.body.length > 0) {
+            if (!/^[0-3]$/.test(styleText)) {
+                throw new ParseError(errorMessage, styleArg);
             }
-        } else if (styl.type === "textord") {
-            size = stylArray[Number(styl.text)] as StyleStr;
-        } else {
-            throw new ParseError("Invalid style for \\genfrac", styl);
+            style = stylesByCode[Number(styleText)];
         }
 
         return wrapWithStyle({
@@ -415,7 +416,7 @@ defineFunction({
             barSize,
             leftDelim,
             rightDelim,
-        }, size);
+        }, style);
     },
 });
 

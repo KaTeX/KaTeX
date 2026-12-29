@@ -1,5 +1,5 @@
 import type SourceLocation from "../SourceLocation";
-import type {DelimiterSize, MathClass, Measurement, Mode, Side, StyleStr} from "./index";
+import type {DelimiterSize, MathClass, Measurement, Mode, Side, MathStyle} from "./index";
 import type {AlignSpec, ColSeparationType} from "../environments/array";
 import type {Atom} from "../atoms";
 import type {MathFont} from "./fonts";
@@ -160,7 +160,7 @@ type SizeNode = BaseNode & {
 
 type StylingNode = BaseNode & {
     type: "styling";
-    style: StyleStr;
+    style: MathStyle;
     resetFont?: boolean;
     body: AnyParseNode[];
 }
