@@ -327,6 +327,15 @@ describe("renderA11yString", () => {
             );
         });
 
+        test("\\overset and \\stackrel are not read as powers", () => {
+            expect(renderA11yString("\\overset{2}{x}")).toMatchInlineSnapshot(
+                `"x, start superscript, 2, end superscript"`,
+            );
+            expect(renderA11yString("\\stackrel{2}{=}")).toMatchInlineSnapshot(
+                `"equals, start superscript, 2, end superscript"`,
+            );
+        });
+
         test("\\underset", () => {
             const result = renderA11yString("\\underset{a}{b}");
             expect(result).toMatchInlineSnapshot(
