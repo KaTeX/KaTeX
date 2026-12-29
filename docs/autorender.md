@@ -115,22 +115,22 @@ in addition to six auto-render-specific keys:
   ]
   ```
 
-- `ignoredTags`: DOM node types to skip, along with their subtrees, when
-  recursing. The default value is
+- `ignoredTags`: An array of lowercase tag names. Elements with
+  any of these tags are skipped along with their subtrees. The default value is
   `["script", "noscript", "style", "textarea", "pre", "code", "option"]`.
 
-- `ignoredClasses`: DOM node class names to skip, along with their subtrees.
-  Unset by default.
+- `ignoredClasses`: An array of case-sensitive class names. Elements with
+  any of these classes are skipped along with their subtrees. Unset by default.
+
+- `ignoreElement`: A callback function, `(elem: Element) => boolean`, that
+  specifies whether to skip an element and its subtree. Called on the root
+  element and every descendant not otherwise ignored.
 
 - `errorCallback`: A callback method returning a message and an error stack
   in case of an critical error during rendering. The default uses `console.error`.
 
 - `preProcess`: A callback function, `(math: string) => string`, used to process
   math expressions before rendering.
-
-- `ignoreElement`: A callback function, `(elem: Element) => boolean`, called
-  for each element including the root. Return `true` to skip it and its
-  subtree.
 
 The `displayMode` property of the options object is ignored, and is
 instead taken from the `display` key of the corresponding entry in the

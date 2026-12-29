@@ -12,8 +12,11 @@ interface RenderMathInElementOptions {
     errorCallback?: (msg: string, err: Error) => void;
     displayMode?: boolean;
     macros?: Record<string, string>;
-    // Called for each element, including the root. Takes `Element`, not
-    // `HTMLElement`, for SVG/MathML. `true` skips the subtree.
+    /**
+     * Specifies whether to skip an element and its subtree. Called on the
+     * root element and every descendant not otherwise ignored, including
+     * SVG and MathML elements.
+     */
     ignoreElement?: (elem: Element) => boolean;
 }
 
