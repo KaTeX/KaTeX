@@ -7,17 +7,30 @@ import type {DelimiterSpec} from "./splitAtDelimiters";
 interface RenderMathInElementOptions {
     delimiters?: DelimiterSpec[];
     preProcess?: (math: string) => string;
+    /**
+     * Lowercase tag names. Elements with any of these tags are skipped
+     * along with their subtrees.
+     *
+     * @default
+     * ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+     */
     ignoredTags?: string[];
+    /**
+     * Case-sensitive class names. Elements with any of these classes are
+     * skipped along with their subtrees.
+     *
+     * @default []
+     */
     ignoredClasses?: string[];
-    errorCallback?: (msg: string, err: Error) => void;
-    displayMode?: boolean;
-    macros?: Record<string, string>;
     /**
      * Specifies whether to skip an element and its subtree. Called on the
      * root element and every descendant not otherwise ignored, including
      * SVG and MathML elements.
      */
     ignoreElement?: (elem: Element) => boolean;
+    errorCallback?: (msg: string, err: Error) => void;
+    displayMode?: boolean;
+    macros?: Record<string, string>;
 }
 
 interface RenderMathInElementOptionsCopy {
@@ -25,10 +38,10 @@ interface RenderMathInElementOptionsCopy {
     preProcess?: (math: string) => string;
     ignoredTags: Set<string>;
     ignoredClasses: string[];
+    ignoreElement?: (elem: Element) => boolean;
     errorCallback: (msg: string, err: Error) => void;
     displayMode?: boolean;
     macros?: Record<string, string>;
-    ignoreElement?: (elem: Element) => boolean;
 }
 
 /* Note: optionsCopy is mutated by this method. If it is ever exposed in the
@@ -120,12 +133,12 @@ const renderElem = function(
         } else if (childNode.nodeType === 1) {
             // Element node
             const className = ' ' + (childNode as HTMLElement).className + ' ';
-            const isAllowed = !optionsCopy.ignoredTags.has(
+            const shouldRender = !optionsCopy.ignoredTags.has(
                 childNode.nodeName.toLowerCase()) &&
                   optionsCopy.ignoredClasses.every(
                       (x: string) => !className.includes(' ' + x + ' '));
 
-            if (isAllowed) {
+            if (shouldRender) {
                 renderElem(childNode as HTMLElement, optionsCopy);
             }
         }
