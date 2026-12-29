@@ -83,6 +83,19 @@ describe("A MathML builder", function() {
         expect(mathml).not.toContain("<mo><mpadded");
     });
 
+    it('should stack MathML arguments without extra token wrappers', () => {
+        expect(getMathML("\\underset ab")).toContain(
+            "<mrow><munder><mi>b</mi><mi>a</mi></munder></mrow>");
+        expect(getMathML("\\underset{!}{=}")).toContain(
+            "<mrow><munder><mo>=</mo><mo");
+        expect(getMathML("\\overset{a}{bc}")).toContain(
+            "<mover><mrow><mi>b</mi><mi>c</mi></mrow><mi>a</mi></mover>");
+        expect(getMathML("\\underset{x}{\\sin}")).toContain(
+            "</mo></mrow><mi>x</mi></munder>");
+        expect(getMathML("\\stackrel{a}{=}")).toContain(
+            "<mrow><mover><mo>=</mo><mi>a</mi></mover></mrow>");
+    });
+
     it('should size delimiters correctly', () => {
         expect(getMathML("(M) \\big(M\\big) \\Big(M\\Big) \\bigg(M\\bigg)" +
         " \\Bigg(M\\Bigg)")).toMatchSnapshot();
