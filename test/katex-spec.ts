@@ -2574,6 +2574,22 @@ describe("A markup generator", function() {
         expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
     });
 
+    it("skips an invisible trailing group when finding the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{f{\char"200B}}'`, {output: "html", strict: "ignore"});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("skips empty color and group wrappers when finding the last glyph", function() {
+        const colored = katex.renderToString(
+            String.raw`\mathit{f\textcolor{red}{}}'`, {output: "html"});
+        expect(colored).toContain("margin-left:0.2119em;margin-right:0.05em;");
+
+        const grouped = katex.renderToString(
+            String.raw`\mathit{f\begingroup\endgroup}'`, {output: "html"});
+        expect(grouped).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
     it("does not skip an empty group after the last glyph", function() {
         const markup = katex.renderToString(
             String.raw`\mathit{\mathop{f}{}}'`, {output: "html"});

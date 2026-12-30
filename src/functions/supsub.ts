@@ -66,8 +66,16 @@ const isInvisibleGlyph = function(node: AnyParseNode | null | undefined): boolea
     if (!node) {
         return false;
     }
-    return (node.type === "mathord" || node.type === "textord" || node.type === "atom") &&
-        (node.text === "" || node.text === "\u200b");
+    if (node.type === "mathord" || node.type === "textord" || node.type === "atom") {
+        return node.text === "" || node.text === "\u200b";
+    }
+    if (node.type === "ordgroup" || node.type === "color") {
+        return node.body.every(isInvisibleGlyph);
+    }
+    if (node.type === "font") {
+        return isInvisibleGlyph(node.body);
+    }
+    return false;
 };
 
 const getLastNonInvisibleItem = function(body: AnyParseNode[]): AnyParseNode | null {
@@ -102,22 +110,41 @@ const endsWithSimpleGlyph = function(node: AnyParseNode | null | undefined): boo
         node.type === "atom";
 };
 
+type LastContent =
+    | {type: "symbol"; symbol: SymbolNode}
+    | {type: "blocker"};
+
 /**
- * Find the last visible symbol in a built group.
+ * Find the rightmost visible symbol, or report a node that comes after it.
  */
-const getLastSymbol = function(node: HtmlDomNode): SymbolNode | null {
+const getLastContent = function(node: HtmlDomNode): LastContent | null {
     if (node instanceof SymbolNode) {
-        return node.text && node.text !== "\u200b" ? node : null;
+        return node.text && node.text !== "\u200b"
+            ? {type: "symbol", symbol: node}
+            : null;
     }
-    if (node instanceof Span || node instanceof DocumentFragment) {
+    if (node instanceof Span) {
+        if (node.hasClass("mspace")) {
+            return {type: "blocker"};
+        }
         for (let i = node.children.length - 1; i >= 0; i--) {
-            const symbol = getLastSymbol(node.children[i]);
-            if (symbol) {
-                return symbol;
+            const content = getLastContent(node.children[i]);
+            if (content) {
+                return content;
             }
         }
+        return null;
     }
-    return null;
+    if (node instanceof DocumentFragment) {
+        for (let i = node.children.length - 1; i >= 0; i--) {
+            const content = getLastContent(node.children[i]);
+            if (content) {
+                return content;
+            }
+        }
+        return null;
+    }
+    return {type: "blocker"};
 };
 
 /**
@@ -212,8 +239,11 @@ defineFunctionBuilders({
 
         let supMarginLeft = null;
         if (supm && valueBase && endsWithSimpleGlyph(valueBase)) {
-            supMarginLeft = getMathitItalicCorrection(
-                getLastSymbol(base), options);
+            const lastContent = getLastContent(base);
+            if (lastContent && lastContent.type === "symbol") {
+                supMarginLeft = getMathitItalicCorrection(
+                    lastContent.symbol, options);
+            }
         }
 
         let supsub;
