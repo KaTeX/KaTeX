@@ -85,24 +85,46 @@ const endsWithSimpleGlyph = function(
             htmlBuilderDelegate(node, options)) {
             return false;
         }
-        return endsWithSimpleGlyph(node.sub ?? node.sup, options);
+        return endsWithSimpleGlyph(
+            node.sub ?? node.sup,
+            node.sub
+                ? options.havingStyle(options.style.sub())
+                : options.havingStyle(options.style.sup()),
+        );
     }
-    return node.type === "mathord" || node.type === "textord" ||
-        node.type === "atom";
+    if (node.type === "mathord" || node.type === "textord" ||
+        node.type === "atom") {
+        return node.text !== "" && node.text !== "\u200b";
+    }
+    return false;
 };
 
 /**
- * Find the last visible symbol in a built group.
+ * Find the last visible symbol in a built group and the negative margin-left along its path.
  */
-const getLastSymbol = function(node: HtmlDomNode): SymbolNode | null {
+const getLastSymbol = function(
+    node: HtmlDomNode,
+    shiftedLeft = 0,
+): {symbol: SymbolNode; shiftedLeft: number} | null {
     if (node instanceof SymbolNode) {
-        return node.text && node.text !== "\u200b" ? node : null;
+        if (!node.text || node.text === "\u200b") {
+            return null;
+        }
+        const marginLeft = node.style.marginLeft;
+        const shift = marginLeft ? parseFloat(marginLeft) : 0;
+        return {
+            symbol: node,
+            shiftedLeft: shiftedLeft + (shift < 0 ? -shift : 0),
+        };
     }
     if (node instanceof Span || node instanceof DocumentFragment) {
+        const marginLeft = node instanceof Span ? node.style.marginLeft : undefined;
+        const shift = marginLeft ? parseFloat(marginLeft) : 0;
+        const nextShiftedLeft = shiftedLeft + (shift < 0 ? -shift : 0);
         for (let i = node.children.length - 1; i >= 0; i--) {
-            const symbol = getLastSymbol(node.children[i]);
-            if (symbol) {
-                return symbol;
+            const lastSymbol = getLastSymbol(node.children[i], nextShiftedLeft);
+            if (lastSymbol) {
+                return lastSymbol;
             }
         }
     }
@@ -201,8 +223,15 @@ defineFunctionBuilders({
 
         let supMarginLeft = null;
         if (supm && valueBase && endsWithSimpleGlyph(valueBase, options)) {
-            supMarginLeft = getMathitItalicCorrection(
-                getLastSymbol(base), options);
+            const lastSymbol = getLastSymbol(base);
+            if (lastSymbol) {
+                const scale = lastSymbol.symbol.maxFontSize / options.sizeMultiplier;
+                // a subscript shifted left by the base's italic correction can end inside the base glyph
+                if (lastSymbol.shiftedLeft < lastSymbol.symbol.width * scale) {
+                    supMarginLeft = getMathitItalicCorrection(
+                        lastSymbol.symbol, options);
+                }
+            }
         }
 
         let supsub;

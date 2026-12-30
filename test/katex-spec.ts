@@ -2628,6 +2628,39 @@ describe("A markup generator", function() {
         expect(markup).toContain("margin-left:0.1484em;margin-right:0.05em;");
     });
 
+    it("does not use a subscript's italic correction when its glyph is inset in display math", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathrm{\int}_f}'`,
+            {output: "html", displayMode: true});
+        expect(markup).not.toContain("margin-left:0.1484em;");
+    });
+
+    it("uses a subscript's italic correction when its glyph extends beyond the base", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathrm{\int}_f}'`, {output: "html"});
+        expect(markup).toContain("margin-left:0.1484em;margin-right:0.05em;");
+    });
+
+    it("ignores an invisible script when finding the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{{A_{AAAA}^{f}}_{\char"200B}}'`,
+            {output: "html", strict: "ignore"});
+        expect(markup).not.toContain("margin-left:0.1484em;");
+    });
+
+    it("uses the script style for nested scripts in display math", function() {
+        const displayMarkup = katex.renderToString(
+            String.raw`\mathit{f^{\sum^2}}'`,
+            {output: "html", displayMode: true});
+        expect(displayMarkup).toContain(
+            "margin-left:0.0678em;margin-right:0.05em;");
+
+        const textMarkup = katex.renderToString(
+            String.raw`\mathit{f^{\sum^2}}'`, {output: "html"});
+        expect(textMarkup).toContain(
+            "margin-left:0.0678em;margin-right:0.05em;");
+    });
+
     it("generates both MathML and HTML", function() {
         const markup = katex.renderToString("a");
 
