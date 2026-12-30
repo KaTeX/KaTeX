@@ -2590,6 +2590,49 @@ describe("A markup generator", function() {
         expect(markup).not.toContain("margin-left:0.1076em");
     });
 
+    it("applies the italic correction through color and group wrappers", function() {
+        const colored = katex.renderToString(
+            String.raw`\mathit{\textcolor{red}{f}}'`, {output: "html"});
+        expect(colored).toContain(
+            "margin-left:0.2119em;margin-right:0.05em;");
+
+        const grouped = katex.renderToString(
+            String.raw`{\mathit{f}}'`, {output: "html"});
+        expect(grouped).toContain(
+            "margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("applies the italic correction of fallback glyphs in \\mathit", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\partial^2}`, {output: "html"});
+        expect(markup).toContain(
+            "margin-left:0.0556em;margin-right:0.05em;");
+    });
+
+    it("uses the widest script row for a \\mathit group", function() {
+        const bothScripts = katex.renderToString(
+            String.raw`\mathit{f^2_{222}}'`, {output: "html"});
+        expect(bothScripts).toContain(
+            "margin-left:0.0949em;margin-right:0.05em;");
+
+        const subscriptWider = katex.renderToString(
+            String.raw`\mathit{f^x_{jk}}'`, {output: "html"});
+        expect(subscriptWider).toContain(
+            "margin-left:0.0753em;margin-right:0.05em;");
+
+        const superscriptWider = katex.renderToString(
+            String.raw`\mathit{f_{j}^{kx}}'`, {output: "html"});
+        expect(superscriptWider).toContain(
+            "margin-left:0.0843em;margin-right:0.05em;");
+    });
+
+    it("applies the italic correction to side superscripts of \\mathop", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{f}\nolimits^2}`, {output: "html"});
+        expect(markup).toContain(
+            "margin-left:0.2119em;margin-right:0.05em;");
+    });
+
     it("generates both MathML and HTML", function() {
         const markup = katex.renderToString("a");
 
