@@ -201,17 +201,24 @@ async function streamJsonLines(
 
     const dest = outputStats();
     const fifo = dest?.isFIFO();
-    // Check before opening either FIFO so both opens can proceed concurrently.
-    // A client may wait for the response pipe before sending its first request.
+    let waitForRead = true;
     if (fifo) {
+        let src: fs.BigIntStats | undefined;
         if (options.input) {
-            checkDistinctFiles(fs.statSync(options.input, {bigint: true}), dest);
+            src = fs.statSync(options.input, {bigint: true});
         } else if ("fd" in stdin && typeof stdin.fd === "number") {
-            checkDistinctFiles(fs.fstatSync(stdin.fd, {bigint: true}), dest);
+            src = fs.fstatSync(stdin.fd, {bigint: true});
+        }
+        if (src) {
+            checkDistinctFiles(src, dest);
+            // Pipe clients may wait for the response FIFO before writing.
+            // For files, catch read errors first: a blocked FIFO open cannot
+            // be cancelled by destroying the stream.
+            waitForRead = src.isFile() || src.isDirectory();
         }
     }
     const input = options.input ? fs.createReadStream(options.input) : stdin;
-    if (options.output && !fifo && input instanceof fs.ReadStream) {
+    if (options.output && waitForRead && input instanceof fs.ReadStream) {
         // Wait for the first read (or EOF) before truncating the destination.
         // Check the open descriptor so this also covers redirected stdin.
         try {

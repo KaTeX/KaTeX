@@ -1,5 +1,6 @@
-const {execFileSync} = require('child_process');
+const {execFileSync, spawnSync} = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const {pathToFileURL} = require('url');
 
@@ -67,6 +68,26 @@ const response = execFileSync(process.execPath, [cli, '--jsonl'], {
 });
 if (JSON.parse(response).output !== katex.renderToString('x')) {
     throw new Error('Unexpected output from the KaTeX CLI.');
+}
+
+// A blocked FIFO open can keep Node alive even after parseAsync rejects.
+if (process.platform !== 'win32') {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'katex-cli-'));
+    try {
+        const fifo = path.join(dir, 'output');
+        execFileSync('mkfifo', [fifo]);
+        const result = spawnSync(process.execPath,
+            [cli, '--jsonl', '-i', dir, '-o', fifo],
+            {timeout: 5000, encoding: 'utf8'});
+        if (result.error) {
+            throw result.error;
+        }
+        if (result.status !== 1 || !result.stderr.includes('EISDIR')) {
+            throw new Error('Expected the CLI to reject directory input.');
+        }
+    } finally {
+        fs.rmSync(dir, {recursive: true});
+    }
 }
 
 (async() => {
