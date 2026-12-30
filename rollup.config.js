@@ -8,7 +8,7 @@ const {targets} = require('./webpack.common');
 
 process.env.NODE_ENV = 'esm';
 
-export default targets
+const modules = targets
 .filter(({entry}) => entry.endsWith('js') || entry.endsWith('ts'))
 .map(({name, entry}) => {
     const input = entry.replace('.webpack', '');
@@ -39,3 +39,25 @@ export default targets
         external: 'katex',
     };
 });
+
+// The Node CLI loads the adjacent CommonJS renderer at runtime.
+const cli = {
+    input: 'cli.ts',
+    output: {
+        file: 'dist/cli.js',
+        format: 'cjs',
+        banner: '#!/usr/bin/env node',
+    },
+    external: id => id.startsWith('node:') || id === 'commander',
+    plugins: [
+        typescript({compilerOptions: {noEmit: false, outDir: 'dist'}}),
+        {
+            name: 'executable',
+            writeBundle({file}) {
+                fs.chmodSync(file, 0o755);
+            },
+        },
+    ],
+};
+
+export default [...modules, cli];

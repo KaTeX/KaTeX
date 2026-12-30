@@ -1,26 +1,52 @@
-#!/usr/bin/env node
 // Simple CLI for KaTeX.
-// Reads TeX from stdin, outputs HTML to stdout.
-// To run this from the repository, you must first build KaTeX by running
-// `pnpm install` and `pnpm build`.
+// Run with `node dist/cli.js` after `pnpm install` and `pnpm build`.
 
 /* eslint no-console:0 */
 
-const {version} = require("./package.json");
-const fs = require("fs");
-const {text} = require("stream/consumers");
-const {pipeline} = require("stream/promises");
-const {Command} = require("commander");
+import * as fs from "node:fs";
+import type {Readable, Writable} from "node:stream";
+import {text} from "node:stream/consumers";
+import {pipeline} from "node:stream/promises";
+import {Command, Option} from "commander";
 
-function createProgram(katex, stdin = process.stdin, stdout = process.stdout) {
-    const program = new Command().version(version);
+import type {SettingsOptions} from "./src/Settings";
+import type {MacroMap} from "./src/defineMacro";
+
+type KaTeX = typeof import("./katex").default;
+
+// Commander uses --output for the file path and --format for the markup.
+type CliOptions = Omit<SettingsOptions, "output" | "macros"> & {
+    input?: string;
+    output?: string;
+    format?: SettingsOptions["output"];
+    macro: string[];
+    macroFile?: string;
+    jsonl?: boolean;
+};
+
+type JsonResponse =
+    | {output: string}
+    | {error: {message: string; position?: number; length?: number}};
+
+export function createProgram(
+    katex: KaTeX,
+    stdin: Readable = process.stdin,
+    stdout: Writable = process.stdout,
+): Command {
+    const program = new Command().version(katex.version);
     for (const [prop, opt] of Object.entries(katex.SETTINGS_SCHEMA)) {
         if (opt.cli !== false) {
+            const option = new Option(opt.cli || "--" + prop,
+                opt.cliDescription || opt.description);
+            if (opt.cliProcessor) {
+                option.argParser(opt.cliProcessor);
+            }
             // The --macro processor appends to its default array.
-            const value = Array.isArray(opt.cliDefault) ?
-                [...opt.cliDefault] : opt.cliDefault;
-            program.option(opt.cli || "--" + prop, opt.cliDescription ||
-                opt.description, opt.cliProcessor, value);
+            if (opt.cliDefault !== undefined) {
+                option.default(Array.isArray(opt.cliDefault)
+                    ? [...opt.cliDefault] : opt.cliDefault);
+            }
+            program.addOption(option);
         }
     }
     program.option("-f, --macro-file <path>",
@@ -29,9 +55,9 @@ function createProgram(katex, stdin = process.stdin, stdout = process.stdout) {
         .option("-o, --output <path>", "Write output to the given file.")
         .option("--jsonl", "Read and write one JSON object per line.");
 
-    return program.action(async options => {
+    return program.action(async(options: CliOptions) => {
         const macros = await readMacros(options);
-        const settings = {...options, output: options.format, macros};
+        const settings: SettingsOptions = {...options, output: options.format, macros};
         if (options.jsonl) {
             const renderLine = createJsonRenderer(katex, settings);
             await streamJsonLines(options, stdin, stdout, renderLine);
@@ -49,11 +75,11 @@ function createProgram(katex, stdin = process.stdin, stdout = process.stdout) {
     });
 }
 
-async function readMacros(options) {
+async function readMacros(options: CliOptions): Promise<MacroMap> {
     const file = options.macroFile ?
         await fs.promises.readFile(options.macroFile, "utf8") : "";
     // Command-line definitions override definitions from the file.
-    const macros = {};
+    const macros: MacroMap = {};
     for (const m of file.split("\n").concat(options.macro)) {
         const i = m.search(":");
         if (i !== -1) {
@@ -63,16 +89,17 @@ async function readMacros(options) {
     return macros;
 }
 
-function isObject(value) {
+function isObject(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function validMacro(def) {
+function validMacro(def: unknown): boolean {
     if (typeof def === "string") {
         return true;
     }
     // The JS API also accepts pre-tokenized macro expansions.
-    return isObject(def) && Number.isInteger(def.numArgs) && def.numArgs >= 0 &&
+    return isObject(def) && typeof def.numArgs === "number" &&
+        Number.isInteger(def.numArgs) && def.numArgs >= 0 &&
         Array.isArray(def.tokens) &&
         def.tokens.every(token => typeof token?.text === "string") &&
         (def.delimiters === undefined || (Array.isArray(def.delimiters) &&
@@ -81,40 +108,46 @@ function validMacro(def) {
                 delim.every(text => typeof text === "string"))));
 }
 
-function validOption(schema, name, value) {
+function validOption(
+    schema: KaTeX["SETTINGS_SCHEMA"],
+    name: string,
+    value: unknown,
+): boolean {
     if (!Object.hasOwn(schema, name)) {
         return false;
     }
     if (name === "macros") {
         return isObject(value) && Object.values(value).every(validMacro);
     }
-    const {type} = schema[name];
-    return [].concat(type).some(t =>
-        typeof t === "string" ? typeof value === t : t.enum.includes(value));
+    const {type} = schema[name as keyof typeof schema]!;
+    const types = Array.isArray(type) ? type : [type];
+    return types.some(t =>
+        typeof t === "string" ? typeof value === t : t.enum.some(v => v === value));
 }
 
-function createJsonRenderer(katex, defaults) {
+function createJsonRenderer(katex: KaTeX, defaults: SettingsOptions) {
     let macros = {...defaults.macros};
 
-    return function renderLine(line) {
-        let request;
+    return function renderLine(line: string): JsonResponse {
+        let request: unknown;
         try {
             request = JSON.parse(line);
         } catch (err) {
-            return {error: {message: err.message}};
+            return {error: {message: err instanceof Error ? err.message : String(err)}};
         }
-        if (typeof request?.tex !== "string") {
+        if (!isObject(request) || typeof request.tex !== "string") {
             return {error: {message: "Expected a string 'tex' field."}};
         }
-        const {tex, options: overrides = {}} = request;
-        if (!isObject(overrides)) {
+        const {tex, options = {}} = request;
+        if (!isObject(options)) {
             return {error: {message: "Expected an object 'options' field."}};
         }
-        for (const [name, value] of Object.entries(overrides)) {
+        for (const [name, value] of Object.entries(options)) {
             if (!validOption(katex.SETTINGS_SCHEMA, name, value)) {
                 return {error: {message: "Invalid KaTeX option: " + name}};
             }
         }
+        const overrides = options as SettingsOptions;
         if (overrides.macros !== undefined) {
             macros = {...defaults.macros, ...overrides.macros};
         }
@@ -136,20 +169,25 @@ function createJsonRenderer(katex, defaults) {
     };
 }
 
-async function streamJsonLines(options, stdin, stdout, renderLine) {
+async function streamJsonLines(
+    options: CliOptions,
+    stdin: Readable,
+    stdout: Writable,
+    renderLine: (line: string) => JsonResponse,
+): Promise<void> {
     // Some readers (including Node's readline) split on U+2028 and U+2029.
     // Escape them in responses and split requests only on LF.
-    function response(line) {
+    function response(line: string): string {
         return JSON.stringify(renderLine(line))
             .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029") + "\n";
     }
 
-    async function* responses(chunks) {
+    async function* responses(chunks: AsyncIterable<string>) {
         let pending = "";
         for await (const chunk of chunks) {
             const lines = chunk.split("\n");
             lines[0] = pending + lines[0];
-            pending = lines.pop();
+            pending = lines.pop()!;
             for (const line of lines) {
                 yield response(line);
             }
@@ -172,20 +210,8 @@ async function streamJsonLines(options, stdin, stdout, renderLine) {
     await pipeline(input.setEncoding("utf8"), responses, output);
 }
 
-module.exports = createProgram;
-
 if (require.main === module) {
-    let katex;
-    try {
-        katex = require("./");
-    } catch (e) {
-        console.error(
-            "KaTeX could not import, likely because dist/katex.js is missing.");
-        console.error("Please run 'pnpm install' and 'pnpm build' before running");
-        console.error("cli.js from the KaTeX repository.");
-        console.error();
-        throw e;
-    }
+    const katex: KaTeX = require("./katex.js");
     createProgram(katex).parseAsync(process.argv).catch(err => {
         console.error(err);
         process.exitCode = 1;

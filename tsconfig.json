@@ -16,6 +16,7 @@
     "baseUrl": "."
   },
   "include": [
+    "cli.ts",
     "katex.ts",
     "src/**/*",
     "contrib/**/*",

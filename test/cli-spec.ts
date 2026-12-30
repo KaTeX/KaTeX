@@ -1,11 +1,10 @@
+import {PassThrough} from "node:stream";
+import {once} from "node:events";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import {createProgram} from "../cli";
 import katex from "../katex";
-
-const createProgram = require("../cli");
-const {PassThrough} = require("node:stream");
-const {once} = require("node:events");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
 
 function start(args: string[], stdout = new PassThrough()) {
     const stdin = new PassThrough();

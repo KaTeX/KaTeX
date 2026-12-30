@@ -5,7 +5,7 @@ const {pathToFileURL} = require('url');
 
 const rootDir = path.resolve(__dirname, '..');
 const packageJsonPath = path.resolve(rootDir, 'package.json');
-const {version: packageVersion} = JSON.parse(
+const {version: packageVersion, bin} = JSON.parse(
     fs.readFileSync(packageJsonPath, 'utf8'),
 );
 
@@ -60,7 +60,7 @@ const katex = require(distCjsPath);
 assertVersion(katex, 'katex.js');
 
 // Smoke-test the executable's connection to the built renderer.
-const cli = path.resolve(rootDir, 'cli.js');
+const cli = path.resolve(rootDir, bin);
 const response = execFileSync(process.execPath, [cli, '--jsonl'], {
     input: '{"tex":"x"}\n',
     encoding: 'utf8',
