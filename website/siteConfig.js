@@ -171,6 +171,11 @@ const users = [
         infoLink: 'https://namu.wiki/',
     },
     {
+        caption: 'Nodecode',
+        image: 'https://nodecode.ai/apple-icon.png',
+        infoLink: 'https://nodecode.ai/',
+    },
+    {
         caption: 'Notable',
         image: 'https://notable.app/static/images/logo_app.png',
         infoLink: 'https://notable.app',
