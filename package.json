@@ -219,6 +219,9 @@
     "transform": {
       "^.+\\.(js|ts)$": "babel-jest"
     },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!\\.pnpm/|commander/)"
+    ],
     "moduleNameMapper": {
       "^katex$": "<rootDir>/katex.ts"
     }
