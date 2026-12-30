@@ -60,28 +60,32 @@ const htmlBuilderDelegate = function(
 };
 
 /**
- * Whether the last top-level item of a group is a simple glyph.
+ * Whether the last visible item of a group is a simple glyph.
  */
-const endsWithSimpleGlyph = function(node: AnyParseNode | null | undefined): boolean {
+const endsWithSimpleGlyph = function(
+    node: AnyParseNode | null | undefined,
+    options: Options,
+): boolean {
     if (!node) {
         return false;
     }
     if (node.type === "ordgroup" || node.type === "color") {
         return node.body.length > 0 &&
-            endsWithSimpleGlyph(node.body[node.body.length - 1]);
+            endsWithSimpleGlyph(node.body[node.body.length - 1], options);
     }
     if (node.type === "font") {
-        return endsWithSimpleGlyph(node.body);
+        return endsWithSimpleGlyph(node.body, options);
     }
     if (node.type === "op") {
         return !!node.body && node.body.length > 0 &&
-            endsWithSimpleGlyph(node.body[node.body.length - 1]);
+            endsWithSimpleGlyph(node.body[node.body.length - 1], options);
     }
     if (node.type === "supsub") {
-        return !!node.base && endsWithSimpleGlyph(node.base) && (
-            (!!node.sub && !node.sup && endsWithSimpleGlyph(node.sub)) ||
-            (!!node.sup && !node.sub && endsWithSimpleGlyph(node.sup))
-        );
+        if (!node.base || (node.sup && node.sub) ||
+            htmlBuilderDelegate(node, options)) {
+            return false;
+        }
+        return endsWithSimpleGlyph(node.sub ?? node.sup, options);
     }
     return node.type === "mathord" || node.type === "textord" ||
         node.type === "atom";
@@ -196,7 +200,7 @@ defineFunctionBuilders({
         }
 
         let supMarginLeft = null;
-        if (supm && valueBase && endsWithSimpleGlyph(valueBase)) {
+        if (supm && valueBase && endsWithSimpleGlyph(valueBase, options)) {
             supMarginLeft = getMathitItalicCorrection(
                 getLastSymbol(base), options);
         }

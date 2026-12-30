@@ -2616,6 +2616,18 @@ describe("A markup generator", function() {
             "margin-left:0.2119em;margin-right:0.05em;");
     });
 
+    it("does not use an operator limit's italic correction for a following superscript", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{AAAA}\limits^{f}}'`, {output: "html"});
+        expect(markup).not.toContain("margin-left:0.1484em;");
+    });
+
+    it("uses the outer subscript's italic correction after a nested script", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{{f^2_3}_f}'`, {output: "html"});
+        expect(markup).toContain("margin-left:0.1484em;margin-right:0.05em;");
+    });
+
     it("generates both MathML and HTML", function() {
         const markup = katex.renderToString("a");
 
