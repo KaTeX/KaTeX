@@ -1495,7 +1495,7 @@ describe("A sqrt parser", function() {
 describe("A \\root...\\of parser", function() {
     it("should parse like \\sqrt with an optional argument", function() {
         expect`\root 3 \of x`.toParseLike`\sqrt[3]{x}`;
-        expect`\root{3}\of{x}`.toParseLike`\sqrt[3]{x}`;
+        expect`\root{3}\of{x}`.toParseLike`\sqrt[{{3}}]{x}`;
         expect`\root n+1 \of {a+b}`.toParseLike`\sqrt[n+1]{a+b}`;
         expect`\root\of x`.toParseLike`\sqrt[]{x}`;
     });
@@ -1510,9 +1510,22 @@ describe("A \\root...\\of parser", function() {
         expect`\root a] \of x`.toParseLike`\sqrt[{a]}]{x}`;
     });
 
+    it("should allow an index that starts and ends with a group", function() {
+        expect`\root {a}+{b}\of x`.toBuildLike`\sqrt[{{a}+{b}}]{x}`;
+        expect`\root{a}^{b}\of x`.toBuildLike`\sqrt[{{a}^{b}}]{x}`;
+        expect`\root {a}]{b}\of x`.toBuildLike`\sqrt[{{a}]{b}}]{x}`;
+    });
+
+    it("should not depend on the current definition of \\sqrt", function() {
+        expect`\def\sqrt#1{#1}\root 3 \of x`.toParseLike`\sqrt[3]{x}`;
+        expect`\def\sqrt#1{#1}\edef\q{\root 3 \of x}\q`
+            .toParseLike`\sqrt[3]{x}`;
+    });
+
     it("should nest", function() {
         expect`\root 3 \of {\root 4 \of x}`.toParseLike`\sqrt[3]{\sqrt[4]{x}}`;
-        expect`\root{\root 2 \of n}\of x`.toParseLike`\sqrt[{\sqrt[2]{n}}]{x}`;
+        expect`\root{\root 2 \of n}\of x`
+            .toParseLike`\sqrt[{{\sqrt[2]{n}}}]{x}`;
     });
 
     it("should expand macros in the index and the radicand", function() {

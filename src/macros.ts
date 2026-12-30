@@ -286,11 +286,21 @@ defineMacro("\\underbar", "\\underline{\\text{#1}}");
 // argument of \sqrt. The radicand is left for \sqrt to consume.
 defineMacro("\\root", (context) => {
     const {tokens, start, end} = context.consumeArg(["\\of"]);
+    const sqrt = new Token("\\sqrt", start.loc);
+    sqrt.noexpand = true;  // use the built-in \sqrt even if it's redefined
+    const open = [new Token("{", start.loc)];
+    const close = [new Token("}", end.loc)];
+    if (start.text === "{") {
+        // consumeArg drops the first "{" and last "}" of an argument like
+        // {a}+{b}, and does so again when \sqrt reads its optional argument.
+        // A second pair of braces makes up for that.
+        open.push(new Token("{", start.loc));
+        close.push(new Token("}", end.loc));
+    }
     return {
         tokens: [  // reversed
-            new Token("]", end.loc), new Token("}", end.loc), ...tokens,
-            new Token("{", start.loc), new Token("[", start.loc),
-            new Token("\\sqrt", start.loc),
+            new Token("]", end.loc), ...close, ...tokens,
+            ...open, new Token("[", start.loc), sqrt,
         ],
         numArgs: 0,
     };
