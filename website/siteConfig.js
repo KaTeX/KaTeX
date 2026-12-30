@@ -21,6 +21,11 @@ const users = [
         infoLink: 'https://arabybot.com/tools/math-equation-to-image',
     },
     {
+        caption: 'Automatio',
+        image: 'https://automatio.ai/icons/icon_180x180.png',
+        infoLink: 'https://automatio.ai/',
+    },
+    {
         caption: 'AxiomStory',
         image: 'https://axiomstory.com/icon-512.png',
         infoLink: 'https://axiomstory.com/',
