@@ -125,7 +125,9 @@ const getLastContent = function(node: HtmlDomNode): LastContent | null {
     }
     if (node instanceof Span) {
         if (node.hasClass("mspace")) {
-            return {type: "blocker"};
+            return parseFloat(node.style.marginRight || "0") !== 0
+                ? {type: "blocker"}
+                : null;
         }
         for (let i = node.children.length - 1; i >= 0; i--) {
             const content = getLastContent(node.children[i]);

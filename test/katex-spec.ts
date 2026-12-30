@@ -2596,6 +2596,13 @@ describe("A markup generator", function() {
         expect(markup).not.toContain("margin-left:0.2119em");
     });
 
+    it("ignores zero-width atom spacing when finding the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{f}\char"200B}'`,
+            {output: "html", strict: "ignore", maxSize: 0});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
     it("does not skip a kern or script before an invisible trailing glyph", function() {
         const kerned = katex.renderToString(
             String.raw`\mathit{f\kern1em\char"200B}'`,
