@@ -2574,10 +2574,10 @@ describe("A markup generator", function() {
         expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
     });
 
-    it("skips an invisible trailing group when finding the last glyph", function() {
+    it("does not skip an empty group after the last glyph", function() {
         const markup = katex.renderToString(
-            String.raw`\mathit{f{\char"200B}}'`, {output: "html", strict: "ignore"});
-        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+            String.raw`\mathit{\mathop{f}{}}'`, {output: "html"});
+        expect(markup).not.toContain("margin-left:0.2119em");
     });
 
     it("does not skip a kern or script before an invisible trailing glyph", function() {

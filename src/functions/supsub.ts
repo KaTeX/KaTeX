@@ -60,22 +60,14 @@ const htmlBuilderDelegate = function(
 };
 
 /**
- * Whether the node renders only zero-width glyphs.
+ * Whether the node is a zero-width glyph.
  */
 const isInvisibleGlyph = function(node: AnyParseNode | null | undefined): boolean {
     if (!node) {
         return false;
     }
-    if (node.type === "mathord" || node.type === "textord" || node.type === "atom") {
-        return node.text === "" || node.text === "\u200b";
-    }
-    if (node.type === "ordgroup" || node.type === "color") {
-        return node.body.every(isInvisibleGlyph);
-    }
-    if (node.type === "font") {
-        return isInvisibleGlyph(node.body);
-    }
-    return false;
+    return (node.type === "mathord" || node.type === "textord" || node.type === "atom") &&
+        (node.text === "" || node.text === "\u200b");
 };
 
 const getLastNonInvisibleItem = function(body: AnyParseNode[]): AnyParseNode | null {
