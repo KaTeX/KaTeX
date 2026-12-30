@@ -1,6 +1,7 @@
 import {defineFunctionBuilders} from "../defineFunction";
-import {makeSpan, makeVList} from "../buildCommon";
+import {fontMap, makeSpan, makeVList} from "../buildCommon";
 import {Span, SymbolNode, type HtmlDomNode} from "../domTree";
+import {getCharacterMetrics} from "../fontMetrics";
 import {isCharacterBox} from "../utils";
 import {MathNode} from "../mathMLTree";
 import {makeEm} from "../units";
@@ -14,7 +15,7 @@ import * as op from "./op";
 import * as operatorname from "./operatorname";
 
 import type Options from "../Options";
-import type {ParseNode} from "../types/nodes";
+import type {AnyParseNode, ParseNode} from "../types/nodes";
 import type {HtmlBuilder} from "../defineFunction";
 import type {MathNodeType} from "../mathMLTree";
 
@@ -52,6 +53,74 @@ const htmlBuilderDelegate = function(
     } else {
         return null;
     }
+};
+
+/**
+ * Whether the last top-level item of a group is a simple glyph.
+ */
+const endsWithSimpleGlyph = function(node: AnyParseNode | null | undefined): boolean {
+    if (!node) {
+        return false;
+    }
+    if (node.type === "ordgroup") {
+        return node.body.length > 0 &&
+            endsWithSimpleGlyph(node.body[node.body.length - 1]);
+    }
+    if (node.type === "supsub") {
+        return !!node.base && endsWithSimpleGlyph(node.base) && (
+            (!!node.sub && !node.sup && endsWithSimpleGlyph(node.sub)) ||
+            (!!node.sup && !node.sub && endsWithSimpleGlyph(node.sup))
+        );
+    }
+    return node.type === "mathord" || node.type === "textord" ||
+        node.type === "atom";
+};
+
+/**
+ * Find the last visible symbol in a built group.
+ */
+const getLastSymbol = function(node: HtmlDomNode): SymbolNode | null {
+    if (node instanceof SymbolNode) {
+        return node.text && node.text !== "\u200b" ? node : null;
+    }
+    if (node instanceof Span) {
+        for (let i = node.children.length - 1; i >= 0; i--) {
+            const symbol = getLastSymbol(node.children[i]);
+            if (symbol) {
+                return symbol;
+            }
+        }
+    }
+    return null;
+};
+
+/**
+ * Get the italic correction of a mathit glyph that makeSymbol suppressed.
+ */
+const getMathitItalicCorrection = function(
+    base: HtmlDomNode,
+    options: Options,
+): string | null {
+    const symbol = getLastSymbol(base);
+    if (!symbol || symbol.italic !== 0) {
+        return null;
+    }
+    const fontClass = symbol.classes.find(
+        (cls) => cls === "mathit" || cls === "mathnormal");
+    if (!fontClass) {
+        return null;
+    }
+    const character = Array.from(symbol.text).pop();
+    if (!character) {
+        return null;
+    }
+    const metrics = getCharacterMetrics(
+        character, fontMap[fontClass].fontName, "math");
+    if (!metrics || metrics.italic === 0) {
+        return null;
+    }
+    const scale = symbol.maxFontSize / options.sizeMultiplier;
+    return makeEm(metrics.italic * scale);
 };
 
 // Super scripts and subscripts, whose precise placement can depend on other
@@ -130,6 +199,15 @@ defineFunctionBuilders({
             }
         }
 
+        let supMarginLeft = null;
+        if (supm && valueBase && (
+            (options.font === "mathit" && endsWithSimpleGlyph(valueBase)) ||
+            (valueBase.type === "font" && valueBase.font === "mathit" &&
+                endsWithSimpleGlyph(valueBase.body))
+        )) {
+            supMarginLeft = getMathitItalicCorrection(base, options);
+        }
+
         let supsub;
         if (supm && subm) {
             supShift = Math.max(
@@ -152,7 +230,8 @@ defineFunctionBuilders({
             const vlistElem = [
                 {type: "elem" as const, elem: subm, shift: subShift, marginRight,
                     marginLeft},
-                {type: "elem" as const, elem: supm, shift: -supShift, marginRight},
+                {type: "elem" as const, elem: supm, shift: -supShift,
+                    marginLeft: supMarginLeft, marginRight},
             ];
 
             supsub = makeVList({
@@ -181,7 +260,8 @@ defineFunctionBuilders({
             supsub = makeVList({
                 positionType: "shift",
                 positionData: -supShift,
-                children: [{type: "elem" as const, elem: supm, marginRight}],
+                children: [{type: "elem" as const, elem: supm,
+                    marginLeft: supMarginLeft, marginRight}],
             }, options);
         } else {
             throw new Error("supsub must have either sup or sub.");

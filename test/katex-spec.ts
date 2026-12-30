@@ -2556,6 +2556,40 @@ describe("A markup generator", function() {
         expect(markup).toContain(">fgvw</span>");
     });
 
+    it("applies the italic correction of \\mathit glyphs before superscripts", function() {
+        const markup = katex.renderToString(String.raw`\mathit{f}'`,
+            {output: "html"});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("uses the last glyph's italic correction for a \\mathit group", function() {
+        const markup = katex.renderToString(String.raw`\mathit{jk}'`,
+            {output: "html"});
+        expect(markup).toContain("margin-left:0.1076em;margin-right:0.05em;");
+    });
+
+    it("uses a script glyph's italic correction after a \\mathit group", function() {
+        const markup = katex.renderToString(String.raw`\mathit{f_2}'`,
+            {output: "html"});
+        expect(markup).toContain("margin-left:0.0949em;margin-right:0.05em;");
+    });
+
+    it("does not add italic spacing between \\mathit glyphs before a script", function() {
+        const markup = katex.renderToString(String.raw`\mathit{fx^2}`,
+            {output: "html"});
+        expect(markup).toContain('class="mord mathit">f</span>');
+        expect(markup).toContain('class="mord mathit">x</span>');
+        expect(markup).toContain("margin-left:0.1204em;margin-right:0.05em;");
+        expect(markup).not.toContain('class="mord mathit" style="margin-right:');
+    });
+
+    it("does not shift limits of a \\mathit operator", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{fx}\limits_{n}}`, {output: "html"});
+        expect(markup).toContain('<span class="mop mathit">fx</span>');
+        expect(markup).not.toContain("margin-left:0.1076em");
+    });
+
     it("generates both MathML and HTML", function() {
         const markup = katex.renderToString("a");
 
