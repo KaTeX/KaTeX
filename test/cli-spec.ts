@@ -102,17 +102,16 @@ test("JSONL shares macros until replacement or a new invocation", async() => {
     expect(fresh.error).toBeDefined();
 });
 
-test("JSONL validates macro replacements before changing the dictionary", async() => {
-    const def = {tokens: [{text: "x"}], numArgs: 0};
-    const invalid = {...def, delimiters: [null]};
+test("JSONL rejects tokenized macros without replacing the dictionary", async() => {
+    const def = {tokens: [{text: "m"}, {text: "e"}, {text: "1"}], numArgs: 0};
     const tex = "\\foo";
     const [a, b, c] = await batch([
-        {tex, options: {macros: {[tex]: def}}},
-        {tex, options: {macros: {[tex]: invalid}}},
+        {tex, options: {macros: {[tex]: "x"}}},
+        {tex: "\\kern\\foo x", options: {macros: {[tex]: def}}},
         {tex},
     ], "-F", "html");
     expect(a.output).toBe(katex.renderToString("x", {output: "html"}));
-    expect(b.error.message).toBeDefined();
+    expect(b.error.message).toMatch(/macros/);
     expect(c).toEqual(a);
 });
 
@@ -122,6 +121,8 @@ test("JSONL recovers from malformed lines and reports parse locations", async() 
         '{"tex":"x","options":{"trust":"false"}}',
         '{"tex":"x","options":{"macros":[]}}',
         '{"tex":"x","options":{"output":"invalid"}}',
+        '{"tex":"x","options":{"minRuleThickness":1e309}}',
+        '{"tex":"x","options":{"maxExpand":-1e309}}',
         JSON.stringify({tex: "x\u2028y\u2029z"}),
         JSON.stringify({tex: "x\\badcommand"}),
         JSON.stringify({tex: "y"}),
@@ -191,5 +192,26 @@ describe("JSONL files", () => {
         fs.writeFileSync(input, line);
         await expect(run(["--jsonl", "-i", input, "-o", input])).rejects.toThrow();
         expect(fs.readFileSync(input, "utf8")).toBe(line);
+    });
+
+    test("protects redirected input even through a hard link", async() => {
+        const line = '{"tex":"x"}\n';
+        fs.writeFileSync(input, line);
+        const output = path.join(dir, "alias");
+        fs.linkSync(input, output);
+        const stdin = fs.createReadStream(input);
+        const program = createProgram(katex, stdin, new PassThrough());
+        await expect(program.parseAsync(["--jsonl", "-o", output], {from: "user"}))
+            .rejects.toThrow(/different input and output/);
+        expect(fs.readFileSync(input, "utf8")).toBe(line);
+    });
+
+    test("preserves existing output when input cannot be read", async() => {
+        const output = path.join(dir, "output");
+        fs.writeFileSync(output, "previous contents");
+        for (const source of [input, dir]) {
+            await expect(run(["--jsonl", "-i", source, "-o", output])).rejects.toThrow();
+            expect(fs.readFileSync(output, "utf8")).toBe("previous contents");
+        }
     });
 });

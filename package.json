@@ -192,7 +192,7 @@
     "postversion": "pnpm dist && node update-sri.js package README.md contrib/*/README.md docs/*.md website/pages/index.html",
     "semantic-release": "semantic-release",
     "dist": "pnpm build && pnpm dist:zip",
-    "dist:zip": "rimraf katex/ katex.tar.gz katex.zip && cp -R dist katex && tar czf katex.tar.gz katex && zip -rq katex.zip katex && rimraf katex/",
+    "dist:zip": "rimraf katex/ katex.tar.gz katex.zip && cp -R dist katex && rimraf katex/cli.js && tar czf katex.tar.gz katex && zip -rq katex.zip katex && rimraf katex/",
     "prepare": "husky"
   },
   "dependencies": {

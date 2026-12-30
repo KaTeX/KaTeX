@@ -32,9 +32,10 @@ sending the next line or send a whole batch.
 ```
 
 Each request has a `tex` string and an optional `options` object. Use
-[KaTeX rendering options](options.md) with JSON values. For example,
-`options.output` overrides `--format`. Command-line flags set the defaults.
-Overrides apply to one expression, with one exception.
+[KaTeX rendering options](options.md) with JSON values. Numeric options
+must be finite, and macro definitions must be strings. Command-line flags
+set the defaults. For example, `options.output` overrides `--format` for
+one expression.
 
 **Macros persist across requests.** Omitting `options.macros` keeps the current
 dictionary, including definitions made with `\gdef`. Supplying it starts a

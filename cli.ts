@@ -3,6 +3,7 @@
 
 /* eslint no-console:0 */
 
+import {once} from "node:events";
 import * as fs from "node:fs";
 import type {Readable, Writable} from "node:stream";
 import {text} from "node:stream/consumers";
@@ -93,21 +94,6 @@ function isObject(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function validMacro(def: unknown): boolean {
-    if (typeof def === "string") {
-        return true;
-    }
-    // The JS API also accepts pre-tokenized macro expansions.
-    return isObject(def) && typeof def.numArgs === "number" &&
-        Number.isInteger(def.numArgs) && def.numArgs >= 0 &&
-        Array.isArray(def.tokens) &&
-        def.tokens.every(token => typeof token?.text === "string") &&
-        (def.delimiters === undefined || (Array.isArray(def.delimiters) &&
-            def.delimiters.length === def.numArgs + 1 &&
-            def.delimiters.every(delim => Array.isArray(delim) &&
-                delim.every(text => typeof text === "string"))));
-}
-
 function validOption(
     schema: KaTeX["SETTINGS_SCHEMA"],
     name: string,
@@ -117,7 +103,11 @@ function validOption(
         return false;
     }
     if (name === "macros") {
-        return isObject(value) && Object.values(value).every(validMacro);
+        return isObject(value) &&
+            Object.values(value).every(def => typeof def === "string");
+    }
+    if (typeof value === "number" && !Number.isFinite(value)) {
+        return false;
     }
     const {type} = schema[name as keyof typeof schema]!;
     const types = Array.isArray(type) ? type : [type];
@@ -197,15 +187,27 @@ async function streamJsonLines(
         }
     }
 
-    // Don't truncate a file we're about to read.
-    if (options.input && options.output) {
-        const src = fs.statSync(options.input);
-        const dest = fs.statSync(options.output, {throwIfNoEntry: false});
-        if (dest && src.dev === dest.dev && src.ino === dest.ino) {
-            throw new Error("--jsonl requires different input and output files.");
+    const input = options.input ? fs.createReadStream(options.input) : stdin;
+    if (options.output && input instanceof fs.ReadStream) {
+        // Wait for the first read (or EOF) before truncating the destination.
+        // Check the open descriptor so this also covers redirected stdin.
+        try {
+            await once(input, "readable");
+            if (!("fd" in input) || typeof input.fd !== "number") {
+                throw new Error("Cannot identify the input file.");
+            }
+            const src = fs.fstatSync(input.fd, {bigint: true});
+            const dest = fs.statSync(options.output, {
+                bigint: true, throwIfNoEntry: false,
+            });
+            if (dest && src.dev === dest.dev && src.ino === dest.ino) {
+                throw new Error("--jsonl requires different input and output files.");
+            }
+        } catch (err) {
+            input.destroy();
+            throw err;
         }
     }
-    const input = options.input ? fs.createReadStream(options.input) : stdin;
     const output = options.output ? fs.createWriteStream(options.output) : stdout;
     await pipeline(input.setEncoding("utf8"), responses, output);
 }
