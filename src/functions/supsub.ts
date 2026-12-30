@@ -1,7 +1,6 @@
 import {defineFunctionBuilders} from "../defineFunction";
 import {
     getOriginalItalic,
-    getSymbolWidth,
     makeSpan,
     makeVList,
 } from "../buildCommon";
@@ -80,74 +79,24 @@ const endsWithSimpleGlyph = function(node: AnyParseNode | null | undefined): boo
     }
     if (node.type === "supsub") {
         return !!node.base && endsWithSimpleGlyph(node.base) && (
-            (!node.sub || endsWithSimpleGlyph(node.sub)) &&
-            (!node.sup || endsWithSimpleGlyph(node.sup))
+            (!!node.sub && !node.sup && endsWithSimpleGlyph(node.sub)) ||
+            (!!node.sup && !node.sub && endsWithSimpleGlyph(node.sup))
         );
     }
     return node.type === "mathord" || node.type === "textord" ||
         node.type === "atom";
 };
 
-const getEmMargin = function(margin: string | undefined): number {
-    if (!margin || !margin.endsWith("em")) {
-        return 0;
-    }
-    const value = parseFloat(margin);
-    return Number.isFinite(value) ? value : 0;
-};
-
 /**
- * Approximate the width of a built group.  Used to pick the rightmost row
- * of a vlist when locating the glyph that a superscript attaches to.
+ * Find the last visible symbol in a built group.
  */
-const getNodeWidth = function(node: HtmlDomNode, options: Options): number {
-    let width = 0;
-    if (node instanceof SymbolNode) {
-        width = (getSymbolWidth(node) + node.italic) *
-            node.maxFontSize / options.sizeMultiplier;
-    } else if (node instanceof Span || node instanceof DocumentFragment) {
-        const isVList = node instanceof Span &&
-            node.classes.some((cls) => cls.startsWith("vlist"));
-        for (const child of node.children) {
-            const childWidth = getNodeWidth(child, options);
-            width = isVList ? Math.max(width, childWidth) : width + childWidth;
-        }
-    }
-    return width + getEmMargin(node.style.marginLeft) +
-        getEmMargin(node.style.marginRight);
-};
-
-/**
- * Find the rightmost visible symbol in a built group.
- */
-const getLastSymbol = function(
-    node: HtmlDomNode,
-    options: Options,
-): SymbolNode | null {
+const getLastSymbol = function(node: HtmlDomNode): SymbolNode | null {
     if (node instanceof SymbolNode) {
         return node.text && node.text !== "\u200b" ? node : null;
     }
     if (node instanceof Span || node instanceof DocumentFragment) {
-        if (node instanceof Span &&
-            node.classes.some((cls) => cls.startsWith("vlist"))) {
-            let widest: HtmlDomNode | null = null;
-            let widestWidth = -Infinity;
-            for (const child of node.children) {
-                const childWidth = getNodeWidth(child, options);
-                if (childWidth > widestWidth) {
-                    widest = child;
-                    widestWidth = childWidth;
-                }
-            }
-            if (widest) {
-                const symbol = getLastSymbol(widest, options);
-                if (symbol) {
-                    return symbol;
-                }
-            }
-        }
         for (let i = node.children.length - 1; i >= 0; i--) {
-            const symbol = getLastSymbol(node.children[i], options);
+            const symbol = getLastSymbol(node.children[i]);
             if (symbol) {
                 return symbol;
             }
@@ -249,7 +198,7 @@ defineFunctionBuilders({
         let supMarginLeft = null;
         if (supm && valueBase && endsWithSimpleGlyph(valueBase)) {
             supMarginLeft = getMathitItalicCorrection(
-                getLastSymbol(base, options), options);
+                getLastSymbol(base), options);
         }
 
         let supsub;

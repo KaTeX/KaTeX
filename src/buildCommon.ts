@@ -25,16 +25,12 @@ import type {
     TextFont,
 } from "./types/fonts";
 
-// Layout metadata for combined and \mathit-suppressed glyphs, kept out of
-// SymbolNode so that serialized DOM-tree snapshots do not change.
+// Italic corrections suppressed for \mathit, kept out of SymbolNode so that
+// serialized DOM-tree snapshots do not change.
 const originalItalics = new WeakMap<SymbolNode, number>();
-const symbolWidths = new WeakMap<SymbolNode, number>();
 
 export const getOriginalItalic = (symbol: SymbolNode): number =>
     originalItalics.get(symbol) ?? symbol.italic;
-
-export const getSymbolWidth = (symbol: SymbolNode): number =>
-    symbolWidths.get(symbol) ?? symbol.width;
 
 /**
  * Looks up the given symbol in fontMetrics, after applying any symbol
@@ -315,7 +311,6 @@ export const tryCombineChars = (chars: HtmlDomNode[]): HtmlDomNode[] => {
             && next instanceof SymbolNode
             && canCombine(prev, next)) {
 
-            const combinedWidth = getSymbolWidth(prev) + getSymbolWidth(next);
             prev.text += next.text;
             prev.height = Math.max(prev.height, next.height);
             prev.depth = Math.max(prev.depth, next.depth);
@@ -324,7 +319,6 @@ export const tryCombineChars = (chars: HtmlDomNode[]): HtmlDomNode[] => {
             // the combined characters.
             prev.italic = next.italic;
             originalItalics.set(prev, getOriginalItalic(next));
-            symbolWidths.set(prev, combinedWidth);
             chars.splice(i + 1, 1);
             i--;
         }

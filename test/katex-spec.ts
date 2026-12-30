@@ -2609,23 +2609,6 @@ describe("A markup generator", function() {
             "margin-left:0.0556em;margin-right:0.05em;");
     });
 
-    it("uses the widest script row for a \\mathit group", function() {
-        const bothScripts = katex.renderToString(
-            String.raw`\mathit{f^2_{222}}'`, {output: "html"});
-        expect(bothScripts).toContain(
-            "margin-left:0.0949em;margin-right:0.05em;");
-
-        const subscriptWider = katex.renderToString(
-            String.raw`\mathit{f^x_{jk}}'`, {output: "html"});
-        expect(subscriptWider).toContain(
-            "margin-left:0.0753em;margin-right:0.05em;");
-
-        const superscriptWider = katex.renderToString(
-            String.raw`\mathit{f_{j}^{kx}}'`, {output: "html"});
-        expect(superscriptWider).toContain(
-            "margin-left:0.0843em;margin-right:0.05em;");
-    });
-
     it("applies the italic correction to side superscripts of \\mathop", function() {
         const markup = katex.renderToString(
             String.raw`\mathit{\mathop{f}\nolimits^2}`, {output: "html"});
