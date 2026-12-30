@@ -156,6 +156,13 @@ test("JSONL recovers from malformed lines and reports parse locations", async() 
     }
 });
 
+test("JSONL recovers when an expression exceeds the call stack", async() => {
+    const tex = "{".repeat(10000) + "x" + "}".repeat(10000);
+    const [first, second] = await batch([{tex}, {tex: "y"}]);
+    expect(first.error.message).toMatch(/call stack/i);
+    expect(second).toEqual({output: katex.renderToString("y", {})});
+});
+
 test("JSONL honors --no-throw-on-error and per-request throwOnError", async() => {
     const tex = "x^{";
     const [a, b] = await batch([{tex}, {tex, options: {throwOnError: true}}], "-t");

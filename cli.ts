@@ -148,6 +148,10 @@ function createJsonRenderer(katex: KaTeX, defaults: SettingsOptions) {
             const settings = {...defaults, ...overrides, macros};
             return {output: katex.renderToString(tex, settings)};
         } catch (err) {
+            // Deeply nested TeX can exhaust the renderer's call stack.
+            if (err instanceof RangeError) {
+                return {error: {message: err.message}};
+            }
             if (!(err instanceof katex.ParseError)) {
                 throw err;
             }
