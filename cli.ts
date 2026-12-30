@@ -57,11 +57,21 @@ export function createProgram(
         .option("--jsonl", "Read and write one JSON object per line.");
 
     return program.action(async(options: CliOptions) => {
+        let src: fs.BigIntStats | undefined;
+        if (options.input) {
+            src = fs.statSync(options.input, {bigint: true});
+        } else if ("fd" in stdin && typeof stdin.fd === "number") {
+            src = fs.fstatSync(stdin.fd, {bigint: true});
+        }
+        // Some systems allow reading directory contents as file data.
+        if (src?.isDirectory()) {
+            throw new Error("Input is a directory.");
+        }
         const macros = await readMacros(options);
         const settings: SettingsOptions = {...options, output: options.format, macros};
         if (options.jsonl) {
             const renderLine = createJsonRenderer(katex, settings);
-            await streamJsonLines(options, stdin, stdout, renderLine);
+            await streamJsonLines(options, stdin, stdout, src, renderLine);
         } else {
             const input = options.input
                 ? await fs.promises.readFile(options.input, "utf8")
@@ -173,6 +183,7 @@ async function streamJsonLines(
     options: CliOptions,
     stdin: Readable,
     stdout: Writable,
+    src: fs.BigIntStats | undefined,
     renderLine: (line: string) => JsonResponse,
 ): Promise<void> {
     // Some readers (including Node's readline) split on U+2028 and U+2029.
@@ -205,22 +216,12 @@ async function streamJsonLines(
 
     const dest = outputStats();
     const fifo = dest?.isFIFO();
-    let waitForRead = true;
-    if (fifo) {
-        let src: fs.BigIntStats | undefined;
-        if (options.input) {
-            src = fs.statSync(options.input, {bigint: true});
-        } else if ("fd" in stdin && typeof stdin.fd === "number") {
-            src = fs.fstatSync(stdin.fd, {bigint: true});
-        }
-        if (src) {
-            checkDistinctFiles(src, dest);
-            // Pipe clients may wait for the response FIFO before writing.
-            // For files, catch read errors first: a blocked FIFO open cannot
-            // be cancelled by destroying the stream.
-            waitForRead = src.isFile() || src.isDirectory();
-        }
+    if (fifo && src) {
+        checkDistinctFiles(src, dest);
     }
+    // Pipe clients may wait for the response FIFO before writing. For files,
+    // catch read errors first, since a blocked FIFO open cannot be cancelled.
+    const waitForRead = !fifo || !src || src.isFile();
     const input = options.input ? fs.createReadStream(options.input) : stdin;
     if (options.output && waitForRead && input instanceof fs.ReadStream) {
         // Wait for the first read (or EOF) before truncating the destination.

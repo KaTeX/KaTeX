@@ -1,4 +1,4 @@
-import {execFileSync} from "node:child_process";
+import {execFileSync, spawnSync} from "node:child_process";
 import {PassThrough, Writable} from "node:stream";
 import {text} from "node:stream/consumers";
 import {once} from "node:events";
@@ -190,6 +190,22 @@ test("JSONL waits for output to drain before rendering the next line", async() =
     }
 });
 
+// Both the mkfifo utility and FIFO support in the temporary filesystem
+// are optional. Probe before registering the test so Jest reports a skip.
+function supportsFifos(): boolean {
+    if (process.platform === "win32") {
+        return false;
+    }
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "katex-cli-"));
+    try {
+        const fifo = path.join(dir, "probe");
+        const {status} = spawnSync("mkfifo", [fifo]);
+        return status === 0 && fs.statSync(fifo).isFIFO();
+    } finally {
+        fs.rmSync(dir, {recursive: true});
+    }
+}
+
 describe("JSONL files", () => {
     let dir: string;
     let input: string;
@@ -199,7 +215,7 @@ describe("JSONL files", () => {
     });
     afterEach(() => fs.rmSync(dir, {recursive: true}));
 
-    const testFifo = process.platform === "win32" ? test.skip : test;
+    const testFifo = supportsFifos() ? test : test.skip;
     testFifo("opens the response FIFO before the first request", async() => {
         const output = path.join(dir, "output");
         execFileSync("mkfifo", [input, output]);
@@ -249,12 +265,20 @@ describe("JSONL files", () => {
         expect(fs.readFileSync(input, "utf8")).toBe(line);
     });
 
-    test("preserves existing output when input cannot be read", async() => {
+    test("rejects directory input before opening output", async() => {
         const output = path.join(dir, "output");
         fs.writeFileSync(output, "previous contents");
-        for (const source of [input, dir]) {
-            await expect(run(["--jsonl", "-i", source, "-o", output])).rejects.toThrow();
+        for (const args of [[], ["--jsonl"]]) {
+            await expect(run([...args, "-i", dir, "-o", output]))
+                .rejects.toThrow("Input is a directory");
             expect(fs.readFileSync(output, "utf8")).toBe("previous contents");
         }
+    });
+
+    test("preserves existing output when input is missing", async() => {
+        const output = path.join(dir, "output");
+        fs.writeFileSync(output, "previous contents");
+        await expect(run(["--jsonl", "-i", input, "-o", output])).rejects.toThrow();
+        expect(fs.readFileSync(output, "utf8")).toBe("previous contents");
     });
 });
