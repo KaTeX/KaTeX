@@ -411,7 +411,8 @@ export class SymbolNode implements HtmlDomNode {
             this.classes.push(script + "_fallback");
         }
 
-        if (/[îïíì]/.test(this.text)) {    // add ī when we add Extended Latin
+        if (Object.prototype.hasOwnProperty.call(iCombinations, this.text)) {
+            // add ī when we add Extended Latin
             this.text = iCombinations[this.text];
         }
     }
