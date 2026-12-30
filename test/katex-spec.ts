@@ -4259,6 +4259,15 @@ describe("\\tag support", function() {
         expect`\tag{hi}x+y`.not.toParse();
     });
 
+    it("restores local macros after a tag fails to parse", () => {
+        const macros: MacroMap = {"\\before": "a"};
+        const settings = new Settings({displayMode: true, macros});
+        expect`\tag{\def\before{b}\def\local{c}\gdef\keep{d}\unknown}`.not.toParse(settings);
+        expect(macros["\\before"]).toBe("a");
+        expect(macros["\\local"]).toBeUndefined();
+        expect(macros["\\keep"]).toBeDefined();
+    });
+
     it("should fail with multiple tags", () => {
         expect`\tag{1}\tag{2}x+y`.not.toParse(displayMode);
     });
