@@ -929,7 +929,7 @@ use `\ce` instead|
 |\rlap|$\rlap{\,/}{=}$|`\rlap{\,/}{=}`|
 |\rm|$\rm AaBb12$|`\rm AaBb12`|
 |\rmoustache|$\rmoustache$||
-|\root|<span style="color:firebrick;">Not supported</span>||
+|\root|$\root 3 \of x$|`\root 3 \of x`|
 |\rotatebox|<span style="color:firebrick;">Not supported</span>|[Issue #681](https://github.com/KaTeX/KaTeX/issues/681)|
 |\rparen|$\rparen$||
 |\rq|$\rq$||

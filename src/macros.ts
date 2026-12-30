@@ -13,6 +13,7 @@ import functions from "./functions";
 import symbols from "./symbols";
 import {makeEm} from "./units";
 import ParseError from "./ParseError";
+import {Token} from "./Token";
 
 import type {MacroContextInterface, MacroExpansion} from "./defineMacro";
 
@@ -279,6 +280,21 @@ defineMacro("\\mathstrut", "\\vphantom{(}");
 
 // \underbar from TeXbook p 353
 defineMacro("\\underbar", "\\underline{\\text{#1}}");
+
+// Plain TeX's \root#1\of#2, equivalent to LaTeX's \sqrt[#1]{#2}.
+// The braces let #1 contain a "]", which would otherwise end the optional
+// argument of \sqrt. The radicand is left for \sqrt to consume.
+defineMacro("\\root", (context) => {
+    const {tokens, start, end} = context.consumeArg(["\\of"]);
+    return {
+        tokens: [  // reversed
+            new Token("]", end.loc), new Token("}", end.loc), ...tokens,
+            new Token("{", start.loc), new Token("[", start.loc),
+            new Token("\\sqrt", start.loc),
+        ],
+        numArgs: 0,
+    };
+});
 
 // \not is defined by base/fontmath.ltx via
 // \DeclareMathSymbol{\not}{\mathrel}{symbols}{"36}
