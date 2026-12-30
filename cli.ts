@@ -204,6 +204,12 @@ async function streamJsonLines(
     }
 
     async function* responses(chunks: AsyncIterable<string>) {
+        // Open both pipes concurrently, but don't start a blocking Windows
+        // pipe read until the response pipe opens. Destroying an fs.ReadStream
+        // cannot cancel a read if the other end is waiting for us to connect.
+        if (windowsPipe) {
+            await once(output, "open");
+        }
         let pending = "";
         for await (const chunk of chunks) {
             const lines = chunk.split("\n");

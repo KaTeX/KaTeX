@@ -1,7 +1,7 @@
 import {execFileSync, spawnSync} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {createServer} from "node:net";
-import {PassThrough, Writable} from "node:stream";
+import {PassThrough, Readable, Writable} from "node:stream";
 import {text} from "node:stream/consumers";
 import {once} from "node:events";
 import * as fs from "node:fs";
@@ -209,6 +209,15 @@ function supportsFifos(): boolean {
 }
 
 const testWindowsPipe = process.platform === "win32" ? test : test.skip;
+testWindowsPipe("JSONL waits for the response pipe before reading", async() => {
+    const output = "\\\\.\\pipe\\katex-" + randomUUID();
+    const read = jest.fn();
+    const program = createProgram(katex, new Readable({read}));
+    await expect(program.parseAsync(["--jsonl", "-o", output], {from: "user"}))
+        .rejects.toMatchObject({code: "ENOENT"});
+    expect(read).not.toHaveBeenCalled();
+});
+
 testWindowsPipe("JSONL connects to each Windows named pipe only once", async() => {
     const input = "\\\\.\\pipe\\katex-" + randomUUID();
     const output = "\\\\.\\pipe\\katex-" + randomUUID();
