@@ -70,7 +70,7 @@ export function createProgram(
             if (options.output) {
                 await fs.promises.writeFile(options.output, output);
             } else {
-                stdout.write(output + "\n");
+                await pipeline([output + "\n"], stdout);
             }
         }
     });
@@ -159,6 +159,12 @@ function createJsonRenderer(katex: KaTeX, defaults: SettingsOptions) {
     };
 }
 
+function checkDistinctFiles(src: fs.BigIntStats, dest?: fs.BigIntStats) {
+    if (dest && src.dev === dest.dev && src.ino === dest.ino) {
+        throw new Error("--jsonl requires different input and output files.");
+    }
+}
+
 async function streamJsonLines(
     options: CliOptions,
     stdin: Readable,
@@ -187,8 +193,25 @@ async function streamJsonLines(
         }
     }
 
+    function outputStats() {
+        return options.output ? fs.statSync(options.output, {
+            bigint: true, throwIfNoEntry: false,
+        }) : undefined;
+    }
+
+    const dest = outputStats();
+    const fifo = dest?.isFIFO();
+    // Check before opening either FIFO so both opens can proceed concurrently.
+    // A client may wait for the response pipe before sending its first request.
+    if (fifo) {
+        if (options.input) {
+            checkDistinctFiles(fs.statSync(options.input, {bigint: true}), dest);
+        } else if ("fd" in stdin && typeof stdin.fd === "number") {
+            checkDistinctFiles(fs.fstatSync(stdin.fd, {bigint: true}), dest);
+        }
+    }
     const input = options.input ? fs.createReadStream(options.input) : stdin;
-    if (options.output && input instanceof fs.ReadStream) {
+    if (options.output && !fifo && input instanceof fs.ReadStream) {
         // Wait for the first read (or EOF) before truncating the destination.
         // Check the open descriptor so this also covers redirected stdin.
         try {
@@ -196,19 +219,16 @@ async function streamJsonLines(
             if (!("fd" in input) || typeof input.fd !== "number") {
                 throw new Error("Cannot identify the input file.");
             }
-            const src = fs.fstatSync(input.fd, {bigint: true});
-            const dest = fs.statSync(options.output, {
-                bigint: true, throwIfNoEntry: false,
-            });
-            if (dest && src.dev === dest.dev && src.ino === dest.ino) {
-                throw new Error("--jsonl requires different input and output files.");
-            }
+            checkDistinctFiles(fs.fstatSync(input.fd, {bigint: true}), outputStats());
         } catch (err) {
             input.destroy();
             throw err;
         }
     }
-    const output = options.output ? fs.createWriteStream(options.output) : stdout;
+    // Avoid truncation if the FIFO was replaced after the initial check.
+    const output = options.output
+        ? fs.createWriteStream(options.output, {flags: fifo ? "a" : "w"})
+        : stdout;
     await pipeline(input.setEncoding("utf8"), responses, output);
 }
 

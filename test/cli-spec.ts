@@ -1,4 +1,6 @@
-import {PassThrough} from "node:stream";
+import {execFileSync} from "node:child_process";
+import {PassThrough, Writable} from "node:stream";
+import {text} from "node:stream/consumers";
 import {once} from "node:events";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -34,6 +36,18 @@ async function batch(requests: unknown[], ...args: string[]) {
 test("ordinary CLI renders multiline input as one expression", async() => {
     const tex = "x +\ny";
     expect(await run([], tex)).toBe(katex.renderToString(tex, {}) + "\n\n");
+});
+
+test("ordinary CLI reports asynchronous stdout errors", async() => {
+    const stdin = new PassThrough();
+    const stdout = new Writable({
+        write(_chunk, _encoding, callback) {
+            setImmediate(() => callback(new Error("write failed")));
+        },
+    });
+    stdin.end("x");
+    const program = createProgram(katex, stdin, stdout);
+    await expect(program.parseAsync([], {from: "user"})).rejects.toThrow("write failed");
 });
 
 test("JSONL responds to each request before EOF", async() => {
@@ -173,6 +187,24 @@ describe("JSONL files", () => {
         input = path.join(dir, "input");
     });
     afterEach(() => fs.rmSync(dir, {recursive: true}));
+
+    const testFifo = process.platform === "win32" ? test.skip : test;
+    testFifo("opens the response FIFO before the first request", async() => {
+        const output = path.join(dir, "output");
+        execFileSync("mkfifo", [input, output]);
+        const {done} = start(["--jsonl", "-i", input, "-o", output]);
+        const requests = fs.createWriteStream(input);
+        const responses = fs.createReadStream(output);
+        const result = text(responses);
+        try {
+            await once(responses, "open", {signal: AbortSignal.timeout(3000)});
+        } finally {
+            // Unblock both streams even if the CLI waited for the first line.
+            requests.end('{"tex":"x"}\n');
+            await done;
+        }
+        expect(JSON.parse(await result)).toEqual({output: katex.renderToString("x", {})});
+    });
 
     test("handles UTF-8 across a 64 KiB chunk boundary", async() => {
         const output = path.join(dir, "output");
