@@ -412,7 +412,6 @@ export class SymbolNode implements HtmlDomNode {
         }
 
         if (Object.prototype.hasOwnProperty.call(iCombinations, this.text)) {
-            // add ī when we add Extended Latin
             this.text = iCombinations[this.text];
         }
     }
