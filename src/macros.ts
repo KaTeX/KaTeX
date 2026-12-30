@@ -290,10 +290,21 @@ defineMacro("\\root", (context) => {
     sqrt.noexpand = true;  // use the built-in \sqrt even if it's redefined
     const open = [new Token("{", start.loc)];
     const close = [new Token("}", end.loc)];
-    if (start.text === "{") {
-        // consumeArg drops the first "{" and last "}" of an argument like
-        // {a}+{b}, and does so again when \sqrt reads its optional argument.
-        // A second pair of braces makes up for that.
+    // consumeArg drops the first "{" and last "}" of an argument even if they
+    // belong to different groups, as in {a}+{b}, leaving a}+{b.
+    let depth = 0;
+    let unbalanced = false;
+    for (let i = tokens.length - 1; i >= 0; i--) {
+        if (tokens[i].text === "{") {
+            depth++;
+        } else if (tokens[i].text === "}" && --depth < 0) {
+            unbalanced = true;
+            break;
+        }
+    }
+    if (unbalanced) {
+        // Restore them, inside the pair that \sqrt drops when it reads its
+        // optional argument.
         open.push(new Token("{", start.loc));
         close.push(new Token("}", end.loc));
     }

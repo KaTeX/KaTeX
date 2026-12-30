@@ -1495,7 +1495,8 @@ describe("A sqrt parser", function() {
 describe("A \\root...\\of parser", function() {
     it("should parse like \\sqrt with an optional argument", function() {
         expect`\root 3 \of x`.toParseLike`\sqrt[3]{x}`;
-        expect`\root{3}\of{x}`.toParseLike`\sqrt[{{3}}]{x}`;
+        expect`\root{3}\of{x}`.toParseLike`\sqrt[3]{x}`;
+        expect`\root{a+b}\of x`.toParseLike`\sqrt[a+b]{x}`;
         expect`\root n+1 \of {a+b}`.toParseLike`\sqrt[n+1]{a+b}`;
         expect`\root\of x`.toParseLike`\sqrt[]{x}`;
     });
@@ -1525,7 +1526,7 @@ describe("A \\root...\\of parser", function() {
     it("should nest", function() {
         expect`\root 3 \of {\root 4 \of x}`.toParseLike`\sqrt[3]{\sqrt[4]{x}}`;
         expect`\root{\root 2 \of n}\of x`
-            .toParseLike`\sqrt[{{\sqrt[2]{n}}}]{x}`;
+            .toParseLike`\sqrt[{\sqrt[2]{n}}]{x}`;
     });
 
     it("should expand macros in the index and the radicand", function() {
