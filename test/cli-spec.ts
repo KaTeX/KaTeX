@@ -1,4 +1,6 @@
 import {execFileSync, spawnSync} from "node:child_process";
+import {randomUUID} from "node:crypto";
+import {createServer} from "node:net";
 import {PassThrough, Writable} from "node:stream";
 import {text} from "node:stream/consumers";
 import {once} from "node:events";
@@ -205,6 +207,39 @@ function supportsFifos(): boolean {
         fs.rmSync(dir, {recursive: true});
     }
 }
+
+const testWindowsPipe = process.platform === "win32" ? test : test.skip;
+testWindowsPipe("JSONL connects to each Windows named pipe only once", async() => {
+    const input = "\\\\.\\pipe\\katex-" + randomUUID();
+    const output = "\\\\.\\pipe\\katex-" + randomUUID();
+    const requests = createServer(socket => {
+        requests.close();
+        socket.end('{"tex":"x"}\n');
+    });
+    const responses = createServer();
+    try {
+        await Promise.all([
+            once(requests.listen(input), "listening"),
+            once(responses.listen(output), "listening"),
+        ]);
+        const result = once(responses, "connection").then(([socket]) => {
+            responses.close();
+            return text(socket);
+        });
+        const [line] = await Promise.all([
+            result,
+            run(["--jsonl", "-i", input, "-o", output]),
+        ]);
+        expect(JSON.parse(line)).toEqual({output: katex.renderToString("x", {})});
+    } finally {
+        if (requests.listening) {
+            requests.close();
+        }
+        if (responses.listening) {
+            responses.close();
+        }
+    }
+});
 
 describe("JSONL files", () => {
     let dir: string;

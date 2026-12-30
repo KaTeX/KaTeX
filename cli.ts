@@ -5,6 +5,7 @@
 
 import {once} from "node:events";
 import * as fs from "node:fs";
+import {normalize} from "node:path";
 import type {Readable, Writable} from "node:stream";
 import {text} from "node:stream/consumers";
 import {pipeline} from "node:stream/promises";
@@ -28,6 +29,13 @@ type CliOptions = Omit<SettingsOptions, "output" | "macros"> & {
 type JsonResponse =
     | {output: string}
     | {error: {message: string; position?: number; length?: number}};
+
+// On Windows, stat can open and close a named pipe, consuming the server's
+// only connection. Recognize \\.\pipe\name and remote UNC pipe paths by name.
+function isWindowsPipe(path: string): boolean {
+    return process.platform === "win32" &&
+        /^\\\\(?:\?\\UNC\\)?[^\\]+\\pipe\\/i.test(normalize(path));
+}
 
 export function createProgram(
     katex: KaTeX,
@@ -59,7 +67,9 @@ export function createProgram(
     return program.action(async(options: CliOptions) => {
         let src: fs.BigIntStats | undefined;
         if (options.input) {
-            src = fs.statSync(options.input, {bigint: true});
+            if (!isWindowsPipe(options.input)) {
+                src = fs.statSync(options.input, {bigint: true});
+            }
         } else if ("fd" in stdin && typeof stdin.fd === "number") {
             src = fs.fstatSync(stdin.fd, {bigint: true});
         }
@@ -208,8 +218,9 @@ async function streamJsonLines(
         }
     }
 
+    const windowsPipe = options.output && isWindowsPipe(options.output);
     function outputStats() {
-        return options.output ? fs.statSync(options.output, {
+        return options.output && !windowsPipe ? fs.statSync(options.output, {
             bigint: true, throwIfNoEntry: false,
         }) : undefined;
     }
@@ -221,7 +232,7 @@ async function streamJsonLines(
     }
     // Pipe clients may wait for the response FIFO before writing. For files,
     // catch read errors first, since a blocked FIFO open cannot be cancelled.
-    const waitForRead = !fifo || !src || src.isFile();
+    const waitForRead = !windowsPipe && (!fifo || !src || src.isFile());
     const input = options.input ? fs.createReadStream(options.input) : stdin;
     if (options.output && waitForRead && input instanceof fs.ReadStream) {
         // Wait for the first read (or EOF) before truncating the destination.
