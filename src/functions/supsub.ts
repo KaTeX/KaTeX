@@ -60,22 +60,51 @@ const htmlBuilderDelegate = function(
 };
 
 /**
- * Whether the last top-level item of a group is a simple glyph.
+ * Whether the node renders only zero-width glyphs.
+ */
+const isInvisibleGlyph = function(node: AnyParseNode | null | undefined): boolean {
+    if (!node) {
+        return false;
+    }
+    if (node.type === "mathord" || node.type === "textord" || node.type === "atom") {
+        return node.text === "" || node.text === "\u200b";
+    }
+    if (node.type === "ordgroup" || node.type === "color") {
+        return node.body.every(isInvisibleGlyph);
+    }
+    if (node.type === "font") {
+        return isInvisibleGlyph(node.body);
+    }
+    return false;
+};
+
+const getLastNonInvisibleItem = function(body: AnyParseNode[]): AnyParseNode | null {
+    for (let i = body.length - 1; i >= 0; i--) {
+        if (!isInvisibleGlyph(body[i])) {
+            return body[i];
+        }
+    }
+    return null;
+};
+
+/**
+ * Whether the last non-invisible item of a group is a simple glyph.
  */
 const endsWithSimpleGlyph = function(node: AnyParseNode | null | undefined): boolean {
     if (!node) {
         return false;
     }
     if (node.type === "ordgroup" || node.type === "color") {
-        return node.body.length > 0 &&
-            endsWithSimpleGlyph(node.body[node.body.length - 1]);
+        return endsWithSimpleGlyph(getLastNonInvisibleItem(node.body));
     }
     if (node.type === "font") {
         return endsWithSimpleGlyph(node.body);
     }
     if (node.type === "op") {
-        return !!node.body && node.body.length > 0 &&
-            endsWithSimpleGlyph(node.body[node.body.length - 1]);
+        return !!node.body && endsWithSimpleGlyph(getLastNonInvisibleItem(node.body));
+    }
+    if (isInvisibleGlyph(node)) {
+        return false;
     }
     return node.type === "mathord" || node.type === "textord" ||
         node.type === "atom";

@@ -2574,6 +2574,24 @@ describe("A markup generator", function() {
         expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
     });
 
+    it("skips an invisible trailing group when finding the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{f{\char"200B}}'`, {output: "html", strict: "ignore"});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("does not skip a kern or script before an invisible trailing glyph", function() {
+        const kerned = katex.renderToString(
+            String.raw`\mathit{f\kern1em\char"200B}'`,
+            {output: "html", strict: "ignore"});
+        expect(kerned).not.toContain("margin-left:0.2119em");
+
+        const scripted = katex.renderToString(
+            String.raw`\mathit{A_{AAAA}^{f}\char"200B}'`,
+            {output: "html", strict: "ignore"});
+        expect(scripted).not.toContain("margin-left:0.1484em");
+    });
+
     it("does not add italic spacing between \\mathit glyphs before a script", function() {
         const markup = katex.renderToString(String.raw`\mathit{fx^2}`,
             {output: "html"});
