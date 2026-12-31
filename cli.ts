@@ -135,6 +135,11 @@ function validOption(
         typeof t === "string" ? typeof value === t : t.enum.some(v => v === value));
 }
 
+function errorResponse(err: unknown): JsonResponse {
+    const message = err instanceof Error ? err.message : String(err);
+    return {error: {message}};
+}
+
 function createJsonRenderer(katex: KaTeX, defaults: SettingsOptions) {
     let macros = {...defaults.macros};
 
@@ -143,7 +148,7 @@ function createJsonRenderer(katex: KaTeX, defaults: SettingsOptions) {
         try {
             request = JSON.parse(line);
         } catch (err) {
-            return {error: {message: err instanceof Error ? err.message : String(err)}};
+            return errorResponse(err);
         }
         if (!isObject(request) || typeof request.tex !== "string") {
             return {error: {message: "Expected a string 'tex' field."}};
@@ -161,22 +166,18 @@ function createJsonRenderer(katex: KaTeX, defaults: SettingsOptions) {
         if (overrides.macros !== undefined) {
             macros = {...defaults.macros, ...overrides.macros};
         }
+        const settings = {...defaults, ...overrides, macros};
         // Keep \message and \show off stdout during the synchronous render.
         const log = console.log;
+        console.log = console.error;
         try {
-            console.log = console.error;
-            const settings = {...defaults, ...overrides, macros};
             return {output: katex.renderToString(tex, settings)};
         } catch (err) {
-            // Deeply nested TeX can exhaust the renderer's call stack.
-            if (err instanceof RangeError) {
-                return {error: {message: err.message}};
+            if (err instanceof katex.ParseError) {
+                const {message, position, length} = err;
+                return {error: {message, position, length}};
             }
-            if (!(err instanceof katex.ParseError)) {
-                throw err;
-            }
-            const {message, position, length} = err;
-            return {error: {message, position, length}};
+            return errorResponse(err);
         } finally {
             console.log = log;
         }

@@ -50,9 +50,9 @@ request yourself and keep [macros](api.md#security-of-persistent-macros)
 separate for unrelated sources.
 
 Success returns `{"output":"..."}` with the requested markup. Invalid requests
-and parse errors return `{"error":{"message":"...","position":3,"length":1}}`.
-When available, `position` is a zero-based offset and `length` is the span
-length, both in UTF-16 code units. With `--no-throw-on-error` or
+and rendering errors return `{"error":{"message":"..."}}`. For parse errors,
+KaTeX also includes `position` and `length` when available. These give the
+zero-based offset and span length in UTF-16 code units. With `--no-throw-on-error` or
 `"throwOnError": false`, KaTeX renders parse errors as markup.
 
 Request errors leave the stream open. Diagnostics go to standard error.

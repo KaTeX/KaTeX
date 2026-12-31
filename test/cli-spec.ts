@@ -139,6 +139,8 @@ test("JSONL recovers from malformed lines and reports parse locations", async() 
         '{"tex":"x","options":{"output":"invalid"}}',
         '{"tex":"x","options":{"minRuleThickness":1e309}}',
         '{"tex":"x","options":{"maxExpand":-1e309}}',
+        JSON.stringify({tex: "\\begin{array}{{c}}a\\end{array}"}),
+        JSON.stringify({tex: "\\begin{array}{\\frac12}\\end{array}"}),
         JSON.stringify({tex: "x\u2028y\u2029z"}),
         JSON.stringify({tex: "x\\badcommand"}),
         JSON.stringify({tex: "y"}),
@@ -155,6 +157,20 @@ test("JSONL recovers from malformed lines and reports parse locations", async() 
     });
     for (const result of results) {
         expect(result.error.message).toBeTruthy();
+    }
+});
+
+test("JSONL recovers from unexpected renderer exceptions", async() => {
+    const render = jest.spyOn(katex, "renderToString");
+    render.mockImplementationOnce(() => {
+        throw new Error("render failed");
+    });
+    try {
+        const [first, second] = await batch([{tex: "x"}, {tex: "y"}]);
+        expect(first).toEqual({error: {message: "render failed"}});
+        expect(second).toEqual({output: katex.renderToString("y", {})});
+    } finally {
+        render.mockRestore();
     }
 });
 
