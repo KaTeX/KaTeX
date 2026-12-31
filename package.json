@@ -65,6 +65,16 @@
         "default": "./dist/contrib/render-a11y-string.mjs"
       }
     },
+    "./contrib/siunitx": {
+      "require": {
+        "types": "./types/contrib/siunitx.d.cts",
+        "default": "./dist/contrib/siunitx.js"
+      },
+      "import": {
+        "types": "./types/contrib/siunitx.d.mts",
+        "default": "./dist/contrib/siunitx.mjs"
+      }
+    },
     "./*": "./*"
   },
   "homepage": "https://katex.org",

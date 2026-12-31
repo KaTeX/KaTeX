@@ -87,6 +87,18 @@ and they all support WOFF2 so preloading WOFF2 fonts is enough.
 See [Google Web Fundamentals - Web Font Optimization](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/webfont-optimization)
 for more detail.
 
+## Using extensions
+
+Load [extensions](libs.md#extensions) after KaTeX and before rendering any
+expressions that use them. For example, to enable chemical equations and
+SI units, include these scripts in order before auto-render.
+
+```html
+<script defer src="/katex/katex.min.js"></script>
+<script defer src="/katex/contrib/mhchem.min.js"></script>
+<script defer src="/katex/contrib/siunitx.min.js"></script>
+```
+
 ## Module Loaders
 ### AMD
 ```html
@@ -158,7 +170,10 @@ katex/
 │   ├── mhchem.mjs
 │   ├── render-a11y-string.js
 │   ├── render-a11y-string.min.js
-│   └── render-a11y-string.mjs
+│   ├── render-a11y-string.mjs
+│   ├── siunitx.js
+│   ├── siunitx.min.js
+│   └── siunitx.mjs
 └── fonts/                # WOFF2/WOFF/TTF font files (required)
 ```
 
