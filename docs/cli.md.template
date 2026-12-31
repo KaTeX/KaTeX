@@ -21,8 +21,8 @@ then run `node dist/cli.js`.
 ## Streaming with JSON Lines
 
 Run `katex --jsonl` to render multiple expressions in one process. Send one
-UTF-8 JSON object per line. KaTeX ignores a single UTF-8 byte order mark
-at the start of the stream. It writes one JSON response per line, in order,
+UTF-8 JSON object per line (after an optional byte order mark at the start
+of the stream). KaTeX writes one JSON response per line, in order,
 as soon as each request is complete. You can wait for a response before
 sending the next line or send a whole batch.
 
@@ -52,9 +52,10 @@ separate for unrelated sources.
 
 Success returns `{"output":"..."}` with the requested markup. Invalid requests
 and rendering errors return `{"error":{"message":"..."}}`. For parse errors,
-KaTeX also includes `position` and `length` when available. These give the
-zero-based offset and span length in UTF-16 code units. With `--no-throw-on-error` or
-`"throwOnError": false`, KaTeX renders parse errors as markup.
+the `error` object may also include `position` (the zero-based offset) and
+`length` (the span length), both in UTF-16 code units. With
+`--no-throw-on-error` or `"throwOnError": false`, KaTeX renders parse errors
+as markup.
 
 Request errors leave the stream open. Diagnostics go to standard error.
 Setup and stream failures cause a nonzero exit. For file-based batches,
