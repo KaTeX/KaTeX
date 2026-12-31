@@ -2130,6 +2130,13 @@ describe("A MathML font tree-builder", function() {
         expect(markup).toContain("<mo>+</mo>");
     });
 
+    it("should preserve double-struck Unicode letters in MathML", function() {
+        const tex = r`ℕ\text{ℂℍℕℙℚℝℤ}`;
+        const markup = katex.renderToString(tex, {output: "mathml"});
+        expect(markup).toContain(">ℕ</mi>");
+        expect(markup).toContain("<mtext>ℂℍℕℙℚℝℤ</mtext>");
+    });
+
     it("should render \\mathbb{" + contents + "} with the correct mathvariants", function() {
         const tex = `\\mathbb{${contents}}`;
         const tree = getParsed(tex);
