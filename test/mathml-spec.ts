@@ -30,6 +30,12 @@ const getMathML = function(expr: any, settings: any = new Settings()) {
 };
 
 describe("A MathML builder", function() {
+    it("should render double angle brackets as single operators", () => {
+        const mathml = getMathML("\\llangle x\\rrangle");
+        expect(mathml).toMatch(/<mo[^>]*>⟪<\/mo>/);
+        expect(mathml).toMatch(/<mo[^>]*>⟫<\/mo>/);
+    });
+
     it('should generate the right types of nodes', () => {
         expect(getMathML("\\sin{x}+1\\;\\text{a}")).toMatchSnapshot();
     });
