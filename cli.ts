@@ -211,8 +211,13 @@ async function streamJsonLines(
         if (windowsPipe) {
             await once(output, "open");
         }
+        let atStart = true;
         let pending = "";
-        for await (const chunk of chunks) {
+        for await (let chunk of chunks) {
+            if (atStart && chunk.length > 0) {
+                chunk = chunk.replace(/^\uFEFF/, "");
+                atStart = false;
+            }
             const lines = chunk.split("\n");
             lines[0] = pending + lines[0];
             pending = lines.pop()!;

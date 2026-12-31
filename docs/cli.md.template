@@ -21,7 +21,8 @@ then run `node dist/cli.js`.
 ## Streaming with JSON Lines
 
 Run `katex --jsonl` to render multiple expressions in one process. Send one
-UTF-8 JSON object per line. KaTeX writes one JSON response per line, in order,
+UTF-8 JSON object per line. KaTeX ignores a single UTF-8 byte order mark
+at the start of the stream. It writes one JSON response per line, in order,
 as soon as each request is complete. You can wait for a response before
 sending the next line or send a whole batch.
 

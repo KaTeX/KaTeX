@@ -131,6 +131,24 @@ test("JSONL rejects tokenized macros without replacing the dictionary", async() 
     expect(c).toEqual(a);
 });
 
+test("JSONL ignores one UTF-8 BOM only at the start of the stream", async() => {
+    const line = '{"tex":"x"}';
+    const stdin = Readable.from([
+        Buffer.from([0xef]), Buffer.from([0xbb]), Buffer.from([0xbf]),
+        line + "\n\uFEFF" + line,
+    ]);
+    const stdout = new PassThrough();
+    const result = text(stdout);
+    const program = createProgram(katex, stdin, stdout);
+    await program.parseAsync(["--jsonl"], {from: "user"});
+    const [first, second] = (await result).trimEnd().split("\n");
+    expect(JSON.parse(first)).toEqual({output: katex.renderToString("x", {})});
+    expect(JSON.parse(second).error.message).toBeTruthy();
+    expect(await run(["--jsonl"], "\uFEFF")).toBe("");
+    const double = await run(["--jsonl"], "\uFEFF\uFEFF" + line);
+    expect(JSON.parse(double).error.message).toBeTruthy();
+});
+
 test("JSONL recovers from malformed lines and reports parse locations", async() => {
     const input = [
         "{", "", "null", '{"tex":42}', '{"tex":"x","options":null}',
