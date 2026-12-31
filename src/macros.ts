@@ -251,7 +251,7 @@ defineMacro("\\textcopyright", "\\html@mathml{\\textcircled{c}}{\\char`©}");
 defineMacro("\\copyright",
     "\\TextOrMath{\\textcopyright}{\\text{\\textcopyright}}");
 defineMacro("\\textregistered",
-    "\\html@mathml{\\textcircled{\\scriptsize R}}{\\char`®}");
+    "\\html@mathml{\\textcircled{\\@sfsize R}}{\\char`®}");
 
 // Characters omitted from Unicode range 1D400–1D7FF
 defineMacro("\u212C", "\\mathscr{B}");  // script
