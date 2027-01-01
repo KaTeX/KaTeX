@@ -378,7 +378,11 @@ const handleObject = (
         }
 
         case "pmb": {
-            a11yStrings.push("bold");
+            buildRegion(a11yStrings, (regionStrings) => {
+                regionStrings.push("start bold");
+                buildA11yStrings(tree.body, regionStrings, atomType);
+                regionStrings.push("end bold");
+            });
             break;
         }
 
@@ -430,6 +434,9 @@ const handleObject = (
                     regionStrings.push("start index");
                     buildA11yStrings(index, regionStrings, atomType);
                     regionStrings.push("end index");
+                    regionStrings.push("of");
+                    buildA11yStrings(body, regionStrings, atomType);
+                    regionStrings.push("end root");
                     return;
                 }
 
