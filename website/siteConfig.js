@@ -136,6 +136,11 @@ const users = [
         infoLink: 'https://markproeditor.com/',
     },
     {
+        caption: 'Markdown Preview',
+        image: 'https://markdown.vivekbhange.tech/favicon.svg',
+        infoLink: 'https://markdown.vivekbhange.tech/',
+    },
+    {
         caption: 'Markdown to PDF',
         image: 'https://markdowntopdf.app/icon-512.png',
         infoLink: 'https://markdowntopdf.app/',
