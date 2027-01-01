@@ -4014,6 +4014,19 @@ describe("A macro expander", function() {
             .toParseLike`1{2{34}35}3`;
     });
 
+    it("\\global only affects the current expansion of a macro", () => {
+        expect`\def\assign{\def}\global\assign\x{1}{\assign\x{2}}\x`.toParseLike`{}1`;
+    });
+
+    it("\\global doesn't affect later renders that share macros", () => {
+        const macros: MacroMap = {};
+        const settings = new Settings({macros});
+        expect`\gdef\assign{\def}\global\assign\x{1}`.toParse(settings);
+        expect(macros["\\x"]).toBeTruthy();
+        expect`\assign\y{2}`.toParse(settings);
+        expect(macros["\\y"]).toBeUndefined();
+    });
+
     it("\\global needs to followed by macro prefixes, \\def or \\edef", () => {
         expect`\global\def\foo{}\foo`.toParseLike``;
         expect`\global\edef\foo{}\foo`.toParseLike``;
