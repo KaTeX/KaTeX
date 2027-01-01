@@ -13,6 +13,8 @@ import SourceLocation from "./SourceLocation";
 import Namespace from "./Namespace";
 import macros from "./macros";
 
+const defaultTieMacro = macros["~"];
+
 import type {MacroContextInterface, MacroDefinition, MacroExpansion, MacroArg}
     from "./defineMacro";
 import type Settings from "./Settings";
@@ -290,7 +292,9 @@ export default class MacroExpander implements MacroContextInterface {
             this.pushToken(topToken);
             return false;
         }
-        this.countExpansion(1);
+        if (!(name === "~" && this.macros.get(name) === defaultTieMacro)) {
+            this.countExpansion(1);
+        }
         let tokens = expansion.tokens;
         const args = this.consumeArgs(expansion.numArgs, expansion.delimiters);
         if (expansion.numArgs) {

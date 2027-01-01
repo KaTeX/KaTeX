@@ -1021,6 +1021,63 @@ describe("A tie parser", function() {
 
         expect(parse[2].type).toEqual("spacing");
     });
+
+    it("should build like \\nobreakspace in math and text modes", function() {
+        expect(mathTie).toBuildLike(r`a\nobreakspace b`);
+        expect(r`\text{a~b}`).toBuildLike(r`\text{a\nobreakspace b}`);
+        expect(textTie).toBuildLike(r`\text{a\nobreakspace\ b}`);
+        const stripAnnotation = (markup: string) =>
+            markup.replace(/<annotation[^>]*>.*?<\/annotation>/, "");
+        expect(stripAnnotation(
+            katex.renderToString(mathTie, {output: "mathml"})
+        )).toEqual(stripAnnotation(
+            katex.renderToString(r`a\nobreakspace b`, {output: "mathml"})
+        ));
+        expect(stripAnnotation(
+            katex.renderToString(r`\text{a~b}`, {output: "mathml"})
+        )).toEqual(stripAnnotation(
+            katex.renderToString(r`\text{a\nobreakspace b}`, {output: "mathml"})
+        ));
+        expect(stripAnnotation(
+            katex.renderToString(textTie, {output: "mathml"})
+        )).toEqual(stripAnnotation(
+            katex.renderToString(r`\text{a\nobreakspace\ b}`, {output: "mathml"})
+        ));
+    });
+
+    it("should preserve macro semantics and literal \\char tildes", function() {
+        expect(r`a\noexpand~b`).toBuildLike(r`ab`);
+        expect(r`\edef\foo{a~b}\def~{x}\foo`).toBuildLike(r`a\nobreakspace b`);
+        const stripAnnotation = (markup: string) =>
+            markup.replace(/<annotation[^>]*>.*?<\/annotation>/, "");
+        for (const expr of ["\\char`\\~", r`\char126`]) {
+            const html = katex.renderToString(expr, {output: "html"});
+            const mathml = stripAnnotation(
+                katex.renderToString(expr, {output: "mathml"}));
+            expect(html).toContain(">~<");
+            expect(html).not.toContain("\u00a0");
+            expect(mathml).toContain(`<mi mathvariant="normal">~</mi>`);
+            expect(mathml).not.toContain("\u00a0");
+        }
+        const textHtml = katex.renderToString(r`\text{\char126}`,
+            {output: "html"});
+        const textMml = stripAnnotation(
+            katex.renderToString(r`\text{\char126}`, {output: "mathml"}));
+        expect(textHtml).toContain(">~<");
+        expect(textHtml).not.toContain("\u00a0");
+        expect(textMml).toContain("<mtext>~</mtext>");
+        expect(textMml).not.toContain("\u00a0");
+    });
+
+    it("should still allow redefining ~ as an active character", function() {
+        expect(r`\def~{x}a~b`).toBuildLike(r`axb`);
+        expect(r`\renewcommand{~}{x}a~b`).toBuildLike(r`axb`);
+        expect(r`\newcommand{~}{x}`).not.toParse();
+        expect(r`\let\foo=~ \def~{x}a\foo b~c`).toBuildLike(
+            r`a\nobreakspace bxc`);
+        expect(mathTie).toBuildLike(
+            r`axb`, new Settings({macros: {"~": "x"}}));
+    });
 });
 
 describe("A delimiter sizing parser", function() {
@@ -4633,6 +4690,30 @@ describe("The maxExpand setting", () => {
         const count = (1 + 2 + 4 + 8 + 16 + 32) * 4 + 4;
         expect(example).toParse(new Settings({maxExpand: count}));
         expect(example).not.toParse(new Settings({maxExpand: count - 1}));
+    });
+
+    it("should not count ~ towards the expansion limit", () => {
+        expect`a~b`.toBuild(new Settings({maxExpand: 0}));
+        expect`\text{a~b}`.toBuild(new Settings({maxExpand: 0}));
+        expect(`\\texttt{${"~".repeat(1050)}}`).toBuild();
+        // User redefinitions of ~ (or \nobreakspace) must still be counted.
+        expect`\def~{x}a~b`.toParse(new Settings({maxExpand: 1}));
+        expect`\def~{x}a~b`.not.toParse(new Settings({maxExpand: 0}));
+        expect`\def~{x}a~~b`.not.toParse(new Settings({maxExpand: 1}));
+        expect`\def\nobreakspace{~}~`.not.toParse(
+            new Settings({maxExpand: 10}));
+        expect`\let\nobreakspace=~ ~`.not.toParse(
+            new Settings({maxExpand: 10}));
+        // Preserves source location on errors involving expanded ~.
+        let kernErr: ParseError | undefined;
+        try {
+            katex.renderToString(r`\kern~`);
+        } catch (e) {
+            kernErr = e as ParseError;
+        }
+        expect(kernErr).toBeInstanceOf(ParseError);
+        expect(kernErr?.position).toBeDefined();
+        expect(kernErr?.length).toBeDefined();
     });
 });
 
