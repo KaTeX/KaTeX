@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.7](https://github.com/KaTeX/KaTeX/compare/v0.19.6...v0.19.7) (2027-01-01)
+
+
+### Features
+
+* **cli:** support streaming renders via JSON Lines ([#4408](https://github.com/KaTeX/KaTeX/issues/4408)) ([1a0b5f3](https://github.com/KaTeX/KaTeX/commit/1a0b5f305d9e7b2d7b7ec35521cfeff49fdfb54d))
+
 ## [0.19.6](https://github.com/KaTeX/KaTeX/compare/v0.19.5...v0.19.6) (2026-12-30)
 
 
