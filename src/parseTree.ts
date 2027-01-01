@@ -32,12 +32,17 @@ const parseTree = function(
         if (!settings.displayMode) {
             throw new ParseError("\\tag works only in display equations");
         }
-        tree = [{
-            type: "tag",
-            mode: "text",
-            body: tree,
-            tag: parser.subparse([new Token("\\df@tag")]),
-        }];
+        try {
+            tree = [{
+                type: "tag",
+                mode: "text",
+                body: tree,
+                tag: parser.subparse([new Token("\\df@tag")]),
+            }];
+        } finally {
+            // The tag is parsed after parse() has already cleaned up its groups.
+            parser.gullet.endGroups();
+        }
     }
 
     return tree;

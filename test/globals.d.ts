@@ -8,17 +8,6 @@ declare const afterAll: any;
 declare const afterEach: any;
 declare const jest: any;
 
-declare interface NodeRequire {
-    (name: string): any;
-    resolve(name: string): string;
-}
-
-declare const require: NodeRequire;
-declare const process: any;
-declare const __dirname: string;
-declare const global: any;
-declare const module: any;
-
 declare module "json-stable-stringify" {
     const stringify: any;
     export default stringify;
