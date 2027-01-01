@@ -71,7 +71,9 @@ defineFunction({
         if (globalMap[token.text]) {
             // KaTeX doesn't have \par, so ignore \long
             if (funcName === "\\global" || funcName === "\\\\globallong") {
-                token.text = globalMap[token.text];
+                // Avoid modifying the token in place because it may be
+                // shared with a stored macro definition.
+                parser.nextToken = new Token(globalMap[token.text], token.loc);
             }
             return assertNodeType(parser.parseFunction(), "internal");
         }
