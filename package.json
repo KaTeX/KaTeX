@@ -1,6 +1,6 @@
 {
   "name": "katex",
-  "version": "0.19.5",
+  "version": "0.19.6",
   "description": "Fast math typesetting for the web.",
   "main": "dist/katex.js",
   "types": "types/katex.d.ts",

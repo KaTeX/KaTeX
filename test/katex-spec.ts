@@ -3575,6 +3575,17 @@ describe("A parser that does not throw on unsupported commands", function() {
         const html = katex.renderToString(`2^&"<>`, noThrowSettings);
         expect(html).toMatchSnapshot();
     });
+
+    it("should keep the source in errors that contain an accented i", function() {
+        for (const expression of ["maître \\frac", "ï \\frac", "í \\frac", "ì \\frac"]) {
+            const html = katex.renderToString(expression, {
+                throwOnError: false,
+                strict: "ignore",
+            });
+            expect(html).toContain(`>${expression}</span>`);
+            expect(html).not.toContain("undefined");
+        }
+    });
 });
 
 describe("ParseError properties", function() {
