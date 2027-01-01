@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.8](https://github.com/KaTeX/KaTeX/compare/v0.19.7...v0.19.8) (2027-01-01)
+
+
+### Bug Fixes
+
+* prevent \global from modifying stored macro definitions ([#4411](https://github.com/KaTeX/KaTeX/issues/4411)) ([f6d2226](https://github.com/KaTeX/KaTeX/commit/f6d2226dd3586c470ad125eb95ce12976c617f26))
+
 ## [0.19.7](https://github.com/KaTeX/KaTeX/compare/v0.19.6...v0.19.7) (2027-01-01)
 
 
