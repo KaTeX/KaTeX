@@ -246,6 +246,11 @@ const users = [
         infoLink: 'https://techambition.com',
     },
     {
+        caption: 'Tembrica Calculus Solver',
+        image: 'https://tembrica.com/android-chrome-512x512.png',
+        infoLink: 'https://tembrica.com/en/calculus-solver',
+    },
+    {
         caption: 'TeXglass',
         image: 'https://klepo0.github.io/TeXglass/icons/icon-512.png',
         infoLink: 'https://klepo0.github.io/TeXglass/',
