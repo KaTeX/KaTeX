@@ -256,6 +256,11 @@ const users = [
         infoLink: 'https://tiddlywiki.com/',
     },
     {
+        caption: 'Tembrica Calculus Solver',
+        image: 'https://tembrica.com/android-chrome-512x512.png',
+        infoLink: 'https://tembrica.com/en/calculus-solver',
+    },
+    {
         caption: 'Tutti Quanti Shelf',
         image: 'https://codeberg.org/tonton-pixel/tutti-quanti-shelf/media/branch/master/icons/icon-256.png',
         infoLink: 'https://codeberg.org/tonton-pixel/tutti-quanti-shelf',
