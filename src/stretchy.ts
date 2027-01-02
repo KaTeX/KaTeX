@@ -391,6 +391,17 @@ export const stretchyEnclose = function(
         }
 
         img = makeSvgSpan([], [svgNode], options);
+
+        const color = options.getColor();
+        if (label === "cancelto" && color && /^#(.{4}|.{8})$/.test(color)) {
+            // The strokes of the arrowhead overlap. To avoid darker spots, draw
+            // them in an opaque color and apply the alpha channel to them all.
+            const digits = color.length === 5 ? 1 : 2;
+            const alpha = parseInt(color.slice(-digits), 16);
+            img.style.color = color.slice(0, -digits);
+            img.style.opacity = String(
+                +(alpha / (16 ** digits - 1)).toFixed(4));
+        }
     }
 
     img.height = totalHeight;

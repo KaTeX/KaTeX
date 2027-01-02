@@ -118,6 +118,8 @@ defineFunction({
         node.setAttribute(
             "notation", "updiagonalstrike updiagonalarrow northeastarrow");
 
+        // Unlike in HTML, the value takes up space. Without the arrow, which
+        // some browsers do not draw, it would collide with what follows.
         const valueOptions = options.havingStyle(valueStyle(options.style));
         return new MathNode(
             "msup", [node, mml.buildGroup(group.to, valueOptions)]);

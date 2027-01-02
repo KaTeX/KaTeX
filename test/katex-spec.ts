@@ -3120,6 +3120,19 @@ describe("A \\cancelto builder", function() {
         expect(markup).toContain("<line");
         expect(markup).not.toMatch(/\sid=|url\(/);
     });
+
+    it("should apply a transparent color to the arrow as a whole", function() {
+        // The strokes of the arrowhead overlap, so they must be opaque.
+        const getArrowStyle = (color: string) =>
+            /<span style="([^"]*)height:[^"]*"><svg/.exec(katex.renderToString(
+                `\\textcolor{${color}}{\\cancelto{0}{x}}`))![1];
+
+        expect(getArrowStyle("#0008")).toBe("color:#000;opacity:0.5333;");
+        expect(getArrowStyle("#FF000080")).toBe("color:#FF0000;opacity:0.502;");
+        expect(getArrowStyle("#f00")).toBe("color:#f00;");
+        expect(getArrowStyle("#ff0000")).toBe("color:#ff0000;");
+        expect(getArrowStyle("red")).toBe("color:red;");
+    });
 });
 
 describe("A \\sout parser", function() {
