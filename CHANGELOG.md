@@ -1,6 +1,13 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.9](https://github.com/KaTeX/KaTeX/compare/v0.19.8...v0.19.9) (2027-01-02)
+
+
+### Bug Fixes
+
+* report malformed genfrac and array arguments as ParseError ([#4394](https://github.com/KaTeX/KaTeX/issues/4394)) ([e18d469](https://github.com/KaTeX/KaTeX/commit/e18d469e4097dfd1815aa0d8285b0a27bf535570)), closes [#4256](https://github.com/KaTeX/KaTeX/issues/4256)
+
 ## [0.19.8](https://github.com/KaTeX/KaTeX/compare/v0.19.7...v0.19.8) (2027-01-01)
 
 
