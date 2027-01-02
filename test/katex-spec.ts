@@ -561,8 +561,8 @@ describe("A frac parser", function() {
     it("should read the genfrac style like LaTeX's \\ifcase", function() {
         const styles = {
             display: ["0", "-0", "00", "0 ", " 0"],
-            text: ["1", "+1", "01", "--1", "- -1", "1, 2", "1\\text{x}"],
-            script: ["2"],
+            text: ["1", "+1", "01", "--1", "- -1", "1, 2", "1\\text{x}", "1\\relax2"],
+            script: ["2", "2\\relax0", "% comment\n2"],
             scriptscript: ["3", "4", "12", "-1", "-2", "---1"],
         };
         for (const [style, args] of Object.entries(styles)) {
@@ -571,6 +571,11 @@ describe("A frac parser", function() {
                 expect([arg, parse.style]).toEqual([arg, style]);
             }
         }
+    });
+
+    it("should stop at a macro-expanded \\relax in the genfrac style", function() {
+        const parse = getParsed`\def\one{1\relax}\genfrac{}{}{}{\one2}{a}{b}`;
+        expect(parse[0].style).toEqual("text");
     });
 
     it("should fail, given math as a line thickness to genfrac", function() {

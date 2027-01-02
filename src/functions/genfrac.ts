@@ -5,7 +5,7 @@ import {MathNode, TextNode} from "../mathMLTree";
 import ParseError from "../ParseError";
 import type {ParseNode} from "../types/nodes";
 import Style from "../Style";
-import {assertNodeType, isPlainCharacter} from "../parseNode";
+import {assertNodeType} from "../parseNode";
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
 import {calculateSize, makeEm} from "../units";
@@ -361,7 +361,7 @@ defineFunction({
     names: ["\\genfrac"],
     numArgs: 6,
     allowedInArgument: true,
-    argTypes: ["math", "math", "size", "text", "math", "math"],
+    argTypes: ["math", "math", "size", "string", "math", "math"],
 
     handler({parser}, args) {
         const numer = args[4];
@@ -388,22 +388,12 @@ defineFunction({
             hasBarLine = barSize.number > 0;
         }
 
-        // Find out if we want displaystyle, textstyle, etc.
-        const styleArg = assertNodeType(args[3], "ordgroup");
+        // Keep \relax as a number terminator when scanning the \ifcase index.
+        const styleArg = assertNodeType(args[3], "raw");
         let style: MathStyle | null = null;
 
-        if (styleArg.body.length > 0) {
-            let text = "";
-
-            for (const node of styleArg.body) {
-                if (!isPlainCharacter(node, true)) {
-                    break;
-                }
-                text += node.text;
-            }
-
-            const match = /^([+\- ]*)([0-9]+)/.exec(text);
-
+        if (styleArg.string) {
+            const match = /^([+\- ]*)([0-9]+)/.exec(styleArg.string);
             if (!match) {
                 throw new ParseError("Invalid style for \\genfrac", styleArg);
             }

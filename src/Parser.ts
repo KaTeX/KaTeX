@@ -588,16 +588,20 @@ export default class Parser {
                     resetFont: true,
                 } : null;
             }
+            case "string":
             case "raw": {
                 // Skip spaces and comments up to the opening brace while % is still a comment
                 this.gullet.consumeSpaces();
                 const percentCatcode = this.gullet.lexer.catcodes["%"];
-                this.gullet.lexer.setCatcode("%", 12); // other character
+                if (type === "raw") {
+                    this.gullet.lexer.setCatcode("%", 12); // other character
+                }
                 const token = this.parseStringGroup(optional);
                 this.gullet.lexer.setCatcode("%", percentCatcode);
                 return token != null ? {
                     type: "raw",
                     mode: "text",
+                    loc: token.loc,
                     string: token.text,
                 } : null;
             }
