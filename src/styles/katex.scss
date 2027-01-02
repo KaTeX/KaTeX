@@ -639,6 +639,109 @@ $display-margin: 1em 0 !default;
         left: calc(50% + 0.3em);
         text-align: right;
     }
+
+    @media (forced-colors: active) {
+        // Give the whole formula one background. Per-element backplates
+        // would obscure overlapping parts of the formula (#716, #4049).
+        forced-color-adjust: none;
+        color: CanvasText;
+        background-color: Canvas;
+
+        * {
+            forced-color-adjust: none;
+            color: inherit;
+            background-color: transparent !important;
+        }
+
+        // Filled boxes set --katex-contrast-color, so links inside them use
+        // HighlightText against the Highlight fill.
+        a[href] {
+            color: var(--katex-contrast-color, LinkText);
+
+            &:visited {
+                color: var(--katex-contrast-color, VisitedText);
+            }
+        }
+
+        // Forced colors normally drop non-url() background images, but
+        // forced-color-adjust: none disables that. Gradients could hide text.
+        [style*="gradient("] {
+            background-image: none !important;
+        }
+
+        &,
+        * {
+            outline-color: currentColor !important;
+            text-decoration-color: currentColor !important;
+            text-emphasis-color: currentColor !important;
+
+            // Keep the transparent frames of \fcolorbox in both HTML and
+            // MathML. Match only the styles KaTeX emits, not trusted styles.
+            &:not(
+                .fcolorbox[style$="border-color:transparent;"],
+                .fcolorbox[style$="border-color: transparent;"],
+                mpadded[style^="border:"][style$=" solid transparent"]
+            ) {
+                border-color: currentColor !important;
+            }
+        }
+
+        // Match a color declaration in both serialized markup and DOM styles,
+        // without matching border-color, background-color or \phantom.
+        [style^="color:"],
+        [style*=";color:"],
+        [style*="; color:"],
+        [mathcolor]:not([mathcolor="transparent"]) {
+            &:not([style*="transparent"]) {
+                color: var(--katex-contrast-color, ActiveText) !important;
+            }
+        }
+
+        // The universal color: inherit overrides MathML presentation attributes.
+        [mathcolor="transparent"] {
+            color: transparent;
+        }
+
+        // \colorbox and \fcolorbox paint the background in one layer and
+        // put the padded content in the next. In \fbox the order is reversed.
+        $filled-box: ':is(.colorbox, .fcolorbox):not(' +
+            '[style*="background-color:transparent"], ' +
+            '[style*="background-color: transparent"])';
+
+        #{$filled-box},
+        mpadded[mathbackground]:not([mathbackground="transparent"]) {
+            background-color: Highlight !important;
+        }
+
+        @mixin highlight-text {
+            --katex-contrast-color: HighlightText;
+
+            color: HighlightText !important;
+        }
+
+        #{$filled-box},
+        mpadded[mathbackground]:not([mathbackground="transparent"]) {
+            @include highlight-text;
+        }
+
+        // Keep :has() in its own rule. Browsers without it would otherwise
+        // drop the whole selector list.
+        .vlist > span:has(> #{$filled-box}) + span > .boxpad {
+            @include highlight-text;
+        }
+
+        // Without :has(), the padded content of a filled box keeps
+        // CanvasText. Drop the Highlight fill there so it stays readable.
+        @supports not selector(:has(*)) {
+            #{$filled-box} {
+                background-color: transparent !important;
+            }
+        }
+
+        mspace[mathbackground] {
+            background-color: currentColor !important;
+        }
+    }
 }
 
 .katex-display {
