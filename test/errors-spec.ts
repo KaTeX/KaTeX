@@ -3,6 +3,29 @@ import {strictSettings} from "./helpers";
 
 describe("Parser:", function() {
 
+    describe("#parseExpression", function() {
+        it("rejects ^ in text mode", function() {
+            expect`\text{x^2}`.toFailWithParseError(
+                   "'^' not allowed in text mode at position 8: \\text{x^̲2}");
+        });
+        it("rejects _ in text mode", function() {
+            expect`\fbox{V_a}`.toFailWithParseError(
+                   "'_' not allowed in text mode at position 8: \\fbox{V_̲a}");
+        });
+        it("rejects ^ and _ in a nested group in text mode", function() {
+            expect`\text{{^x}}`.toFailWithParseError(
+                   "'^' not allowed in text mode at position 8: \\text{{^̲x}}");
+            expect`\textbf{a {b_c}}`.toFailWithParseError(
+                   "'_' not allowed in text mode at position 13:" +
+                   " \\textbf{a {b_̲c}}");
+        });
+        it("rejects ^ after math nested in text mode", function() {
+            expect`\text{$x^2$^3}`.toFailWithParseError(
+                   "'^' not allowed in text mode at position 12:" +
+                   " \\text{$x^2$^̲3}");
+        });
+    });
+
     describe("#handleInfixNodes", function() {
         it("rejects repeated infix operators", function() {
             expect`1\over 2\over 3`.toFailWithParseError(

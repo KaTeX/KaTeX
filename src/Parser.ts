@@ -211,6 +211,12 @@ export default class Parser {
             }
             const atom = this.parseAtom(breakOnTokenText);
             if (!atom) {
+                // Superscripts and subscripts only exist in math mode.
+                if (this.mode === "text" &&
+                        (lex.text === "^" || lex.text === "_")) {
+                    throw new ParseError(
+                        `'${lex.text}' not allowed in text mode`, lex);
+                }
                 break;
             } else if (atom.type === "internal") {
                 // Internal nodes do not appear in parse tree

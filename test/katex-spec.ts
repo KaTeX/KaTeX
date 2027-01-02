@@ -826,6 +826,10 @@ describe("A text parser", function() {
         expect`\text{graph: \(y = mx + b\)}`.toParse(strictSettings);
     });
 
+    it("should parse escaped and math-mode ^ and _ within text group", () => {
+        expect`\text{a\_b \^a $x^2_1$ \(y_i^2\)}`.toParse(strictSettings);
+    });
+
     it("should parse math within text within math within text", function() {
         expect`\text{hello $x + \text{world $y$} + z$}`.toParse(strictSettings);
         expect`\text{hello \(x + \text{world $y$} + z\)}`.toParse(strictSettings);
