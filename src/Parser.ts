@@ -361,11 +361,14 @@ export default class Parser {
             // Lex the first token
             const lex = this.fetch();
 
-            if (lex.text === "\\limits" || lex.text === "\\nolimits") {
-                // We got a limit control
+            if (lex.text === "\\limits" || lex.text === "\\nolimits" ||
+                lex.text === "\\displaylimits") {
+                // We got a limit control. \displaylimits restores the
+                // default: limits above and below only in display style.
+                const displayOnly = lex.text === "\\displaylimits";
                 if (base && base.type === "op") {
-                    base.limits = lex.text === "\\limits";
-                    base.alwaysHandleSupSub = true;
+                    base.limits = lex.text !== "\\nolimits";
+                    base.alwaysHandleSupSub = !displayOnly;
                 } else if (base && base.type === "operatorname") {
                     if (base.alwaysHandleSupSub) {
                         base.limits = lex.text === "\\limits";

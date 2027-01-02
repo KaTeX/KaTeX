@@ -385,6 +385,8 @@ Available functions include:
 | $\iiint$ `\iiint`| $\smallint$ `\smallint` | $\biguplus$ `\biguplus`  | $\bigcup$ `\bigcup`
 | $\oint$ `\oint`  | $\oiint$ `\oiint`       | $\oiiint$ `\oiiint`      | $\bigsqcup$ `\bigsqcup`
 
+Also `\bigtimes` $\bigtimes$ (from mathtools).
+
 Direct Input: $∫ ∬ ∭ ∮ ∏ ∐ ∑ ⋀ ⋁ ⋂ ⋃ ⨀ ⨁ ⨂ ⨄ ⨆$ ∯ ∰
 
 ### Binary Operators
@@ -644,6 +646,7 @@ In cases where KaTeX fonts do not have a bold glyph, `\pmb` can simulate one. Fo
 |$\scriptscriptstyle x$ `\scriptscriptstyle x` (The size of subsequent sub/superscripts)
 |$\lim\limits_x$ `\lim\limits_x`
 |$\lim\nolimits_x$ `\lim\nolimits_x`
+|$\int\displaylimits_a^b$ `\int\displaylimits_a^b`
 |$\verb!x^2!$ `\verb!x^2!`
 
 `\text{…}` will accept nested `$…$` fragments and render them in math mode.
