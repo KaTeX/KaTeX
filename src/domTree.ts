@@ -179,6 +179,7 @@ export type CssStyle = Partial<{
     position: string;
     textShadow: string;
     top: string;
+    visibility: string;
     width: string;
     verticalAlign: string;
 }> & {};

@@ -28,8 +28,11 @@ defineFunction({
             false
         );
 
-        // \phantom isn't supposed to affect the elements it contains.
-        // See "color" for more details.
+        // Keep the atom classes and spacing intact. Hide the whole box so that
+        // backgrounds, selections, and forced colors cannot reveal its contents.
+        for (const element of elements) {
+            element.style.visibility = "hidden";
+        }
         return makeFragment(elements);
     },
     mathmlBuilder: (group, options) => {
@@ -59,6 +62,7 @@ defineFunction({
         const inner = makeSpan(
             ["katex-inner"],
             [html.buildGroup(group.body, options.withPhantom())]);
+        inner.style.visibility = "hidden";
         const fix = makeSpan(["katex-fix"], []);
         return makeSpan(
             ["mord", "rlap"], [inner, fix], options);
