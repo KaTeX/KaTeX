@@ -196,8 +196,11 @@ export const buildExpression = function(
                    lastGroup.getAttribute('mathvariant')) {
                 lastGroup.children.push(...group.children);
                 continue;
-            // Concatenate adjacent <mn>s
-            } else if (group.type === 'mn' && lastGroup.type === 'mn') {
+            // Concatenate adjacent <mn>s, unless the font changes, as in
+            // 2\mathbf{1}, which is a product and not the number 21
+            } else if (group.type === 'mn' && lastGroup.type === 'mn' &&
+                group.getAttribute('mathvariant') ===
+                   lastGroup.getAttribute('mathvariant')) {
                 lastGroup.children.push(...group.children);
                 continue;
             // Concatenate <mn>...</mn> followed by <mi>.</mi>
@@ -215,7 +218,10 @@ export const buildExpression = function(
                 (lastGroup.type === 'mn' || isNumberPunctuation(lastGroup))
             ) {
                 const base = group.children[0];
-                if (base instanceof MathNode && base.type === 'mn') {
+                if (base instanceof MathNode && base.type === 'mn' &&
+                    (lastGroup.type !== 'mn' ||
+                     base.getAttribute('mathvariant') ===
+                        lastGroup.getAttribute('mathvariant'))) {
                     base.children = [...lastGroup.children, ...base.children];
                     groups.pop();
                 }

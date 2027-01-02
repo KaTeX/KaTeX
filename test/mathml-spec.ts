@@ -39,6 +39,24 @@ describe("A MathML builder", function() {
         expect(getMathML("1{,}000{,}000")).toMatchSnapshot();
     });
 
+    it('should not concatenate digits in different fonts', () => {
+        expect(getMathML("2\\mathbf{1}")).toContain(
+            "<mn>2</mn><mn mathvariant=\"bold\">1</mn>");
+        expect(getMathML("\\mathbf{1}2")).toContain(
+            "<mn mathvariant=\"bold\">1</mn><mn>2</mn>");
+        expect(getMathML("2\\mathbf{1}^T")).toContain(
+            "<mn>2</mn><msup><mn mathvariant=\"bold\">1</mn><mi>T</mi></msup>");
+        expect(getMathML("2\\mathbb{1}_A")).toContain(
+            "<mn>2</mn><msub><mn mathvariant=\"double-struck\">1</mn>");
+    });
+
+    it('should concatenate digits in the same font', () => {
+        expect(getMathML("\\mathbf{1.25}")).toContain(
+            "<mn mathvariant=\"bold\">1.25</mn>");
+        expect(getMathML("\\mathbf{12^3}")).toContain(
+            "<msup><mn mathvariant=\"bold\">12</mn>");
+    });
+
     it('should make prime operators into <mo> nodes', () => {
         expect(getMathML("f'")).toMatchSnapshot();
     });
