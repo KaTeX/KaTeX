@@ -470,6 +470,7 @@ async function takeScreenshots() {
     for (const key of listOfCases) {
         await takeScreenshot(key);
     }
+    await checkLinks();
 
     if (listOfFailed.length) {
         console.error("Failed: " + listOfFailed.join(" "));
@@ -644,6 +645,46 @@ async function takeScreenshot(key) {
         }
         if (!opts.new) {
             await fs.unlink(bufFile);
+        }
+    }
+}
+
+//////////////////////////////////////////////////////////////////////
+// Check that links inside vertical lists can be clicked
+
+const linkCases = {
+    LinksArray: "\\begin{array}{c}\\href{https://katex.org/}{a} \\\\ " +
+        "\\href{https://katex.org/}{b} \\\\ " +
+        "\\href{https://katex.org/}{c}\\end{array}",
+    LinksFrac: "\\frac{\\href{https://katex.org/}{a}}" +
+        "{\\href{https://katex.org/}{b}}",
+};
+
+async function checkLinks() {
+    for (const [key, tex] of Object.entries(linkCases)) {
+        await driver.get(katexURL + "test/screenshotter/test.html?tex=" +
+            encodeURIComponent(tex));
+        await driver.executeAsyncScript(
+            "var callback = arguments[arguments.length - 1]; " +
+            "load_fonts_and_images(callback);");
+        const {total, blocked} = await driver.executeScript(
+            "var links = document.querySelectorAll('#math a'); " +
+            "var blocked = 0; " +
+            "for (var i = 0; i < links.length; i++) { " +
+            "  var r = links[i].getBoundingClientRect(); " +
+            "  var el = document.elementFromPoint(" +
+            "    r.left + r.width / 2, r.top + r.height / 2); " +
+            "  if (!links[i].contains(el)) blocked++; " +
+            "} " +
+            "return {total: links.length, blocked: blocked};");
+        if (total > 0 && blocked === 0) {
+            console.log(`* ok  ${key}`);
+        } else {
+            console.log(`error ${key}: ${blocked} of ${total} links blocked`);
+            listOfFailed.push(key);
+            if (exitStatus === 0) {
+                exitStatus = 1;
+            }
         }
     }
 }
