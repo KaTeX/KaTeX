@@ -13,6 +13,7 @@ import functions from "./functions";
 import symbols from "./symbols";
 import {makeEm} from "./units";
 import ParseError from "./ParseError";
+import {Token} from "./Token";
 
 import type {MacroContextInterface, MacroExpansion} from "./defineMacro";
 
@@ -279,6 +280,42 @@ defineMacro("\\mathstrut", "\\vphantom{(}");
 
 // \underbar from TeXbook p 353
 defineMacro("\\underbar", "\\underline{\\text{#1}}");
+
+// Plain TeX's \root#1\of#2, equivalent to LaTeX's \sqrt[#1]{#2}.
+// The braces let #1 contain a "]", which would otherwise end the optional
+// argument of \sqrt. The radicand is left for \sqrt to consume.
+defineMacro("\\root", (context) => {
+    const {tokens, start, end} = context.consumeArg(["\\of"]);
+    const sqrt = new Token("\\sqrt", start.loc);
+    sqrt.noexpand = true;  // use the built-in \sqrt even if it's redefined
+    const open = [new Token("{", start.loc)];
+    const close = [new Token("}", end.loc)];
+    // consumeArg drops the first "{" and last "}" of an argument even if they
+    // belong to different groups, as in {a}+{b}, leaving a}+{b.
+    let depth = 0;
+    let unbalanced = false;
+    for (let i = tokens.length - 1; i >= 0; i--) {
+        if (tokens[i].text === "{") {
+            depth++;
+        } else if (tokens[i].text === "}" && --depth < 0) {
+            unbalanced = true;
+            break;
+        }
+    }
+    if (unbalanced) {
+        // Restore them, inside the pair that \sqrt drops when it reads its
+        // optional argument.
+        open.push(new Token("{", start.loc));
+        close.push(new Token("}", end.loc));
+    }
+    return {
+        tokens: [  // reversed
+            new Token("]", end.loc), ...close, ...tokens,
+            ...open, new Token("[", start.loc), sqrt,
+        ],
+        numArgs: 0,
+    };
+});
 
 // \not is defined by base/fontmath.ltx via
 // \DeclareMathSymbol{\not}{\mathrel}{symbols}{"36}

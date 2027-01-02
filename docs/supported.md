@@ -452,6 +452,8 @@ $\sqrt{x}$ `\sqrt{x}`
 
 $\sqrt[3]{x}$ `\sqrt[3]{x}`
 
+$\root 3 \of x$ `\root 3 \of x`
+
 ## Relations
 
 $\stackrel{!}{=}$ `\stackrel{!}{=}`

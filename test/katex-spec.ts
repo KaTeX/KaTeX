@@ -1492,6 +1492,64 @@ describe("A sqrt parser", function() {
     });
 });
 
+describe("A \\root...\\of parser", function() {
+    it("should parse like \\sqrt with an optional argument", function() {
+        expect`\root 3 \of x`.toParseLike`\sqrt[3]{x}`;
+        expect`\root{3}\of{x}`.toParseLike`\sqrt[3]{x}`;
+        expect`\root{a+b}\of x`.toParseLike`\sqrt[a+b]{x}`;
+        expect`\root n+1 \of {a+b}`.toParseLike`\sqrt[n+1]{a+b}`;
+        expect`\root\of x`.toParseLike`\sqrt[]{x}`;
+    });
+
+    it("should take only one group as the radicand", function() {
+        expect`\root 3 \of xy`.toParseLike`\sqrt[3]{x}y`;
+        expect`\root 3 \of x^2`.toParseLike`\sqrt[3]{x}^2`;
+    });
+
+    it("should allow brackets in the index", function() {
+        expect`\root [n] \of x`.toParseLike`\sqrt[{[n]}]{x}`;
+        expect`\root a] \of x`.toParseLike`\sqrt[{a]}]{x}`;
+    });
+
+    it("should allow an index that starts and ends with a group", function() {
+        expect`\root {a}+{b}\of x`.toBuildLike`\sqrt[{{a}+{b}}]{x}`;
+        expect`\root{a}^{b}\of x`.toBuildLike`\sqrt[{{a}^{b}}]{x}`;
+        expect`\root {a}]{b}\of x`.toBuildLike`\sqrt[{{a}]{b}}]{x}`;
+    });
+
+    it("should not depend on the current definition of \\sqrt", function() {
+        expect`\def\sqrt#1{#1}\root 3 \of x`.toParseLike`\sqrt[3]{x}`;
+        expect`\def\sqrt#1{#1}\edef\q{\root 3 \of x}\q`
+            .toParseLike`\sqrt[3]{x}`;
+    });
+
+    it("should nest", function() {
+        expect`\root 3 \of {\root 4 \of x}`.toParseLike`\sqrt[3]{\sqrt[4]{x}}`;
+        expect`\root{\root 2 \of n}\of x`
+            .toParseLike`\sqrt[{\sqrt[2]{n}}]{x}`;
+    });
+
+    it("should expand macros in the index and the radicand", function() {
+        expect`\def\n{3}\def\r{x}\root\n\of\r`.toParseLike`\sqrt[3]{x}`;
+    });
+
+    it("should build", function() {
+        expect`\root 3 \of x`.toBuildLike`\sqrt[3]{x}`;
+    });
+
+    it("should fail without \\of or a radicand", function() {
+        expect`\root 3 x`.not.toParse();
+        expect`{\root 3} \of x`.not.toParse();
+        expect`\root 3 \of`.not.toParse();
+    });
+
+    it("should be possible to redefine", function() {
+        expect`\let\root=\sqrt\root{x}`.toParseLike`\sqrt{x}`;
+        expect`\root{x}`.toParseLike("\\sqrt{x}",
+            new Settings({macros: {"\\root": "\\sqrt"}}));
+    });
+});
+
 describe("A TeX-compliant parser", function() {
     it("should work", function() {
         expect`\frac 2 3`.toParse();
