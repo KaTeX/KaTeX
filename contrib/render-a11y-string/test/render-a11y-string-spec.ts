@@ -131,6 +131,13 @@ describe("renderA11yString", () => {
             );
         });
 
+        test("\\cancelto", () => {
+            const result = renderA11yString("\\cancelto{0}{a}");
+            expect(result).toMatchInlineSnapshot(
+                `"start cancel, a, end cancel, start value, 0, end value"`,
+            );
+        });
+
         test("\\fbox", () => {
             const result = renderA11yString("\\fbox{a}");
             expect(result).toMatchInlineSnapshot(`"start box, a, end box"`);

@@ -244,7 +244,7 @@ Any character can be written with the `\char` function and the Unicode code in h
 | $\text{\sout{abc}}$ `\text{\sout{abc}}`                                 | $\boxed{\pi=\frac c d}$ `\boxed{\pi=\frac c d}`                           |
 | $a_{\angl n}$ `$a_{\angl n}`                                            | $a_\angln$ `a_\angln`                                                     |
 | $\overbracket{a+b+c}^{\text{note}}$ `\overbracket{a+b+c}^{\text{note}}` | $\underbracket{a+b+c}_{\text{note}}$ `\underbracket{a+b+c}_{\text{note}}` |
-| $\phase{-78^\circ}$`\phase{-78^\circ}`                                  |                                                                           |
+| $\phase{-78^\circ}$`\phase{-78^\circ}`                                  | $\cancelto{0}{x+1}$ `\cancelto{0}{x+1}`                                   |
 
 
 `\tag{hi} x+y^{2x}`

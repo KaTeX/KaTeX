@@ -2990,6 +2990,151 @@ describe("A strike-through builder", function() {
     });
 });
 
+describe("A \\cancelto parser", function() {
+    it("should not fail", function() {
+        expect`\cancelto{0}{x}`.toParse();
+        expect`\cancelto{0}{x^2}`.toParse();
+        expect`\cancelto{0}{x}^2`.toParse();
+        expect`\cancelto 0 x`.toParse();
+        expect`\cancelto{\frac12}{\frac{4}{8}}`.toParse();
+    });
+
+    it("should read the value before the canceled expression", function() {
+        const parse = getParsed`\cancelto{0}{x}`[0];
+
+        expect(parse.type).toEqual("cancelto");
+        expect(parse.to.body[0].text).toEqual("0");
+        expect(parse.body.body[0].text).toEqual("x");
+    });
+
+    it("should be grouped more tightly than supsubs", function() {
+        const parse = getParsed`\cancelto 0 x^2`[0];
+
+        expect(parse.type).toEqual("supsub");
+        expect(parse.base.type).toEqual("cancelto");
+    });
+
+    it("should require two arguments", function() {
+        expect`\cancelto{0}`.not.toParse();
+    });
+
+    it("should fail in text mode", function() {
+        expect`\text{\cancelto{0}{x}}`.not.toParse();
+    });
+});
+
+describe("A \\cancelto builder", function() {
+    it("should not fail", function() {
+        expect`\cancelto{0}{x}`.toBuild();
+        expect`\cancelto{0}{x}_2^2`.toBuild();
+        expect`\cancelto{\infty}{\frac{x+1}{2}}`.toBuild();
+        expect`e^{\cancelto{0}{x}}`.toBuild();
+    });
+
+    it("should produce mords", function() {
+        expect(getBuilt`\cancelto{0}{x}`[0].classes).toContain("mord");
+        expect(getBuilt`\cancelto{0}{+}`[0].classes).toContain("mord");
+        expect(getBuilt`\cancelto{0}{+}`[0].classes).not.toContain("mbin");
+    });
+
+    it("should not affect horizontal spacing", function() {
+        for (const node of [
+            getBuilt`\cancelto{0}{x}`[0],
+            getBuilt`\cancelto{0}{x+1}`[0],
+        ]) {
+            const inner = node.children[0].children[0].children[0]
+                .children[0].children[1];
+            const {paddingLeft = "0em", paddingRight} = inner.style;
+            const {marginLeft = "0em", marginRight} = node.style;
+            expect(parseFloat(marginLeft) + parseFloat(paddingLeft)).toBe(0);
+            expect(parseFloat(marginRight) + parseFloat(paddingRight)).toBe(0);
+        }
+    });
+
+    it("should make room for the value above the expression", function() {
+        const cancel = getBuilt`\cancel{x+1}`[0];
+        const cancelto = getBuilt`\cancelto{0}{x+1}`[0];
+        const tall = getBuilt`\cancelto{\frac12}{x+1}`[0];
+
+        expect(cancelto.height).toBeGreaterThan(cancel.height);
+        expect(tall.height).toBeGreaterThan(cancelto.height);
+    });
+
+    it("should set the value one style smaller, as LaTeX does", function() {
+        // The last child of the vlist is the value.
+        const getValue = (options: {displayMode: boolean}) => {
+            const [node] = getBuilt("\\cancelto{0}{x}", new Settings(options));
+            const vlist = node.children[0].children[0].children[0];
+            return vlist.children[vlist.children.length - 1].children[1]
+                .children[0];
+        };
+
+        // \textstyle in \displaystyle, \scriptstyle in \textstyle
+        expect(getValue({displayMode: true}).classes).not.toContain("size3");
+        expect(getValue({displayMode: false}).classes)
+            .toEqual(expect.arrayContaining(["reset-size6", "size3"]));
+    });
+
+    it("should raise a value with depth above the arrow", function() {
+        const getHeightAboveValue = (value: string) => {
+            const [node] = getBuilt(`\\cancelto{${value}}{x}`);
+            const [sup] = getBuilt(`{\\scriptstyle ${value}}`);
+            return node.height - sup.height;
+        };
+        const [y] = getBuilt("{\\scriptstyle y}");
+
+        // y has a descender. x does not.
+        expect(getHeightAboveValue("y") - getHeightAboveValue("x"))
+            .toBeCloseTo(y.depth - 0.05, 5);
+    });
+
+    it("should draw a steeper arrow for tall characters", function() {
+        // The arrow extends 0.4em above tall content, 0.2em above wide content.
+        const getArrowHeight = (expr: string) =>
+            parseFloat(/<svg [^>]*height="([\d.]+)em"/
+                .exec(katex.renderToString(expr))![1]);
+        const getHeight = (expr: string) => {
+            const [{height, depth}] = getBuilt(expr);
+            return height + depth;
+        };
+
+        // x is wider than it is tall. 5 is taller than it is wide.
+        expect(getArrowHeight("\\cancelto{0}{x}"))
+            .toBeCloseTo(getHeight("x") + 0.2, 3);
+        expect(getArrowHeight("\\cancelto{0}{5}"))
+            .toBeCloseTo(getHeight("5") + 0.4 + 0.2, 3);
+        expect(getArrowHeight("\\cancelto{0}{55}"))
+            .toBeCloseTo(getHeight("5") + 0.2, 3);
+
+        // The font and the italic correction matter, too.
+        expect(getArrowHeight("\\cancelto{0}{\\mathfrak{x}}"))
+            .toBeCloseTo(getHeight("\\mathfrak{x}") + 0.4 + 0.2, 3);
+        expect(getArrowHeight("\\cancelto{0}{T}"))
+            .toBeCloseTo(getHeight("T") + 0.2, 3);
+    });
+
+    it("should draw an arrow without using ids", function() {
+        // Ids would clash if a page had more than one \cancelto.
+        const markup = katex.renderToString("\\cancelto{0}{x}");
+
+        expect(markup).toContain("<line");
+        expect(markup).not.toMatch(/\sid=|url\(/);
+    });
+
+    it("should apply a transparent color to the arrow as a whole", function() {
+        // The strokes of the arrowhead overlap, so they must be opaque.
+        const getArrowStyle = (color: string) =>
+            /<span style="([^"]*)height:[^"]*"><svg/.exec(katex.renderToString(
+                `\\textcolor{${color}}{\\cancelto{0}{x}}`))![1];
+
+        expect(getArrowStyle("#0008")).toBe("color:#000;opacity:0.5333;");
+        expect(getArrowStyle("#FF000080")).toBe("color:#FF0000;opacity:0.502;");
+        expect(getArrowStyle("#f00")).toBe("color:#f00;");
+        expect(getArrowStyle("#ff0000")).toBe("color:#ff0000;");
+        expect(getArrowStyle("red")).toBe("color:red;");
+    });
+});
+
 describe("A \\sout parser", function() {
     it("should work in text mode", function() {
         expect`\text{\sout{abc}}`.toParse();

@@ -656,6 +656,36 @@ exports[`A MathML builder should preserve reflected content in MathML 1`] = `
 </math>
 `;
 
+exports[`A MathML builder should render \\cancelto as an arrow with a superscript 1`] = `
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <semantics>
+    <mrow>
+      <msup>
+        <menclose notation="updiagonalstrike updiagonalarrow northeastarrow">
+          <mrow>
+            <mi>
+              x
+            </mi>
+            <mo>
+              +
+            </mo>
+            <mn>
+              1
+            </mn>
+          </mrow>
+        </menclose>
+        <mn>
+          0
+        </mn>
+      </msup>
+    </mrow>
+    <annotation encoding="application/x-tex">
+      \\cancelto{0}{x+1}
+    </annotation>
+  </semantics>
+</math>
+`;
+
 exports[`A MathML builder should render boldsymbol with the correct mathvariants 1`] = `
 <math xmlns="http://www.w3.org/1998/Math/MathML">
   <semantics>
