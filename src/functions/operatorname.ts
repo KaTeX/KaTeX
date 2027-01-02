@@ -77,8 +77,18 @@ export const htmlBuilder: HtmlBuilderSupSub<"operatorname"> = (grp, options) => 
 
 const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
     // The steps taken here are similar to the html version.
-    let expression: Array<MathNode | TextNode> = mml.buildExpression(
-        group.body, options.withFont("mathrm"));
+    // Bare operators are ordinary characters, without space around them.
+    const body = group.body.map((child): AnyParseNode => {
+        if (child.type !== "atom") {
+            return child;
+        } else if (child.text === "\\ldotp") {
+            // As a textord, this would become a decimal point. {\ldotp} stays
+            // an operator, also without space.
+            return {type: "ordgroup", mode: child.mode, body: [child]};
+        }
+        return {type: "textord", mode: child.mode, text: child.text};
+    });
+    const expression = mml.buildExpression(body, options.withFont("mathrm"));
 
     // Is expression a string or has it something like a fraction?
     let isAllString = true;  // default
@@ -88,11 +98,11 @@ const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
             // Do nothing
         } else if (node instanceof MathNode) {
             switch (node.type) {
-                case "mi":
                 case "mn":
                 case "mspace":
                 case "mtext":
                     break;  // Do nothing yet.
+                case "mi":
                 case "mo": {
                     const child = node.children[0];
                     if (node.children.length === 1 &&
@@ -100,7 +110,7 @@ const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
                         child.text =
                             child.text.replace(/\u2212/, "-")
                                 .replace(/\u2217/, "*");
-                    } else {
+                    } else if (node.type === "mo") {
                         isAllString = false;
                     }
                     break;
@@ -113,14 +123,16 @@ const mathmlBuilder: MathMLBuilder<"operatorname"> = (group, options) => {
         }
     }
 
+    let identifier;
     if (isAllString) {
         // Write a single TextNode instead of multiple nested tags.
         const word = expression.map(node => node.toText()).join("");
-        expression = [new TextNode(word)];
+        identifier = new MathNode("mi", [new TextNode(word)]);
+        identifier.setAttribute("mathvariant", "normal");
+    } else {
+        // <mi> can only contain text, so don't wrap anything else in it.
+        identifier = mml.makeRow(expression);
     }
-
-    const identifier = new MathNode("mi", expression);
-    identifier.setAttribute("mathvariant", "normal");
 
     // \u2061 is the same as &ApplyFunction;
     // ref: https://www.w3schools.com/charsets/ref_html_entities_a.asp
