@@ -4696,14 +4696,40 @@ describe("The maxExpand setting", () => {
         expect`a~b`.toBuild(new Settings({maxExpand: 0}));
         expect`\text{a~b}`.toBuild(new Settings({maxExpand: 0}));
         expect(`\\texttt{${"~".repeat(1050)}}`).toBuild();
-        // User redefinitions of ~ (or \nobreakspace) must still be counted.
+        // User redefinitions of ~ (or \nobreakspace) must still be counted,
+        // even when the replacement text matches the built-in tie macro.
+        expect`a~b`.not.toParse(
+            new Settings({maxExpand: 0, macros: {"~": "\\nobreakspace"}}));
+        expect`a~b`.toParse(
+            new Settings({maxExpand: 1, macros: {"~": "\\nobreakspace"}}));
         expect`\def~{x}a~b`.toParse(new Settings({maxExpand: 1}));
         expect`\def~{x}a~b`.not.toParse(new Settings({maxExpand: 0}));
         expect`\def~{x}a~~b`.not.toParse(new Settings({maxExpand: 1}));
+        expect`\def~{\nobreakspace}a~b`.not.toParse(
+            new Settings({maxExpand: 0}));
+        expect`\def~{\nobreakspace}a~b`.toParse(new Settings({maxExpand: 1}));
+        expect`{\def~{\nobreakspace}a~b}c~d`.toParse(
+            new Settings({maxExpand: 1}));
+        expect`{\def~{\nobreakspace}a~b}c~d`.not.toParse(
+            new Settings({maxExpand: 0}));
+        expect`\renewcommand{~}{\nobreakspace}a~b`.not.toParse(
+            new Settings({maxExpand: 1}));
+        expect`\renewcommand{~}{\nobreakspace}a~b`.toParse(
+            new Settings({maxExpand: 2}));
+        expect`\let~=~a~b`.not.toParse(new Settings({maxExpand: 0}));
+        expect`\let~=~a~b`.toParse(new Settings({maxExpand: 1}));
         expect`\def\nobreakspace{~}~`.not.toParse(
             new Settings({maxExpand: 10}));
         expect`\let\nobreakspace=~ ~`.not.toParse(
             new Settings({maxExpand: 10}));
+        katex.__defineMacro("~", "x");
+        try {
+            expect`a~b`.not.toParse(new Settings({maxExpand: 0}));
+            expect`a~b`.toParse(new Settings({maxExpand: 1}));
+        } finally {
+            katex.__defineMacro("~", "\\nobreakspace");
+        }
+        expect`a~b`.toBuild(new Settings({maxExpand: 0}));
         // Preserves source location on errors involving expanded ~.
         let kernErr: ParseError | undefined;
         try {

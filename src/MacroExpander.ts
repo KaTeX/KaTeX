@@ -292,7 +292,11 @@ export default class MacroExpander implements MacroContextInterface {
             this.pushToken(topToken);
             return false;
         }
-        if (!(name === "~" && this.macros.get(name) === defaultTieMacro)) {
+        if (!(
+            name === "~" &&
+            !Object.prototype.hasOwnProperty.call(this.macros.current, name) &&
+            this.macros.builtins[name] === defaultTieMacro
+        )) {
             this.countExpansion(1);
         }
         let tokens = expansion.tokens;
