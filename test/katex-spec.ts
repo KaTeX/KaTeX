@@ -2134,9 +2134,9 @@ describe("A MathML font tree-builder", function() {
         const tex = `\\mathbb{${contents}}`;
         const tree = getParsed(tex);
         const markup = buildMathML(tree, tex, defaultOptions).toMarkup();
-        expect(markup).toContain("<mi mathvariant=\"double-struck\">A</mi>");
-        expect(markup).toContain("<mi mathvariant=\"double-struck\">x</mi>");
-        expect(markup).toContain("<mn mathvariant=\"double-struck\">2</mn>");
+        expect(markup).toContain("<mi>𝔸</mi>");
+        expect(markup).toContain("<mi>𝕩</mi>");
+        expect(markup).toContain("<mn>𝟚</mn>");
         expect(markup).toContain("<mi mathvariant=\"double-struck\">\u03c9</mi>");  // \omega
         expect(markup).toContain("<mi mathvariant=\"double-struck\">\u03A9</mi>"); // \Omega
         expect(markup).toContain("<mi mathvariant=\"double-struck\">\u0131</mi>");  // \imath
@@ -2186,11 +2186,11 @@ describe("A MathML font tree-builder", function() {
         const tex = `\\mathbf{${contents}}`;
         const tree = getParsed(tex);
         const markup = buildMathML(tree, tex, defaultOptions).toMarkup();
-        expect(markup).toContain("<mi mathvariant=\"bold\">A</mi>");
-        expect(markup).toContain("<mi mathvariant=\"bold\">x</mi>");
-        expect(markup).toContain("<mn mathvariant=\"bold\">2</mn>");
-        expect(markup).toContain("<mi mathvariant=\"bold\">\u03c9</mi>");   // \omega
-        expect(markup).toContain("<mi mathvariant=\"bold\">\u03A9</mi>");   // \Omega
+        expect(markup).toContain("<mi>𝐀</mi>");
+        expect(markup).toContain("<mi>𝐱</mi>");
+        expect(markup).toContain("<mn>𝟐</mn>");
+        expect(markup).toContain("<mi>𝛚</mi>");   // \omega
+        expect(markup).toContain("<mi>𝛀</mi>");   // \Omega
         expect(markup).toContain("<mi mathvariant=\"bold\">\u0131</mi>");   // \imath
         expect(markup).toContain("<mo>+</mo>");
     });
@@ -2199,8 +2199,8 @@ describe("A MathML font tree-builder", function() {
         const tex = `\\mathcal{${contents}}`;
         const tree = getParsed(tex);
         const markup = buildMathML(tree, tex, defaultOptions).toMarkup();
-        expect(markup).toContain("<mi mathvariant=\"script\">A</mi>");
-        expect(markup).toContain("<mi mathvariant=\"script\">x</mi>");
+        expect(markup).toContain("<mi>𝒜</mi>");
+        expect(markup).toContain("<mi>𝓍</mi>");
         expect(markup).toContain("<mn mathvariant=\"script\">2</mn>");
         expect(markup).toContain("<mi mathvariant=\"script\">\u03c9</mi>"); // \omega
         expect(markup).toContain("<mi mathvariant=\"script\">\u03A9</mi>"); // \Omega
@@ -2212,8 +2212,8 @@ describe("A MathML font tree-builder", function() {
         const tex = `\\mathfrak{${contents}}`;
         const tree = getParsed(tex);
         const markup = buildMathML(tree, tex, defaultOptions).toMarkup();
-        expect(markup).toContain("<mi mathvariant=\"fraktur\">A</mi>");
-        expect(markup).toContain("<mi mathvariant=\"fraktur\">x</mi>");
+        expect(markup).toContain("<mi>𝔄</mi>");
+        expect(markup).toContain("<mi>𝔵</mi>");
         expect(markup).toContain("<mn mathvariant=\"fraktur\">2</mn>");
         expect(markup).toContain("<mi mathvariant=\"fraktur\">\u03c9</mi>"); // \omega
         expect(markup).toContain("<mi mathvariant=\"fraktur\">\u03A9</mi>"); // \Omega
@@ -2225,8 +2225,8 @@ describe("A MathML font tree-builder", function() {
         const tex = `\\mathscr{${contents}}`;
         const tree = getParsed(tex);
         const markup = buildMathML(tree, tex, defaultOptions).toMarkup();
-        expect(markup).toContain("<mi mathvariant=\"script\">A</mi>");
-        expect(markup).toContain("<mi mathvariant=\"script\">x</mi>");
+        expect(markup).toContain("<mi>𝒜</mi>");
+        expect(markup).toContain("<mi>𝓍</mi>");
         expect(markup).toContain("<mn mathvariant=\"script\">2</mn>");
         expect(markup).toContain("<mi mathvariant=\"script\">\u03c9</mi>"); // \omega
         expect(markup).toContain("<mi mathvariant=\"script\">\u03A9</mi>"); // \Omega
@@ -2238,9 +2238,9 @@ describe("A MathML font tree-builder", function() {
         const tex = `\\mathsf{${contents}}`;
         const tree = getParsed(tex);
         const markup = buildMathML(tree, tex, defaultOptions).toMarkup();
-        expect(markup).toContain("<mi mathvariant=\"sans-serif\">A</mi>");
-        expect(markup).toContain("<mi mathvariant=\"sans-serif\">x</mi>");
-        expect(markup).toContain("<mn mathvariant=\"sans-serif\">2</mn>");
+        expect(markup).toContain("<mi>𝖠</mi>");
+        expect(markup).toContain("<mi>𝗑</mi>");
+        expect(markup).toContain("<mn>𝟤</mn>");
         expect(markup).toContain("<mi mathvariant=\"sans-serif\">\u03c9</mi>"); // \omega
         expect(markup).toContain("<mi mathvariant=\"sans-serif\">\u03A9</mi>"); // \Omega
         expect(markup).toContain("<mi mathvariant=\"sans-serif\">\u0131</mi>"); // \imath
@@ -2251,8 +2251,8 @@ describe("A MathML font tree-builder", function() {
         const tex = `\\mathsfit{${contents}}`;
         const tree = getParsed(tex);
         const markup = buildMathML(tree, tex, defaultOptions).toMarkup();
-        expect(markup).toContain("<mi mathvariant=\"sans-serif-italic\">A</mi>");
-        expect(markup).toContain("<mi mathvariant=\"sans-serif-italic\">x</mi>");
+        expect(markup).toContain("<mi>𝘈</mi>");
+        expect(markup).toContain("<mi>𝘹</mi>");
         expect(markup).toContain("<mn mathvariant=\"sans-serif-italic\">2</mn>");
         expect(markup).toContain("<mi mathvariant=\"sans-serif-italic\">\u03c9</mi>"); // \omega
         expect(markup).toContain("<mi mathvariant=\"sans-serif-italic\">\u03A9</mi>"); // \Omega
@@ -2260,12 +2260,39 @@ describe("A MathML font tree-builder", function() {
         expect(markup).toContain("<mo>+</mo>");
     });
 
+    it("should use the letters that Unicode has outside of the alphabets", () => {
+        const mathml = (tex: string) =>
+            buildMathML(getParsed(tex), tex, defaultOptions).toMarkup();
+        expect(mathml(r`\mathbb{CHNPQRZ}`)).toContain(
+            "<mi>ℂ</mi><mi>ℍ</mi><mi>ℕ</mi><mi>ℙ</mi><mi>ℚ</mi><mi>ℝ</mi><mi>ℤ</mi>");
+        expect(mathml(r`\mathfrak{CHIRZ}`)).toContain(
+            "<mi>ℭ</mi><mi>ℌ</mi><mi>ℑ</mi><mi>ℜ</mi><mi>ℨ</mi>");
+        expect(mathml(r`\mathscr{BEFHILMRego}`)).toContain(
+            "<mi>ℬ</mi><mi>ℰ</mi><mi>ℱ</mi><mi>ℋ</mi><mi>ℐ</mi><mi>ℒ</mi>" +
+            "<mi>ℳ</mi><mi>ℛ</mi><mi>ℯ</mi><mi>ℊ</mi><mi>ℴ</mi>");
+        expect(mathml(r`\mathbb{\Gamma\Pi\gamma\pi}`)).toContain(
+            "<mi>ℾ</mi><mi>ℿ</mi><mi>ℽ</mi><mi>ℼ</mi>");
+        expect(mathml(r`\mathbf{\digamma}`)).toContain("<mi>𝟋</mi>");
+    });
+
+    it("should keep the letters of text with a font", () => {
+        const tex = r`\text{\textbf{bold}}`;
+        const markup = buildMathML(getParsed(tex), tex, defaultOptions).toMarkup();
+        expect(markup).toContain("<mtext mathvariant=\"bold\">bold</mtext>");
+    });
+
+    it("should put the slash of \\not after a letter with a font", () => {
+        const tex = r`\not{\mathbf{A}} \not\mathbf{A}`;
+        const markup = buildMathML(getParsed(tex), tex, defaultOptions).toMarkup();
+        expect(markup).not.toMatch(/[\uD800-\uDBFF]\u0338/);
+    });
+
     it("should render a combination of font and color changes", function() {
         let tex = r`\textcolor{blue}{\mathbb R}`;
         let tree = getParsed(tex);
         let markup = buildMathML(tree, tex, defaultOptions).toMarkup();
         let node = "<mstyle mathcolor=\"blue\">" +
-            "<mi mathvariant=\"double-struck\">R</mi>" +
+            "<mi>ℝ</mi>" +
             "</mstyle>";
         expect(markup).toContain(node);
 
@@ -2274,7 +2301,7 @@ describe("A MathML font tree-builder", function() {
         tree = getParsed(tex);
         markup = buildMathML(tree, tex, defaultOptions).toMarkup();
         node = "<mstyle mathcolor=\"blue\">" +
-            "<mi mathvariant=\"double-struck\">R</mi>" +
+            "<mi>ℝ</mi>" +
             "</mstyle>";
         expect(markup).toContain(node);
     });

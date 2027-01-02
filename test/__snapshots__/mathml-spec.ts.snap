@@ -662,23 +662,23 @@ exports[`A MathML builder should render boldsymbol with the correct mathvariants
     <mrow>
       <mi>
         <mrow>
-          <mi mathvariant="bold-italic">
-            A
+          <mi>
+            𝑨
           </mi>
-          <mi mathvariant="bold-italic">
-            x
+          <mi>
+            𝒙
           </mi>
-          <mn mathvariant="bold">
-            2
+          <mn>
+            𝟐
           </mn>
-          <mi mathvariant="bold-italic">
-            k
+          <mi>
+            𝒌
           </mi>
-          <mi mathvariant="bold-italic">
-            ω
+          <mi>
+            𝝎
           </mi>
-          <mi mathvariant="bold">
-            Ω
+          <mi>
+            𝛀
           </mi>
           <mi mathvariant="bold">
             ı
