@@ -136,6 +136,11 @@ const users = [
         infoLink: 'https://markproeditor.com/',
     },
     {
+        caption: 'Markdific',
+        image: 'https://markdific.com/assets/favicon-markdific-ti.png',
+        infoLink: 'https://markdific.com/',
+    },
+    {
         caption: 'Markdown to PDF',
         image: 'https://markdowntopdf.app/icon-512.png',
         infoLink: 'https://markdowntopdf.app/',
