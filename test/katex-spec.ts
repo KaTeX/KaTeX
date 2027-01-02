@@ -558,6 +558,21 @@ describe("A frac parser", function() {
         expect(genfracAutoParse.type).toEqual("genfrac");
     });
 
+    it("should read the genfrac style like LaTeX's \\ifcase", function() {
+        const styles = {
+            display: ["0", "-0", "00", "0 ", " 0"],
+            text: ["1", "+1", "01", "--1", "- -1", "1, 2", "1\\text{x}"],
+            script: ["2"],
+            scriptscript: ["3", "4", "12", "-1", "-2", "---1"],
+        };
+        for (const [style, args] of Object.entries(styles)) {
+            for (const arg of args) {
+                const parse = getParsed(`\\genfrac(){1pt}{${arg}}{a}{b}`)[0];
+                expect([arg, parse.style]).toEqual([arg, style]);
+            }
+        }
+    });
+
     it("should fail, given math as a line thickness to genfrac", function() {
         const badGenFrac = "\\genfrac ( ] {b+c}{0}{a}{b+c}";
         expect(badGenFrac).not.toParse();

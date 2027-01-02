@@ -19,6 +19,9 @@ export type ArgType = "color" | "size" | "url" | "raw" | "original" | "hbox" |
 // LaTeX display style.
 export type MathStyle = "text" | "display" | "script" | "scriptscript";
 
+/** @deprecated Use `MathStyle` instead. */
+export type StyleStr = MathStyle;
+
 // Allowable token text for "break" arguments in parser.
 export type BreakToken = "]" | "}" | "\\endgroup" | "$" | "\\)" | "\\\\" | "\\end" |
     "EOF";

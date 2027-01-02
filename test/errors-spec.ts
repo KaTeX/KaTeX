@@ -318,6 +318,12 @@ describe("functions.js:", function() {
             expect`\genfrac{(}{)}{0pt}{\text{0}}{a}{b}`.toFailWithParseError(
                    "Invalid style for \\genfrac at position 20: …frac{(}{)}{0pt}{̲\\̲t̲e̲x̲t̲{̲0̲}̲}̲{a}{b}");
         });
+        it("rejects a style argument without a number", function() {
+            expect`\genfrac{(}{)}{0pt}{x}{a}{b}`.toFailWithParseError(
+                   "Invalid style for \\genfrac at position 20: …frac{(}{)}{0pt}{̲x̲}̲{a}{b}");
+            expect`\genfrac{(}{)}{0pt}{ }{a}{b}`.toFailWithParseError(
+                   "Invalid style for \\genfrac at position 20: …frac{(}{)}{0pt}{̲ ̲}̲{a}{b}");
+        });
     });
 
 });

@@ -5,7 +5,7 @@ import {MathNode, TextNode} from "../mathMLTree";
 import ParseError from "../ParseError";
 import type {ParseNode} from "../types/nodes";
 import Style from "../Style";
-import {assertCharacterGroup, assertNodeType} from "../parseNode";
+import {assertNodeType, isPlainCharacter} from "../parseNode";
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
 import {calculateSize, makeEm} from "../units";
@@ -345,12 +345,7 @@ defineFunction({
     },
 });
 
-const stylesByCode: readonly [
-    "display",
-    "text",
-    "script",
-    "scriptscript",
-] = ["display", "text", "script", "scriptscript"];
+const stylesByCode: MathStyle[] = ["display", "text", "script"];
 
 const delimFromValue = function(delimString: string): string | null {
     let delim = null;
@@ -394,16 +389,28 @@ defineFunction({
         }
 
         // Find out if we want displaystyle, textstyle, etc.
-        const errorMessage = "Invalid style for \\genfrac";
         const styleArg = assertNodeType(args[3], "ordgroup");
-        const styleText = assertCharacterGroup(styleArg, errorMessage, true).trim();
         let style: MathStyle | null = null;
 
         if (styleArg.body.length > 0) {
-            if (!/^[0-3]$/.test(styleText)) {
-                throw new ParseError(errorMessage, styleArg);
+            let text = "";
+
+            for (const node of styleArg.body) {
+                if (!isPlainCharacter(node, true)) {
+                    break;
+                }
+                text += node.text;
             }
-            style = stylesByCode[Number(styleText)];
+
+            const match = /^([+\- ]*)([0-9]+)/.exec(text);
+
+            if (!match) {
+                throw new ParseError("Invalid style for \\genfrac", styleArg);
+            }
+
+            const isNegative = match[1].split("-").length % 2 === 0;
+            const code = Number(match[2]) * (isNegative ? -1 : 1);
+            style = stylesByCode[code] ?? "scriptscript";
         }
 
         return wrapWithStyle({

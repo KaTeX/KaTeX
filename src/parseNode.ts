@@ -56,13 +56,18 @@ export function assertCharacterGroup(
 ): string {
     let text = "";
     for (const node of group.body) {
-        if (node.type === "textord") {
-            text += node.text;
-        } else if (allowSpaces && node.type === "spacing" && node.text === " ") {
-            text += " ";
-        } else {
+        if (!isPlainCharacter(node, allowSpaces)) {
             throw new ParseError(errorMessage, group);
         }
+        text += node.text;
     }
     return text;
+}
+
+export function isPlainCharacter(
+    node: AnyParseNode,
+    allowSpaces?: boolean,
+): node is ParseNode<"textord"> | ParseNode<"spacing"> {
+    return node.type === "textord" ||
+        (!!allowSpaces && node.type === "spacing" && node.text === " ");
 }
