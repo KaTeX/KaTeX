@@ -4,7 +4,7 @@
  */
 
 import {SymbolNode, Anchor, Span, PathNode, SvgNode, createClass} from "./domTree";
-import {getCharacterMetrics} from "./fontMetrics";
+import {getCharacterMetrics, hasFontMetrics} from "./fontMetrics";
 import symbols, {ligatures} from "./symbols";
 import {wideCharacterFont} from "./wide-character";
 import {calculateSize, makeEm} from "./units";
@@ -685,7 +685,28 @@ const retrieveTextFontName = (
         fontStylesName = "Regular";
     }
 
-    return `${baseFontName}-${fontStylesName}` as FontName;
+    const candidate = `${baseFontName}-${fontStylesName}` as FontName;
+    if (hasFontMetrics(candidate)) {
+        return candidate;
+    }
+
+    if (fontStylesName === "BoldItalic") {
+        const boldCandidate = `${baseFontName}-Bold` as FontName;
+        if (hasFontMetrics(boldCandidate)) {
+            return boldCandidate;
+        }
+        const italicCandidate = `${baseFontName}-Italic` as FontName;
+        if (hasFontMetrics(italicCandidate)) {
+            return italicCandidate;
+        }
+    }
+
+    const regularCandidate = `${baseFontName}-Regular` as FontName;
+    if (hasFontMetrics(regularCandidate)) {
+        return regularCandidate;
+    }
+
+    return candidate;
 };
 
 /**
