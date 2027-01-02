@@ -5,19 +5,22 @@ export type Mode = "math" | "text";
 //   - "color": An html color, like "#abc" or "blue"
 //   - "url": An url string, in which "\" will be ignored
 //   -        if it precedes [#$%&~_^\{}]
-//   - "raw": A string, allowing single character, percent sign,
-//            and nested braces
+//   - "string": A macro-expanded string with normal comment handling
+//   - "raw": Like "string", but treats % as a literal character
 //   - "original": The same type as the environment that the
 //                 function being parsed is in (e.g. used for the
 //                 bodies of functions like \textcolor where the
 //                 first argument is special and the second
 //                 argument is parsed normally)
 //   - Mode: Node group parsed in given mode.
-export type ArgType = "color" | "size" | "url" | "raw" | "original" | "hbox" |
-    "primitive" | Mode;
+export type ArgType = "color" | "size" | "url" | "string" | "raw" | "original" |
+    "hbox" | "primitive" | Mode;
 
 // LaTeX display style.
-export type StyleStr = "text" | "display" | "script" | "scriptscript";
+export type MathStyle = "text" | "display" | "script" | "scriptscript";
+
+/** @deprecated Use `MathStyle` instead. */
+export type StyleStr = MathStyle;
 
 // Allowable token text for "break" arguments in parser.
 export type BreakToken = "]" | "}" | "\\endgroup" | "$" | "\\)" | "\\\\" | "\\end" |

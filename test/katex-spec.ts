@@ -558,6 +558,40 @@ describe("A frac parser", function() {
         expect(genfracAutoParse.type).toEqual("genfrac");
     });
 
+    it("should read the genfrac style like LaTeX's \\ifcase", function() {
+        const styles = {
+            display: ["0", "-0", "00", "0 ", " 0"],
+            text: ["1", "+1", "01", "--1", "- -1", "1, 2", "1\\text{x}", "1\\relax2"],
+            script: ["2", "2\\relax0", "% comment\n2"],
+            scriptscript: ["3", "4", "12", "-1", "-2", "---1"],
+        };
+        for (const [style, args] of Object.entries(styles)) {
+            for (const arg of args) {
+                const parse = getParsed(`\\genfrac(){1pt}{${arg}}{a}{b}`)[0];
+                expect([arg, parse.style]).toEqual([arg, style]);
+            }
+        }
+    });
+
+    it("should stop at a macro-expanded \\relax in the genfrac style", function() {
+        const parse = getParsed`\def\one{1\relax}\genfrac{}{}{}{\one2}{a}{b}`;
+        expect(parse[0].style).toEqual("text");
+    });
+
+    it("should keep macro redefinitions local to the genfrac style", function() {
+        expect`\def\foo{a}\genfrac{}{}{}{1,\renewcommand{\foo}{b}}{\foo}{\foo}\foo`
+            .toParseLike`\genfrac{}{}{}{1}{a}{a}a`;
+    });
+
+    it("should keep macros local to an invalid genfrac style with globalGroup", function() {
+        const macros: MacroMap = {};
+        const html = katex.renderToString(r`\genfrac{}{}{}{x\newcommand{\foo}{b}}{a}{b}`, {
+            macros, globalGroup: true, throwOnError: false,
+        });
+        expect(html).toContain("katex-error");
+        expect(macros).not.toHaveProperty("\\foo");
+    });
+
     it("should fail, given math as a line thickness to genfrac", function() {
         const badGenFrac = "\\genfrac ( ] {b+c}{0}{a}{b+c}";
         expect(badGenFrac).not.toParse();
@@ -2365,6 +2399,11 @@ describe("An HTML extension builder", function() {
     it("should still treat % as a comment around the attribute value", () => {
         expect("\\htmlStyle %before\n{width:50%;}%after\n{x}")
             .toParseLike("\\htmlStyle{width:50%;}{x}", trustNonStrictSettings);
+    });
+
+    it("should keep macro redefinitions local to the raw attribute value", () => {
+        expect`\def\foo{a}\htmlClass{\renewcommand{\foo}{b}\foo}{\foo}\foo`
+            .toParseLike(r`\htmlClass{b}{a}a`, trustNonStrictSettings);
     });
 
     it("should not affect spacing", function() {

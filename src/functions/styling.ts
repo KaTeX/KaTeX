@@ -4,16 +4,16 @@ import Style from "../Style";
 import {sizingGroup} from "./sizing";
 
 import * as mml from "../buildMathML";
-import type {StyleStr} from "../types";
+import type {MathStyle} from "../types";
 
-const styleMap: Record<StyleStr, typeof Style.DISPLAY> = {
+const styleMap: Record<MathStyle, typeof Style.DISPLAY> = {
     "display": Style.DISPLAY,
     "text": Style.TEXT,
     "script": Style.SCRIPT,
     "scriptscript": Style.SCRIPTSCRIPT,
 };
 
-function isStyleStr(s: string): s is StyleStr {
+function isStyleStr(s: string): s is MathStyle {
     return s in styleMap;
 }
 

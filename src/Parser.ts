@@ -588,16 +588,20 @@ export default class Parser {
                     resetFont: true,
                 } : null;
             }
+            case "string":
             case "raw": {
                 // Skip spaces and comments up to the opening brace while % is still a comment
                 this.gullet.consumeSpaces();
                 const percentCatcode = this.gullet.lexer.catcodes["%"];
-                this.gullet.lexer.setCatcode("%", 12); // other character
+                if (type === "raw") {
+                    this.gullet.lexer.setCatcode("%", 12); // other character
+                }
                 const token = this.parseStringGroup(optional);
                 this.gullet.lexer.setCatcode("%", percentCatcode);
                 return token != null ? {
                     type: "raw",
                     mode: "text",
+                    loc: token.loc,
                     string: token.text,
                 } : null;
             }
@@ -640,6 +644,7 @@ export default class Parser {
         if (argToken == null) {
             return null;
         }
+        this.gullet.beginGroup();
         let str = "";
         let nextToken: Token;
         while ((nextToken = this.fetch()).text !== "EOF") {
@@ -647,6 +652,7 @@ export default class Parser {
             this.consume();
         }
         this.consume(); // consume the end of the argument
+        this.gullet.endGroup();
         argToken.text = str;
         return argToken;
     }

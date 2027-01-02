@@ -2,13 +2,14 @@ import defineFunction, {normalizeArgument} from "../defineFunction";
 import {makeLineSpan, makeSpan, makeVList} from "../buildCommon";
 import {makeCustomSizedDelim} from "../delimiter";
 import {MathNode, TextNode} from "../mathMLTree";
+import ParseError from "../ParseError";
 import type {ParseNode} from "../types/nodes";
 import Style from "../Style";
 import {assertNodeType} from "../parseNode";
 import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
 import {calculateSize, makeEm} from "../units";
-import type {StyleStr} from "../types";
+import type {MathStyle} from "../types";
 import type {HtmlBuilder, MathMLBuilder} from "../defineFunction";
 
 const htmlBuilder: HtmlBuilder<"genfrac"> = (group, options) => {
@@ -214,7 +215,7 @@ const mathmlBuilder: MathMLBuilder<"genfrac"> = (group, options) => {
 
 const wrapWithStyle = (
     frac: ParseNode<"genfrac">,
-    style?: StyleStr | null,
+    style: MathStyle | null,
 ): ParseNode<"genfrac"> => {
     if (!style) {
         return frac;
@@ -281,11 +282,11 @@ defineFunction({
         }
 
         const continued = funcName === "\\cfrac";
-        let style = null;
+        let style: MathStyle | null = null;
         if (continued || funcName.startsWith("\\d")) {
-            style = "display" as StyleStr;
+            style = "display";
         } else if (funcName.startsWith("\\t")) {
-            style = "text" as StyleStr;
+            style = "text";
         }
 
         return wrapWithStyle({
@@ -344,7 +345,7 @@ defineFunction({
     },
 });
 
-const stylArray: StyleStr[] = ["display", "text", "script", "scriptscript"];
+const stylesByCode: MathStyle[] = ["display", "text", "script"];
 
 const delimFromValue = function(delimString: string): string | null {
     let delim = null;
@@ -360,7 +361,7 @@ defineFunction({
     names: ["\\genfrac"],
     numArgs: 6,
     allowedInArgument: true,
-    argTypes: ["math", "math", "size", "text", "math", "math"],
+    argTypes: ["math", "math", "size", "string", "math", "math"],
 
     handler({parser}, args) {
         const numer = args[4];
@@ -387,17 +388,20 @@ defineFunction({
             hasBarLine = barSize.number > 0;
         }
 
-        // Find out if we want displaystyle, textstyle, etc.
-        let size = null;
-        let styl = args[3];
-        if (styl.type === "ordgroup") {
-            if (styl.body.length > 0) {
-                const textOrd = assertNodeType(styl.body[0], "textord");
-                size = stylArray[Number(textOrd.text)] as StyleStr;
+        // Keep \relax as a number terminator when scanning the \ifcase index.
+        const styleArg = assertNodeType(args[3], "raw");
+        let style: MathStyle | null = null;
+
+        if (styleArg.string) {
+            const match = /^([+\- ]*)([0-9]+)/.exec(styleArg.string);
+            if (!match) {
+                throw new ParseError("Invalid style for \\genfrac", styleArg);
             }
-        } else {
-            styl = assertNodeType(styl, "textord");
-            size = stylArray[Number(styl.text)] as StyleStr;
+
+            // TeX allows repeated signs. An odd number of minuses means negative.
+            const isNegative = (match[1].match(/-/g)?.length ?? 0) % 2 === 1;
+            const code = Number(match[2]) * (isNegative ? -1 : 1);
+            style = stylesByCode[code] ?? "scriptscript";
         }
 
         return wrapWithStyle({
@@ -410,7 +414,7 @@ defineFunction({
             barSize,
             leftDelim,
             rightDelim,
-        }, size);
+        }, style);
     },
 });
 

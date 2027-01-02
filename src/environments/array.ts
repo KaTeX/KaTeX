@@ -9,7 +9,6 @@ import ParseError from "../ParseError";
 import {
     assertCharacterGroup,
     assertNodeType,
-    assertSymbolNodeType,
     checkSymbolNodeType,
 } from "../parseNode";
 import {Token} from "../Token";
@@ -20,7 +19,7 @@ import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
 
 import type Parser from "../Parser";
-import type {StyleStr, Mode} from "../types";
+import type {MathStyle, Mode} from "../types";
 import type {AnyParseNode, ParseNode} from "../types/nodes";
 import type {HtmlBuilder, MathMLBuilder} from "../defineFunction";
 import type {HtmlDomNode} from "../domTree";
@@ -116,7 +115,7 @@ function parseArray(
         maxNumCols?: number;
         leqno?: boolean;
     },
-    style: StyleStr,
+    style: MathStyle,
 ): ParseNode<"array"> {
     parser.gullet.beginGroup();
     if (!singleRow) {
@@ -279,7 +278,7 @@ function parseArray(
 
 // Decides on a style for cells in an array according to whether the given
 // environment name starts with the letter 'd'.
-function dCellStyle(envName: string): StyleStr {
+function dCellStyle(envName: string): MathStyle {
     if (envName.slice(0, 1) === "d") {
         return "display";
     } else {
@@ -816,7 +815,10 @@ defineEnvironment({
         const colalign: AnyParseNode[] =
             symNode ? [args[0]] : assertNodeType(args[0], "ordgroup").body;
         const cols: AlignSpec[] = colalign.map(function(nde) {
-            const node = assertSymbolNodeType(nde);
+            const node = checkSymbolNodeType(nde);
+            if (!node) {
+                throw new ParseError("Invalid column alignment", args[0]);
+            }
             const ca = node.text;
             if ("lcr".includes(ca)) {
                 return {
@@ -951,7 +953,10 @@ defineEnvironment({
         const colalign: AnyParseNode[] =
             symNode ? [args[0]] : assertNodeType(args[0], "ordgroup").body;
         const cols: AlignSpec[] = colalign.map(function(nde) {
-            const node = assertSymbolNodeType(nde);
+            const node = checkSymbolNodeType(nde);
+            if (!node) {
+                throw new ParseError("Invalid column alignment", args[0]);
+            }
             const ca = node.text;
             // {subarray} only recognizes "l" & "c"
             if ("lc".includes(ca)) {
