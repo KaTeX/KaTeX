@@ -128,6 +128,12 @@ describe("A MathML builder", function() {
             .toMatchSnapshot();
     });
 
+    it('line segments use an overline character in MathML', () => {
+        const bar = '<mo stretchy="true">\u203e</mo>';
+        expect(getMathML("\\overlinesegment{AB}")).toContain(`${bar}</mover>`);
+        expect(getMathML("\\underlinesegment{AB}")).toContain(`${bar}</munder>`);
+    });
+
     it('tags use <mlabeledtr>', () => {
         expect(getMathML("\\tag{hi} x+y^2", {displayMode: true}))
             .toMatchSnapshot();
