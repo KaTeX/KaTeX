@@ -280,6 +280,11 @@ const users = [
         image: 'https://github.com/zzllrr/mather/raw/master/img/logo.jpg',
         infoLink: 'https://github.com/zzllrr/mather',
     },
+    {
+        caption: 'XiMaths',
+        image: 'https://ximaths.fr/icons/icon-512.png',
+        infoLink: 'https://ximaths.fr/',
+    },
 ];
 
 const {version} = require('../package.json');
