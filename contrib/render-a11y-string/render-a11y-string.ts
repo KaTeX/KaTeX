@@ -443,10 +443,15 @@ const handleObject = (
         case "supsub": {
             const {base, sub, sup} = tree;
             let isLog = false;
+            let isStacked = false;
 
             if (base) {
                 buildA11yStrings(base, a11yStrings, atomType);
                 isLog = base.type === "op" && base.name === "\\log";
+                // \stackrel and \overset are parsed as an op with a
+                // superscript, but the script isn't an exponent.
+                isStacked = base.type === "op" &&
+                    base.suppressBaseShift !== undefined;
             }
 
             if (sub) {
@@ -463,7 +468,7 @@ const handleObject = (
                     const supString = flatten(
                         buildA11yStrings(sup, [], atomType)).join(",");
 
-                    if (supString in powerMap) {
+                    if (!isStacked && supString in powerMap) {
                         regionStrings.push(powerMap[supString]);
                         return;
                     }
@@ -645,7 +650,9 @@ const handleObject = (
             // \neq and \ne are macros so we let "htmlmathml" render the mathmal
             // side of things and extract the text from that.
             // mclass values are prefixed with "m" (e.g. "mrel" -> "rel")
-            const atomType = tree.mclass.slice(1);
+            // "mord" is an ordinary symbol, which we call "normal" here.
+            const mclass = tree.mclass.slice(1);
+            const atomType = mclass === "ord" ? "normal" : mclass;
             if (atomType === "normal" || isAtom(atomType)) {
                 buildA11yStrings(tree.body, a11yStrings, atomType);
             } else {

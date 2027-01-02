@@ -314,6 +314,43 @@ describe("renderA11yString", () => {
         });
     });
 
+    describe("mclass", () => {
+        test("\\boldsymbol", () => {
+            const result = renderA11yString("\\boldsymbol{x}+y");
+            expect(result).toMatchInlineSnapshot(`"x, plus, y"`);
+        });
+
+        test("\\overset", () => {
+            const result = renderA11yString("\\overset{a}{b}");
+            expect(result).toMatchInlineSnapshot(
+                `"b, start superscript, a, end superscript"`,
+            );
+        });
+
+        test("\\overset and \\stackrel are not read as powers", () => {
+            expect(renderA11yString("\\overset{2}{x}")).toMatchInlineSnapshot(
+                `"x, start superscript, 2, end superscript"`,
+            );
+            expect(renderA11yString("\\stackrel{2}{=}")).toMatchInlineSnapshot(
+                `"equals, start superscript, 2, end superscript"`,
+            );
+        });
+
+        test("\\underset", () => {
+            const result = renderA11yString("\\underset{a}{b}");
+            expect(result).toMatchInlineSnapshot(
+                `"b, start subscript, a, end subscript"`,
+            );
+        });
+
+        test("\\overset with a relation", () => {
+            const result = renderA11yString("a\\overset{?}{=}b");
+            expect(result).toMatchInlineSnapshot(
+                `"a, equals, start superscript, question mark, end superscript, b"`,
+            );
+        });
+    });
+
     describe("middle", () => {
         test("\\middle", () => {
             const result = renderA11yString("\\left(a\\middle|b\\right)");
