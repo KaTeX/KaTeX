@@ -396,6 +396,15 @@ describe("renderA11yString", () => {
         });
     });
 
+    describe("pmb", () => {
+        test("\\pmb", () => {
+            const result = renderA11yString("\\pmb{x + 1}");
+            expect(result).toMatchInlineSnapshot(
+                `"start bold, x, plus, 1, end bold"`,
+            );
+        });
+    });
+
     describe("raisebox", () => {
         test("\\raisebox", () => {
             const result = renderA11yString("x+\\raisebox{1em}{y}");
@@ -483,7 +492,28 @@ describe("renderA11yString", () => {
         test("nth root", () => {
             const result = renderA11yString("\\sqrt[n]{x + 1}");
             expect(result).toMatchInlineSnapshot(
-                `"root, start index, n, end index"`,
+                `"root, start index, n, end index, of, x, plus, 1, end root"`,
+            );
+        });
+
+        test("fourth root", () => {
+            const result = renderA11yString("\\sqrt[4]{16}");
+            expect(result).toMatchInlineSnapshot(
+                `"root, start index, 4, end index, of, 16, end root"`,
+            );
+        });
+
+        test("nested nth root", () => {
+            const result = renderA11yString("\\sqrt[n]{x + \\sqrt[4]{y}}");
+            expect(result).toMatchInlineSnapshot(
+                `"root, start index, n, end index, of, x, plus, root, start index, 4, end index, of, y, end root, end root"`,
+            );
+        });
+
+        test("nth root in a fraction", () => {
+            const result = renderA11yString("\\frac{\\sqrt[n]{x}}{2}");
+            expect(result).toMatchInlineSnapshot(
+                `"start fraction, root, start index, n, end index, of, x, end root, divided by, 2, end fraction"`,
             );
         });
     });
