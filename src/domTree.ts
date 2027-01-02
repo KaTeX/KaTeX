@@ -640,3 +640,13 @@ export const hasHtmlDomChildren = (
     node instanceof Span ||
     node instanceof Anchor ||
     node instanceof DocumentFragment;
+
+// Find the rendered symbol inside the wrappers of a character box.
+export const getBaseSymbol = (group: HtmlDomNode): SymbolNode | undefined => {
+    if (group instanceof SymbolNode) {
+        return group;
+    }
+    if (hasHtmlDomChildren(group) && group.children.length === 1) {
+        return getBaseSymbol(group.children[0]);
+    }
+};

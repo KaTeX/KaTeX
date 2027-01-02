@@ -29,26 +29,18 @@ export const escape = (text: unknown): string =>
 /**
  * Sometimes we want to pull out the innermost element of a group. In most
  * cases, this will just be the group itself, but when ordgroups and colors have
- * a single element, we want to pull that out.
+ * a single element, we want to pull that out. Keep color groups intact when
+ * the position of the color change matters for spacing.
  */
-export const getBaseElem = (group: AnyParseNode): AnyParseNode => {
-    if (group.type === "ordgroup") {
-        if (group.body.length === 1) {
-            return getBaseElem(group.body[0]);
-        } else {
-            return group;
-        }
-    } else if (group.type === "color") {
-        if (group.body.length === 1) {
-            return getBaseElem(group.body[0]);
-        } else {
-            return group;
-        }
-    } else if (group.type === "font") {
-        return getBaseElem(group.body);
-    } else {
-        return group;
+export const getBaseElem = (group: AnyParseNode, unwrapColor = true): AnyParseNode => {
+    if ((group.type === "ordgroup" || (unwrapColor && group.type === "color"))
+        && group.body.length === 1) {
+        return getBaseElem(group.body[0], unwrapColor);
     }
+    if (group.type === "font") {
+        return getBaseElem(group.body, unwrapColor);
+    }
+    return group;
 };
 
 const characterNodesTypes = new Set(["mathord", "textord", "atom"]);

@@ -310,6 +310,25 @@ describe("A subscript and superscript tree-builder", function() {
         expect`^3_2`.toBuild();
         expect`_2^3`.toBuild();
     });
+
+    const scripts = (tex: string) => getBuilt(tex)[0].children[1];
+
+    it("preserves italic correction for a single symbol in braces", () => {
+        expect(scripts("{V}_R")).toEqual(scripts("V_R"));
+        expect(scripts("{{V}}_R^2")).toEqual(scripts("V_R^2"));
+        expect(scripts("{\\mathcal{V}}_R")).toEqual(scripts("\\mathcal{V}_R"));
+    });
+
+    it("keeps the full width of a group of combined symbols", () => {
+        // a and V can share a single SymbolNode in the HTML tree.
+        expect(scripts("{aV}_R").toMarkup()).not.toContain("margin-left");
+    });
+
+    it("keeps the italic kern when color ends before the subscript", () => {
+        expect(scripts("\\textcolor{red}{V}_R").toMarkup()).not.toContain("margin-left");
+        expect(scripts("{\\color{red}V}_R").toMarkup()).not.toContain("margin-left");
+        expect(scripts("\\textcolor{red}{{V}_R}").toMarkup()).toContain("margin-left");
+    });
 });
 
 describe("A parser with limit controls", function() {

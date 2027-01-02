@@ -4,7 +4,7 @@ import {isCharacterBox} from "../utils";
 import {MathNode} from "../mathMLTree";
 import {stretchyMathML, stretchySvg} from "../stretchy";
 import {assertNodeType} from "../parseNode";
-import {assertSpan, assertSymbolDomNode, hasHtmlDomChildren, SymbolNode} from "../domTree";
+import {assertSpan, assertSymbolDomNode, getBaseSymbol} from "../domTree";
 import {makeEm} from "../units";
 import {handleStrict} from "../strict";
 
@@ -12,17 +12,7 @@ import * as html from "../buildHTML";
 import * as mml from "../buildMathML";
 
 import type {HtmlBuilderSupSub, MathMLBuilder} from "../defineFunction";
-import type {HtmlDomNode} from "../domTree";
 import type {AnyParseNode, ParseNode} from "../types/nodes";
-
-const getBaseSymbol = (group: HtmlDomNode): SymbolNode | undefined => {
-    if (group instanceof SymbolNode) {
-        return group;
-    }
-    if (hasHtmlDomChildren(group) && group.children.length === 1) {
-        return getBaseSymbol(group.children[0]);
-    }
-};
 
 // NOTE: Unlike most `htmlBuilder`s, this one handles not only "accent", but
 // also "supsub" since an accent can affect super/subscripting.
