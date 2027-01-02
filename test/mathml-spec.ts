@@ -77,6 +77,18 @@ describe("A MathML builder", function() {
         expect(getMathML("\\raisebox{0.25em}{b}")).toMatchSnapshot();
     });
 
+    it.each([
+        ["\\rule{2em}{1em}", 'height="1em" voffset="0em"'],
+        ["\\rule[0.25em]{2em}{1em}", 'height="1.25em" voffset="0.25em"'],
+        ["\\rule[-0.25em]{2em}{1em}",
+            'height="0.75em" depth="0.25em" voffset="-0.25em"'],
+        ["\\rule[-1.5em]{2em}{1em}",
+            'height="0em" depth="1.5em" voffset="-1.5em"'],
+        ["\\rule[0.25em]{2em}{0em}", 'height="0.25em" voffset="0.25em"'],
+    ])("should reserve space for %s", (expr: string, attrs: string) => {
+        expect(getMathML(expr)).toContain(`<mpadded ${attrs}>`);
+    });
+
     it('should wrap \\vcenter in <mrow> inside relation operators', () => {
         const mathml = getMathML("\\mathrel{\\vcenter{\\frac{a}{b}}}");
         expect(mathml).toContain("<mo><mrow><mpadded");
