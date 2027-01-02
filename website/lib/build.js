@@ -1,7 +1,8 @@
 const fs = require('fs-extra');
 
 // generate cli.md
-const cli = require('../../cli');
+const {createProgram} = require('../../dist/cli');
+const cli = createProgram(require('../..'));
 const template = fs.readFileSync('../docs/cli.md.template');
 
 fs.writeFileSync('../docs/cli.md', [template,

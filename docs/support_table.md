@@ -6,7 +6,7 @@ This is a list of TeX functions, sorted alphabetically. This list includes funct
 
 If you know the shape of a character, but not its name, [Detexify](https://detexify.kirelabs.org/classify.html) can help.
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.4/dist/katex.min.css" integrity="sha384-nlzWi9YwcXO4IOKWHnKc+U6Uh754Ql8KWUBUwJPgFpqCR0ChfpE448iLCZAkLg3z" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.8/dist/katex.min.css" integrity="sha384-Se7Zxd1Bn8rBN7OauHpSpPwjW3Whv2867nTAvv3RoPfTC/u3d6bPh4dMe9HpXi7g" crossorigin="anonymous">
 <style>
 table tr,
 table td {

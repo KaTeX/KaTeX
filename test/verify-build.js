@@ -1,10 +1,11 @@
+const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const {pathToFileURL} = require('url');
 
 const rootDir = path.resolve(__dirname, '..');
 const packageJsonPath = path.resolve(rootDir, 'package.json');
-const {version: packageVersion} = JSON.parse(
+const {version: packageVersion, bin} = JSON.parse(
     fs.readFileSync(packageJsonPath, 'utf8'),
 );
 
@@ -55,7 +56,18 @@ const assertVersion = (katex, bundlePath) => {
     }
 };
 
-assertVersion(require(distCjsPath), 'katex.js');
+const katex = require(distCjsPath);
+assertVersion(katex, 'katex.js');
+
+// Smoke-test the executable's connection to the built renderer.
+const cli = path.resolve(rootDir, bin);
+const response = execFileSync(process.execPath, [cli, '--jsonl'], {
+    input: '{"tex":"x"}\n',
+    encoding: 'utf8',
+});
+if (JSON.parse(response).output !== katex.renderToString('x')) {
+    throw new Error('Unexpected output from the KaTeX CLI.');
+}
 
 (async() => {
     const katexModule = await import(pathToFileURL(distEsmPath).href);

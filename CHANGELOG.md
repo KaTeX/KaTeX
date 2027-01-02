@@ -1,6 +1,34 @@
 # Changelog
 All notable changes to this project will be documented in this file. This CHANGELOG roughly follows the guidelines from [www.keepachangelog.com](https://keepachangelog.com/en/1.0.0/).
 
+## [0.19.8](https://github.com/KaTeX/KaTeX/compare/v0.19.7...v0.19.8) (2027-01-01)
+
+
+### Bug Fixes
+
+* prevent \global from modifying stored macro definitions ([#4411](https://github.com/KaTeX/KaTeX/issues/4411)) ([f6d2226](https://github.com/KaTeX/KaTeX/commit/f6d2226dd3586c470ad125eb95ce12976c617f26))
+
+## [0.19.7](https://github.com/KaTeX/KaTeX/compare/v0.19.6...v0.19.7) (2027-01-01)
+
+
+### Features
+
+* **cli:** support streaming renders via JSON Lines ([#4408](https://github.com/KaTeX/KaTeX/issues/4408)) ([1a0b5f3](https://github.com/KaTeX/KaTeX/commit/1a0b5f305d9e7b2d7b7ec35521cfeff49fdfb54d))
+
+## [0.19.6](https://github.com/KaTeX/KaTeX/compare/v0.19.5...v0.19.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* preserve katex-error source when it contains an accented i ([#4402](https://github.com/KaTeX/KaTeX/issues/4402)) ([0bc17ed](https://github.com/KaTeX/KaTeX/commit/0bc17ed93f7a81bb54234a787b86366171ceec43))
+
+## [0.19.5](https://github.com/KaTeX/KaTeX/compare/v0.19.4...v0.19.5) (2026-12-29)
+
+
+### Features
+
+* **auto-render:** add ignoreElement callback to renderMathInElement ([#4291](https://github.com/KaTeX/KaTeX/issues/4291)) ([5bf79c6](https://github.com/KaTeX/KaTeX/commit/5bf79c61b9669dfb055cd9e75ea1c63edf576838))
+
 ## [0.19.4](https://github.com/KaTeX/KaTeX/compare/v0.19.3...v0.19.4) (2026-12-27)
 
 

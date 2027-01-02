@@ -7,8 +7,27 @@ import type {DelimiterSpec} from "./splitAtDelimiters";
 interface RenderMathInElementOptions {
     delimiters?: DelimiterSpec[];
     preProcess?: (math: string) => string;
+    /**
+     * Lowercase tag names. Elements with any of these tags are skipped
+     * along with their subtrees.
+     *
+     * @default
+     * ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+     */
     ignoredTags?: string[];
+    /**
+     * Case-sensitive class names. Elements with any of these classes are
+     * skipped along with their subtrees.
+     *
+     * @default []
+     */
     ignoredClasses?: string[];
+    /**
+     * Specifies whether to skip an element and its subtree. Called on the
+     * root element and every descendant not otherwise ignored, including
+     * SVG and MathML elements.
+     */
+    ignoreElement?: (elem: Element) => boolean;
     errorCallback?: (msg: string, err: Error) => void;
     displayMode?: boolean;
     macros?: Record<string, string>;
@@ -19,6 +38,7 @@ interface RenderMathInElementOptionsCopy {
     preProcess?: (math: string) => string;
     ignoredTags: Set<string>;
     ignoredClasses: string[];
+    ignoreElement?: (elem: Element) => boolean;
     errorCallback: (msg: string, err: Error) => void;
     displayMode?: boolean;
     macros?: Record<string, string>;
@@ -78,6 +98,10 @@ const renderElem = function(
     elem: HTMLElement,
     optionsCopy: RenderMathInElementOptionsCopy
 ) {
+    if (optionsCopy.ignoreElement && optionsCopy.ignoreElement(elem)) {
+        return;
+    }
+
     for (let i = 0; i < elem.childNodes.length; i++) {
         const childNode = elem.childNodes[i];
         if (childNode.nodeType === 3) {

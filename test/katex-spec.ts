@@ -3590,6 +3590,17 @@ describe("A parser that does not throw on unsupported commands", function() {
         const html = katex.renderToString(`2^&"<>`, noThrowSettings);
         expect(html).toMatchSnapshot();
     });
+
+    it("should keep the source in errors that contain an accented i", function() {
+        for (const expression of ["maître \\frac", "ï \\frac", "í \\frac", "ì \\frac"]) {
+            const html = katex.renderToString(expression, {
+                throwOnError: false,
+                strict: "ignore",
+            });
+            expect(html).toContain(`>${expression}</span>`);
+            expect(html).not.toContain("undefined");
+        }
+    });
 });
 
 describe("ParseError properties", function() {
@@ -4018,6 +4029,23 @@ describe("A macro expander", function() {
             .toParseLike`1{2{34}35}3`;
     });
 
+    it("\\global only affects the current expansion of a macro", () => {
+        expect`\def\assign{\def}\global\assign\x{1}{\assign\x{2}}\x`.toParseLike`{}1`;
+        expect`\def\assign{\edef}\global\assign\x{1}{\assign\x{2}}\x`.toParseLike`{}1`;
+        expect`\def\assign{\let}\global\assign\x=1{\assign\x=2}\x`.toParseLike`{}1`;
+        expect`\def\assign{\long\def}\global\assign\x{1}{\assign\x{2}}\x`.toParseLike`{}1`;
+    });
+
+    it("\\global doesn't affect later renders that share macros", () => {
+        const macros: MacroMap = {};
+        const settings = new Settings({macros});
+        expect`\gdef\assign{\def}\global\assign\x{1}`.toParse(settings);
+        expect`{\assign\x{2}}\x`.toParseLike("{}1", settings);
+        expect`\x`.toParseLike("1", settings);
+        expect`\assign\y{2}`.toParse(settings);
+        expect(macros["\\y"]).toBeUndefined();
+    });
+
     it("\\global needs to followed by macro prefixes, \\def or \\edef", () => {
         expect`\global\def\foo{}\foo`.toParseLike``;
         expect`\global\edef\foo{}\foo`.toParseLike``;
@@ -4272,6 +4300,15 @@ describe("\\tag support", function() {
 
     it("should fail outside display mode", () => {
         expect`\tag{hi}x+y`.not.toParse();
+    });
+
+    it("restores local macros after a tag fails to parse", () => {
+        const macros: MacroMap = {"\\before": "a"};
+        const settings = new Settings({displayMode: true, macros});
+        expect`\tag{\def\before{b}\def\local{c}\gdef\keep{d}\unknown}`.not.toParse(settings);
+        expect(macros["\\before"]).toBe("a");
+        expect(macros["\\local"]).toBeUndefined();
+        expect(macros["\\keep"]).toBeDefined();
     });
 
     it("should fail with multiple tags", () => {

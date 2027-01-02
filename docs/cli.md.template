@@ -5,7 +5,7 @@ title: CLI
 
 KaTeX installed [using Node.js package managers](node.md) comes with a
 built-in command-line interface (CLI) which can be used to render TeX to HTML.
-By default, CLI will take the input from standard input.
+By default, the CLI reads one expression from standard input until EOF.
 
 ```bash
 npx katex
@@ -15,7 +15,50 @@ npx katex
 after `npm install katex`.  You can also execute with the relative path:
 `./node_modules/.bin/katex`
 
-> To use the CLI from local Git clone, you need to build the project first.
-See [Building from Source](node.md#building-from-source) for more details.
+> In a local Git clone, [build KaTeX](node.md#building-from-source) first,
+then run `node dist/cli.js`.
+
+## Streaming with JSON Lines
+
+Run `katex --jsonl` to render multiple expressions in one process. Send one
+UTF-8 JSON object per line (after an optional byte order mark at the start
+of the stream). KaTeX writes one JSON response per line, in order,
+as soon as each request is complete. You can wait for a response before
+sending the next line or send a whole batch.
+
+```json
+{"tex":"\\gdef\\RR{\\mathbb{R}}"}
+{"tex":"x \\in \\RR","options":{"displayMode":true}}
+{"tex":"x < y\n+ z","options":{"macros":{},"output":"mathml"}}
+```
+
+Each request has a `tex` string and an optional `options` object. Use
+[KaTeX rendering options](options.md) with JSON values. Numeric options
+must be finite, and macro definitions must be strings. Command-line flags
+set the defaults. For example, `options.output` overrides `--format` for
+one expression.
+
+**Macros persist across requests.** Omitting `options.macros` keeps the current
+dictionary, including definitions made with `\gdef`. Supplying it starts a
+fresh dictionary *before* rendering that expression. KaTeX loads the original
+`--macro-file` and `--macro` definitions into the dictionary, then applies
+the supplied definitions. Use `"macros": {}` on the first expression of a new
+document. Definitions made before a parse error can persist.
+
+**Only accept options from a trusted caller.** Requests can override `trust`,
+`maxSize`, and `maxExpand`. When processing untrusted TeX, construct the
+request yourself and keep [macros](api.md#security-of-persistent-macros)
+separate for unrelated sources.
+
+Success returns `{"output":"..."}` with the requested markup. Invalid requests
+and rendering errors return `{"error":{"message":"..."}}`. For parse errors,
+the `error` object may also include `position` (the zero-based offset) and
+`length` (the span length), both in UTF-16 code units. With
+`--no-throw-on-error` or `"throwOnError": false`, KaTeX renders parse errors
+as markup.
+
+Request errors leave the stream open. Diagnostics go to standard error.
+Setup and stream failures cause a nonzero exit. For file-based batches,
+use `--input` and `--output` with distinct paths.
 
 ## Options

@@ -21,6 +21,11 @@ const users = [
         infoLink: 'https://arabybot.com/tools/math-equation-to-image',
     },
     {
+        caption: 'Automatio',
+        image: 'https://automatio.ai/icons/icon_180x180.png',
+        infoLink: 'https://automatio.ai/',
+    },
+    {
         caption: 'AxiomStory',
         image: 'https://axiomstory.com/icon-512.png',
         infoLink: 'https://axiomstory.com/',
@@ -171,6 +176,11 @@ const users = [
         infoLink: 'https://namu.wiki/',
     },
     {
+        caption: 'Nodecode',
+        image: 'https://nodecode.ai/apple-icon.png',
+        infoLink: 'https://nodecode.ai/',
+    },
+    {
         caption: 'Notable',
         image: 'https://notable.app/static/images/logo_app.png',
         infoLink: 'https://notable.app',
@@ -236,6 +246,11 @@ const users = [
         infoLink: 'https://techambition.com',
     },
     {
+        caption: 'Tembrica Calculus Solver',
+        image: 'https://tembrica.com/android-chrome-512x512.png',
+        infoLink: 'https://tembrica.com/en/calculus-solver',
+    },
+    {
         caption: 'TeXglass',
         image: 'https://klepo0.github.io/TeXglass/icons/icon-512.png',
         infoLink: 'https://klepo0.github.io/TeXglass/',
@@ -264,6 +279,11 @@ const users = [
         caption: 'zzllrr Mather',
         image: 'https://github.com/zzllrr/mather/raw/master/img/logo.jpg',
         infoLink: 'https://github.com/zzllrr/mather',
+    },
+    {
+        caption: 'XiMaths',
+        image: 'https://ximaths.fr/icons/icon-512.png',
+        infoLink: 'https://ximaths.fr/',
     },
 ];
 

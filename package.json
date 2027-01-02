@@ -1,6 +1,6 @@
 {
   "name": "katex",
-  "version": "0.19.4",
+  "version": "0.19.8",
   "description": "Fast math typesetting for the web.",
   "main": "dist/katex.js",
   "types": "types/katex.d.ts",
@@ -78,7 +78,7 @@
   ],
   "files": [
     "katex.ts",
-    "cli.js",
+    "cli.ts",
     "src/",
     "contrib/",
     "dist/",
@@ -104,6 +104,7 @@
     "@semantic-release/changelog": "^6.0.1",
     "@semantic-release/git": "^10.0.1",
     "@stylistic/stylelint-plugin": "^5.1.0",
+    "@types/node": "^26.1.1",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
     "babel-jest": "^30.2.0",
@@ -165,7 +166,7 @@
     "webpack-dev-server": "^5.0.0",
     "webpack-remove-empty-scripts": "^1.0.4"
   },
-  "bin": "cli.js",
+  "bin": "dist/cli.js",
   "scripts": {
     "test": "pnpm test:lint && pnpm test:ts && pnpm test:jest",
     "test:lint": "pnpm test:lint:js && pnpm test:lint:css",
@@ -191,7 +192,7 @@
     "postversion": "pnpm dist && node update-sri.js package README.md contrib/*/README.md docs/*.md website/pages/index.html",
     "semantic-release": "semantic-release",
     "dist": "pnpm build && pnpm dist:zip",
-    "dist:zip": "rimraf katex/ katex.tar.gz katex.zip && cp -R dist katex && tar czf katex.tar.gz katex && zip -rq katex.zip katex && rimraf katex/",
+    "dist:zip": "rimraf katex/ katex.tar.gz katex.zip && cp -R dist katex && rimraf katex/cli.js && tar czf katex.tar.gz katex && zip -rq katex.zip katex && rimraf katex/",
     "prepare": "husky"
   },
   "dependencies": {
@@ -219,6 +220,9 @@
     "transform": {
       "^.+\\.(js|ts)$": "babel-jest"
     },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!\\.pnpm/|commander/)"
+    ],
     "moduleNameMapper": {
       "^katex$": "<rootDir>/katex.ts"
     }
