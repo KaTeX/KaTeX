@@ -1,5 +1,5 @@
 import katex from "../katex";
-import {r, strictSettings} from "./helpers";
+import {strictSettings} from "./helpers";
 
 describe("Parser:", function() {
 

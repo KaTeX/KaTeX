@@ -398,7 +398,8 @@ defineFunction({
                 throw new ParseError("Invalid style for \\genfrac", styleArg);
             }
 
-            const isNegative = match[1].split("-").length % 2 === 0;
+            // TeX allows repeated signs. An odd number of minuses means negative.
+            const isNegative = (match[1].match(/-/g)?.length ?? 0) % 2 === 1;
             const code = Number(match[2]) * (isNegative ? -1 : 1);
             style = stylesByCode[code] ?? "scriptscript";
         }

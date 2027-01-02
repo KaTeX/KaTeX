@@ -644,6 +644,7 @@ export default class Parser {
         if (argToken == null) {
             return null;
         }
+        this.gullet.beginGroup();
         let str = "";
         let nextToken: Token;
         while ((nextToken = this.fetch()).text !== "EOF") {
@@ -651,6 +652,7 @@ export default class Parser {
             this.consume();
         }
         this.consume(); // consume the end of the argument
+        this.gullet.endGroup();
         argToken.text = str;
         return argToken;
     }
