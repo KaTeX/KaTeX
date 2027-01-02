@@ -2556,6 +2556,107 @@ describe("A markup generator", function() {
         expect(markup).toContain(">fgvw</span>");
     });
 
+    it("applies the italic correction of \\mathit glyphs before superscripts", function() {
+        const markup = katex.renderToString(String.raw`\mathit{f}'`,
+            {output: "html"});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("uses the last glyph's italic correction for a \\mathit group", function() {
+        const markup = katex.renderToString(String.raw`\mathit{jk}'`,
+            {output: "html"});
+        expect(markup).toContain("margin-left:0.1076em;margin-right:0.05em;");
+    });
+
+    it("skips an invisible trailing glyph when finding the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{f\char"200B}'`, {output: "html", strict: "ignore"});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("skips an invisible trailing group when finding the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{f{\char"200B}}'`, {output: "html", strict: "ignore"});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("skips empty color and group wrappers when finding the last glyph", function() {
+        const colored = katex.renderToString(
+            String.raw`\mathit{f\textcolor{red}{}}'`, {output: "html"});
+        expect(colored).toContain("margin-left:0.2119em;margin-right:0.05em;");
+
+        const grouped = katex.renderToString(
+            String.raw`\mathit{f\begingroup\endgroup}'`, {output: "html"});
+        expect(grouped).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("does not skip an empty group after the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{f}{}}'`, {output: "html"});
+        expect(markup).not.toContain("margin-left:0.2119em");
+    });
+
+    it("ignores zero-width atom spacing when finding the last glyph", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{f}\char"200B}'`,
+            {output: "html", strict: "ignore", maxSize: 0});
+        expect(markup).toContain("margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("does not skip a kern or script before an invisible trailing glyph", function() {
+        const kerned = katex.renderToString(
+            String.raw`\mathit{f\kern1em\char"200B}'`,
+            {output: "html", strict: "ignore"});
+        expect(kerned).not.toContain("margin-left:0.2119em");
+
+        const scripted = katex.renderToString(
+            String.raw`\mathit{A_{AAAA}^{f}\char"200B}'`,
+            {output: "html", strict: "ignore"});
+        expect(scripted).not.toContain("margin-left:0.1484em");
+    });
+
+    it("does not add italic spacing between \\mathit glyphs before a script", function() {
+        const markup = katex.renderToString(String.raw`\mathit{fx^2}`,
+            {output: "html"});
+        expect(markup).toContain('class="mord mathit">f</span>');
+        expect(markup).toContain('class="mord mathit">x</span>');
+        expect(markup).toContain("margin-left:0.1204em;margin-right:0.05em;");
+        expect(markup).not.toContain('class="mord mathit" style="margin-right:');
+    });
+
+    it("does not shift limits of a \\mathit operator", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{fx}\limits_{n}}`, {output: "html"});
+        expect(markup).toContain('<span class="mop mathit">fx</span>');
+        expect(markup).not.toContain("margin-left:0.1076em");
+    });
+
+    it("applies the italic correction through color and group wrappers", function() {
+        const colored = katex.renderToString(
+            String.raw`\mathit{\textcolor{red}{f}}'`, {output: "html"});
+        expect(colored).toContain(
+            "margin-left:0.2119em;margin-right:0.05em;");
+
+        const grouped = katex.renderToString(
+            String.raw`{\mathit{f}}'`, {output: "html"});
+        expect(grouped).toContain(
+            "margin-left:0.2119em;margin-right:0.05em;");
+    });
+
+    it("applies the italic correction of fallback glyphs in \\mathit", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\partial^2}`, {output: "html"});
+        expect(markup).toContain(
+            "margin-left:0.0556em;margin-right:0.05em;");
+    });
+
+    it("applies the italic correction to side superscripts of \\mathop", function() {
+        const markup = katex.renderToString(
+            String.raw`\mathit{\mathop{f}\nolimits^2}`, {output: "html"});
+        expect(markup).toContain(
+            "margin-left:0.2119em;margin-right:0.05em;");
+    });
+
     it("generates both MathML and HTML", function() {
         const markup = katex.renderToString("a");
 

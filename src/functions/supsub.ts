@@ -1,6 +1,11 @@
 import {defineFunctionBuilders} from "../defineFunction";
-import {makeSpan, makeVList} from "../buildCommon";
+import {
+    getOriginalItalic,
+    makeSpan,
+    makeVList,
+} from "../buildCommon";
 import {Span, SymbolNode, type HtmlDomNode} from "../domTree";
+import {DocumentFragment} from "../tree";
 import {isCharacterBox} from "../utils";
 import {MathNode} from "../mathMLTree";
 import {makeEm} from "../units";
@@ -14,7 +19,7 @@ import * as op from "./op";
 import * as operatorname from "./operatorname";
 
 import type Options from "../Options";
-import type {ParseNode} from "../types/nodes";
+import type {AnyParseNode, ParseNode} from "../types/nodes";
 import type {HtmlBuilder} from "../defineFunction";
 import type {MathNodeType} from "../mathMLTree";
 
@@ -52,6 +57,110 @@ const htmlBuilderDelegate = function(
     } else {
         return null;
     }
+};
+
+/**
+ * Whether the node is a zero-width glyph.
+ */
+const isInvisibleGlyph = function(node: AnyParseNode | null | undefined): boolean {
+    if (!node) {
+        return false;
+    }
+    if (node.type === "mathord" || node.type === "textord" || node.type === "atom") {
+        return node.text === "" || node.text === "\u200b";
+    }
+    if (node.type === "ordgroup" || node.type === "color") {
+        return node.body.every(isInvisibleGlyph);
+    }
+    if (node.type === "font") {
+        return isInvisibleGlyph(node.body);
+    }
+    return false;
+};
+
+const getLastNonInvisibleItem = function(body: AnyParseNode[]): AnyParseNode | null {
+    for (let i = body.length - 1; i >= 0; i--) {
+        if (!isInvisibleGlyph(body[i])) {
+            return body[i];
+        }
+    }
+    return null;
+};
+
+/**
+ * Whether the last non-invisible item of a group is a simple glyph.
+ */
+const endsWithSimpleGlyph = function(node: AnyParseNode | null | undefined): boolean {
+    if (!node) {
+        return false;
+    }
+    if (node.type === "ordgroup" || node.type === "color") {
+        return endsWithSimpleGlyph(getLastNonInvisibleItem(node.body));
+    }
+    if (node.type === "font") {
+        return endsWithSimpleGlyph(node.body);
+    }
+    if (node.type === "op") {
+        return !!node.body && endsWithSimpleGlyph(getLastNonInvisibleItem(node.body));
+    }
+    if (isInvisibleGlyph(node)) {
+        return false;
+    }
+    return node.type === "mathord" || node.type === "textord" ||
+        node.type === "atom";
+};
+
+type LastContent =
+    | {type: "symbol"; symbol: SymbolNode}
+    | {type: "blocker"};
+
+/**
+ * Find the rightmost visible symbol, or report a node that comes after it.
+ */
+const getLastContent = function(node: HtmlDomNode): LastContent | null {
+    if (node instanceof SymbolNode) {
+        return node.text && node.text !== "\u200b"
+            ? {type: "symbol", symbol: node}
+            : null;
+    }
+    if (node instanceof Span) {
+        if (node.hasClass("mspace")) {
+            return parseFloat(node.style.marginRight || "0") !== 0
+                ? {type: "blocker"}
+                : null;
+        }
+        for (let i = node.children.length - 1; i >= 0; i--) {
+            const content = getLastContent(node.children[i]);
+            if (content) {
+                return content;
+            }
+        }
+        return null;
+    }
+    if (node instanceof DocumentFragment) {
+        for (let i = node.children.length - 1; i >= 0; i--) {
+            const content = getLastContent(node.children[i]);
+            if (content) {
+                return content;
+            }
+        }
+        return null;
+    }
+    return {type: "blocker"};
+};
+
+/**
+ * Get the italic correction that makeSymbol suppressed for \mathit.
+ */
+const getMathitItalicCorrection = function(
+    symbol: SymbolNode | null,
+    options: Options,
+): string | null {
+    if (!symbol || symbol.italic !== 0 || getOriginalItalic(symbol) === 0) {
+        return null;
+    }
+    const scale = symbol.maxFontSize / options.sizeMultiplier;
+    return makeEm(getOriginalItalic(symbol) * scale);
 };
 
 // Super scripts and subscripts, whose precise placement can depend on other
@@ -130,6 +239,15 @@ defineFunctionBuilders({
             }
         }
 
+        let supMarginLeft = null;
+        if (supm && valueBase && endsWithSimpleGlyph(valueBase)) {
+            const lastContent = getLastContent(base);
+            if (lastContent && lastContent.type === "symbol") {
+                supMarginLeft = getMathitItalicCorrection(
+                    lastContent.symbol, options);
+            }
+        }
+
         let supsub;
         if (supm && subm) {
             supShift = Math.max(
@@ -152,7 +270,8 @@ defineFunctionBuilders({
             const vlistElem = [
                 {type: "elem" as const, elem: subm, shift: subShift, marginRight,
                     marginLeft},
-                {type: "elem" as const, elem: supm, shift: -supShift, marginRight},
+                {type: "elem" as const, elem: supm, shift: -supShift,
+                    marginLeft: supMarginLeft, marginRight},
             ];
 
             supsub = makeVList({
@@ -181,7 +300,8 @@ defineFunctionBuilders({
             supsub = makeVList({
                 positionType: "shift",
                 positionData: -supShift,
-                children: [{type: "elem" as const, elem: supm, marginRight}],
+                children: [{type: "elem" as const, elem: supm,
+                    marginLeft: supMarginLeft, marginRight}],
             }, options);
         } else {
             throw new Error("supsub must have either sup or sub.");

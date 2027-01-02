@@ -25,6 +25,13 @@ import type {
     TextFont,
 } from "./types/fonts";
 
+// Italic corrections suppressed for \mathit, kept out of SymbolNode so that
+// serialized DOM-tree snapshots do not change.
+const originalItalics = new WeakMap<SymbolNode, number>();
+
+export const getOriginalItalic = (symbol: SymbolNode): number =>
+    originalItalics.get(symbol) ?? symbol.italic;
+
 /**
  * Looks up the given symbol in fontMetrics, after applying any symbol
  * replacements defined in symbol.js
@@ -80,6 +87,9 @@ export const makeSymbol = function(
         symbolNode = new SymbolNode(
             value, metrics.height, metrics.depth, italic, metrics.skew,
             metrics.width, classes);
+        if (mode !== "text" && options && options.font === "mathit") {
+            originalItalics.set(symbolNode, metrics.italic);
+        }
     } else {
         handleStrict({
             strict: options.strict,
@@ -308,6 +318,7 @@ export const tryCombineChars = (chars: HtmlDomNode[]): HtmlDomNode[] => {
             // it to add padding to the right of the span created from
             // the combined characters.
             prev.italic = next.italic;
+            originalItalics.set(prev, getOriginalItalic(next));
             chars.splice(i + 1, 1);
             i--;
         }
