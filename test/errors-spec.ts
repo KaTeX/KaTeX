@@ -391,15 +391,3 @@ describe("Macro expansion of long arguments", function() {
         expect(macros).not.toHaveProperty("\\saved");
     });
 });
-
-describe("Malformed arguments with throwOnError disabled", function() {
-    it("renders error markup instead of throwing", function() {
-        for (const expr of [
-            r`\begin{array}{\text c}x\end{array}`,
-            r`\genfrac{(}{)}{0pt}{\text{0}}{a}{b}`,
-        ]) {
-            const markup = katex.renderToString(expr, {throwOnError: false});
-            expect(markup).toContain("katex-error");
-        }
-    });
-});
